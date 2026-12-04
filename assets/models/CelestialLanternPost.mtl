@@ -1,0 +1,25 @@
+# Asteria Original Source Material Library: CelestialLanternPost
+
+newmtl CarvedCedar
+Ka 0.0980 0.0630 0.0840
+Kd 0.2800 0.1800 0.2400
+Ks 0.3500 0.3500 0.3500
+Ns 64.0
+d 1.0
+illum 2
+
+newmtl GildedCap
+Ka 0.3290 0.2625 0.0840
+Kd 0.9400 0.7500 0.2400
+Ks 0.8000 0.8000 0.8000
+Ns 64.0
+d 1.0
+illum 2
+
+newmtl WarmLanternSilk
+Ka 0.3500 0.2940 0.1680
+Kd 1.0000 0.8400 0.4800
+Ks 0.9000 0.9000 0.9000
+Ns 64.0
+d 1.0
+illum 2

@@ -1,0 +1,25 @@
+# Asteria Original Source Material Library: RoomOfUs_WritingDesk
+
+newmtl Rosewood
+Ka 0.1190 0.0700 0.0840
+Kd 0.3400 0.2000 0.2400
+Ks 0.5000 0.5000 0.5000
+Ns 64.0
+d 1.0
+illum 2
+
+newmtl GildedInlay
+Ka 0.3360 0.2730 0.0910
+Kd 0.9600 0.7800 0.2600
+Ks 0.9000 0.9000 0.9000
+Ns 64.0
+d 1.0
+illum 2
+
+newmtl ParchmentFolio
+Ka 0.3465 0.3360 0.3115
+Kd 0.9900 0.9600 0.8900
+Ks 0.3500 0.3500 0.3500
+Ns 64.0
+d 1.0
+illum 2

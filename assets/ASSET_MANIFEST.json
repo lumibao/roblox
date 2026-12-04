@@ -1,0 +1,684 @@
+{
+  "project": "ASTERIA: THE WORLD I BUILT FOR YOU (Ultimate Complete Edition)",
+  "anniversary_date": "2024-02-25",
+  "place_file": {
+    "path": "Asteria_Final.rbxlx",
+    "bytes": 49814842,
+    "total_instances": 84214
+  },
+  "luau_scripts": [
+    {
+      "path": "src/ReplicatedFirst/BootLoader.client.lua",
+      "bytes": 5803,
+      "sha256_short": "64fdb6751a42228f"
+    },
+    {
+      "path": "src/ReplicatedStorage/Config/AnniversaryLetterContent.lua",
+      "bytes": 4400,
+      "sha256_short": "4d9c587c43d18ad0"
+    },
+    {
+      "path": "src/ReplicatedStorage/Shared/AchievementData.lua",
+      "bytes": 5406,
+      "sha256_short": "5e43f8243d234ad9"
+    },
+    {
+      "path": "src/ReplicatedStorage/Shared/AnimationRegistry.lua",
+      "bytes": 65716,
+      "sha256_short": "1c76088df87bdd08"
+    },
+    {
+      "path": "src/ReplicatedStorage/Shared/AudioRegistry.lua",
+      "bytes": 7309,
+      "sha256_short": "25b943494c757f39"
+    },
+    {
+      "path": "src/ReplicatedStorage/Shared/CinematicData.lua",
+      "bytes": 14864,
+      "sha256_short": "0ebaaa6d1bebdab5"
+    },
+    {
+      "path": "src/ReplicatedStorage/Shared/CraftingAndActivitiesData.lua",
+      "bytes": 10476,
+      "sha256_short": "5c9e19d1475940f9"
+    },
+    {
+      "path": "src/ReplicatedStorage/Shared/DialogueData.lua",
+      "bytes": 18476,
+      "sha256_short": "cad0f3e3d610526b"
+    },
+    {
+      "path": "src/ReplicatedStorage/Shared/ItemData.lua",
+      "bytes": 16201,
+      "sha256_short": "6d2e1f031ad78064"
+    },
+    {
+      "path": "src/ReplicatedStorage/Shared/RemoteProtocol.lua",
+      "bytes": 2523,
+      "sha256_short": "cb7cf141b4c46a6a"
+    },
+    {
+      "path": "src/ReplicatedStorage/Shared/StoryData.lua",
+      "bytes": 26142,
+      "sha256_short": "668ec3cf48d413fa"
+    },
+    {
+      "path": "src/ReplicatedStorage/Shared/ThemeConfig.lua",
+      "bytes": 6050,
+      "sha256_short": "b5f1ea3d62a99456"
+    },
+    {
+      "path": "src/ReplicatedStorage/Shared/WorldData.lua",
+      "bytes": 26636,
+      "sha256_short": "2c4ba1a41603087e"
+    },
+    {
+      "path": "src/ServerScriptService/MainServer.server.lua",
+      "bytes": 14038,
+      "sha256_short": "214e1df0cbf2bacb"
+    },
+    {
+      "path": "src/ServerScriptService/Services/ActivityService.lua",
+      "bytes": 15504,
+      "sha256_short": "567010dc2fd4d2ed"
+    },
+    {
+      "path": "src/ServerScriptService/Services/DataService.lua",
+      "bytes": 11067,
+      "sha256_short": "f06be0656df57513"
+    },
+    {
+      "path": "src/ServerScriptService/Services/HatsukiServerService.lua",
+      "bytes": 10919,
+      "sha256_short": "b450fecd6724357d"
+    },
+    {
+      "path": "src/ServerScriptService/Services/HomeAndMountService.lua",
+      "bytes": 10870,
+      "sha256_short": "d1e5e7436f10d663"
+    },
+    {
+      "path": "src/ServerScriptService/Services/PlayerCharacterService.lua",
+      "bytes": 12039,
+      "sha256_short": "9784800d47ca2620"
+    },
+    {
+      "path": "src/ServerScriptService/Services/QuestAndStoryService.lua",
+      "bytes": 22934,
+      "sha256_short": "40adb30fca04ce9f"
+    },
+    {
+      "path": "src/ServerScriptService/Services/WeatherTimeService.lua",
+      "bytes": 4769,
+      "sha256_short": "0b696151c1ac84a4"
+    },
+    {
+      "path": "src/StarterPlayer/StarterCharacterScripts/CharacterRigInit.client.lua",
+      "bytes": 1914,
+      "sha256_short": "be41660599871147"
+    },
+    {
+      "path": "src/StarterPlayer/StarterPlayerScripts/ClientMain.client.lua",
+      "bytes": 1670,
+      "sha256_short": "37576ca11201bffb"
+    },
+    {
+      "path": "src/StarterPlayer/StarterPlayerScripts/Controllers/AnimationController.lua",
+      "bytes": 18456,
+      "sha256_short": "8e32c3fe6bd4f0dd"
+    },
+    {
+      "path": "src/StarterPlayer/StarterPlayerScripts/Controllers/AudioController.lua",
+      "bytes": 8160,
+      "sha256_short": "e308f5577597b82c"
+    },
+    {
+      "path": "src/StarterPlayer/StarterPlayerScripts/Controllers/CinematicController.lua",
+      "bytes": 9494,
+      "sha256_short": "050e539bfd9b274c"
+    },
+    {
+      "path": "src/StarterPlayer/StarterPlayerScripts/Controllers/InteractionAndPuzzleController.lua",
+      "bytes": 7206,
+      "sha256_short": "eec8d3b8fb5bb413"
+    },
+    {
+      "path": "src/StarterPlayer/StarterPlayerScripts/Controllers/PhotographyController.lua",
+      "bytes": 11649,
+      "sha256_short": "ae65174d235dc9a8"
+    },
+    {
+      "path": "src/StarterPlayer/StarterPlayerScripts/Controllers/PlayerMovementController.lua",
+      "bytes": 5646,
+      "sha256_short": "1564c14db42bd09f"
+    },
+    {
+      "path": "src/StarterPlayer/StarterPlayerScripts/Controllers/WeatherVisualController.lua",
+      "bytes": 8208,
+      "sha256_short": "ce139da273aaf1e7"
+    },
+    {
+      "path": "src/StarterPlayer/StarterPlayerScripts/UI/ActivityModalsUI.lua",
+      "bytes": 27831,
+      "sha256_short": "6a32ff47252c23b4"
+    },
+    {
+      "path": "src/StarterPlayer/StarterPlayerScripts/UI/AnniversaryUI.lua",
+      "bytes": 15716,
+      "sha256_short": "c330e1861a0bd50b"
+    },
+    {
+      "path": "src/StarterPlayer/StarterPlayerScripts/UI/MasterUIController.lua",
+      "bytes": 74869,
+      "sha256_short": "70f552b2afb5d34a"
+    }
+  ],
+  "models_3d": [
+    {
+      "path": "assets/models/ArchiveGrandBookshelf.mtl",
+      "bytes": 410,
+      "sha256_short": "0adcc4734978d380"
+    },
+    {
+      "path": "assets/models/ArchiveGrandBookshelf.obj",
+      "bytes": 25002,
+      "sha256_short": "00a026ca44e20879"
+    },
+    {
+      "path": "assets/models/AstralLuminaStag_Reference.mtl",
+      "bytes": 422,
+      "sha256_short": "bb8d390c975e48b1"
+    },
+    {
+      "path": "assets/models/AstralLuminaStag_Reference.obj",
+      "bytes": 23131,
+      "sha256_short": "b179447c8bb15f0d"
+    },
+    {
+      "path": "assets/models/AstrolabeObservatoryRing.mtl",
+      "bytes": 414,
+      "sha256_short": "12a3d51d487f9639"
+    },
+    {
+      "path": "assets/models/AstrolabeObservatoryRing.obj",
+      "bytes": 53766,
+      "sha256_short": "7ea03e7c42059bf1"
+    },
+    {
+      "path": "assets/models/CelestialLanternPost.mtl",
+      "bytes": 409,
+      "sha256_short": "3d197c95b623e7a0"
+    },
+    {
+      "path": "assets/models/CelestialLanternPost.obj",
+      "bytes": 11051,
+      "sha256_short": "c5defca9cb02c2cb"
+    },
+    {
+      "path": "assets/models/EverafterSanctuaryGate.mtl",
+      "bytes": 299,
+      "sha256_short": "89b6254373e69805"
+    },
+    {
+      "path": "assets/models/EverafterSanctuaryGate.obj",
+      "bytes": 8337,
+      "sha256_short": "45342816773998d2"
+    },
+    {
+      "path": "assets/models/Hatsuki_AnimeCompanion_Reference.mtl",
+      "bytes": 544,
+      "sha256_short": "7fb12be1796821b6"
+    },
+    {
+      "path": "assets/models/Hatsuki_AnimeCompanion_Reference.obj",
+      "bytes": 23480,
+      "sha256_short": "b72fd00f249a50f6"
+    },
+    {
+      "path": "assets/models/LunariaPagodaTower.mtl",
+      "bytes": 640,
+      "sha256_short": "da31823fbd8d84b6"
+    },
+    {
+      "path": "assets/models/LunariaPagodaTower.obj",
+      "bytes": 17183,
+      "sha256_short": "5e1b1b89244713c5"
+    },
+    {
+      "path": "assets/models/MoonveilLuminescentMushroom.mtl",
+      "bytes": 305,
+      "sha256_short": "23e82f508a11592f"
+    },
+    {
+      "path": "assets/models/MoonveilLuminescentMushroom.obj",
+      "bytes": 10339,
+      "sha256_short": "c467a898d765a417"
+    },
+    {
+      "path": "assets/models/PurpleTulipCluster.mtl",
+      "bytes": 409,
+      "sha256_short": "e415b6639d4a36dc"
+    },
+    {
+      "path": "assets/models/PurpleTulipCluster.obj",
+      "bytes": 145207,
+      "sha256_short": "20bc02a2402daa4f"
+    },
+    {
+      "path": "assets/models/RoomOfUs_WritingDesk.mtl",
+      "bytes": 407,
+      "sha256_short": "fd36233e7b7aabdd"
+    },
+    {
+      "path": "assets/models/RoomOfUs_WritingDesk.obj",
+      "bytes": 5492,
+      "sha256_short": "93df8994f405f947"
+    },
+    {
+      "path": "assets/models/StarfallLighthouse.mtl",
+      "bytes": 409,
+      "sha256_short": "acbd324061692156"
+    },
+    {
+      "path": "assets/models/StarfallLighthouse.obj",
+      "bytes": 9909,
+      "sha256_short": "12c7dc6f89daa1f0"
+    },
+    {
+      "path": "assets/models/TreeOfFirstMeeting.mtl",
+      "bytes": 412,
+      "sha256_short": "24d5534fa897366e"
+    },
+    {
+      "path": "assets/models/TreeOfFirstMeeting.obj",
+      "bytes": 107954,
+      "sha256_short": "cb864b014c731ef4"
+    }
+  ],
+  "animations_rbxmx": [
+    {
+      "path": "assets/animations/Hatsuki_BowWarmly.rbxmx",
+      "bytes": 23735,
+      "sha256_short": "49ebb3b555907878"
+    },
+    {
+      "path": "assets/animations/Hatsuki_HappyClap.rbxmx",
+      "bytes": 31489,
+      "sha256_short": "adc21ddc4003255f"
+    },
+    {
+      "path": "assets/animations/Hatsuki_Idle.rbxmx",
+      "bytes": 23735,
+      "sha256_short": "752171eaf6d462df"
+    },
+    {
+      "path": "assets/animations/Hatsuki_LanternHold.rbxmx",
+      "bytes": 15986,
+      "sha256_short": "a651e9cea930a13b"
+    },
+    {
+      "path": "assets/animations/Hatsuki_LookStars.rbxmx",
+      "bytes": 15987,
+      "sha256_short": "660f3c3c9cce669d"
+    },
+    {
+      "path": "assets/animations/Hatsuki_PointHorizon.rbxmx",
+      "bytes": 23745,
+      "sha256_short": "de8bd6cd36b6b749"
+    },
+    {
+      "path": "assets/animations/Hatsuki_Run.rbxmx",
+      "bytes": 23733,
+      "sha256_short": "b5ef44a92639ac12"
+    },
+    {
+      "path": "assets/animations/Hatsuki_SitRelax.rbxmx",
+      "bytes": 15987,
+      "sha256_short": "d9d8a4bea767eba2"
+    },
+    {
+      "path": "assets/animations/Hatsuki_SurpriseHeart.rbxmx",
+      "bytes": 15990,
+      "sha256_short": "567eee491c82a088"
+    },
+    {
+      "path": "assets/animations/Hatsuki_TalkGesture.rbxmx",
+      "bytes": 23743,
+      "sha256_short": "ebd72e8071cc0850"
+    },
+    {
+      "path": "assets/animations/Hatsuki_Walk.rbxmx",
+      "bytes": 23731,
+      "sha256_short": "4b96223c085faac2"
+    },
+    {
+      "path": "assets/animations/Hatsuki_Wave.rbxmx",
+      "bytes": 31485,
+      "sha256_short": "49d645a62a75d40b"
+    },
+    {
+      "path": "assets/animations/NPC_Greet.rbxmx",
+      "bytes": 23729,
+      "sha256_short": "cd8f4ab5a98ada73"
+    },
+    {
+      "path": "assets/animations/NPC_Idle.rbxmx",
+      "bytes": 23724,
+      "sha256_short": "dcbac81dd68fba4d"
+    },
+    {
+      "path": "assets/animations/NPC_LanternWatch.rbxmx",
+      "bytes": 15984,
+      "sha256_short": "367fb4a7b42b86d1"
+    },
+    {
+      "path": "assets/animations/NPC_MerchantTend.rbxmx",
+      "bytes": 15984,
+      "sha256_short": "3150ee0c61d1e948"
+    },
+    {
+      "path": "assets/animations/NPC_PlayMusic.rbxmx",
+      "bytes": 15980,
+      "sha256_short": "fb6bb1c6ecca8153"
+    },
+    {
+      "path": "assets/animations/NPC_ReadBook.rbxmx",
+      "bytes": 15984,
+      "sha256_short": "f63a695353c2b0c6"
+    },
+    {
+      "path": "assets/animations/Player_Climb.rbxmx",
+      "bytes": 23726,
+      "sha256_short": "f3fe3c8f35468735"
+    },
+    {
+      "path": "assets/animations/Player_CookStir.rbxmx",
+      "bytes": 23734,
+      "sha256_short": "a9237f2b27143091"
+    },
+    {
+      "path": "assets/animations/Player_Fall.rbxmx",
+      "bytes": 15980,
+      "sha256_short": "b8973a02e38cbbf2"
+    },
+    {
+      "path": "assets/animations/Player_FishCast.rbxmx",
+      "bytes": 23732,
+      "sha256_short": "7a5b8e0260c1d7ab"
+    },
+    {
+      "path": "assets/animations/Player_FishReel.rbxmx",
+      "bytes": 23730,
+      "sha256_short": "89d133757a6794ba"
+    },
+    {
+      "path": "assets/animations/Player_GardenWater.rbxmx",
+      "bytes": 23738,
+      "sha256_short": "dbaee9c8878338d6"
+    },
+    {
+      "path": "assets/animations/Player_Idle.rbxmx",
+      "bytes": 23732,
+      "sha256_short": "cb0a7b5c5cbcc00f"
+    },
+    {
+      "path": "assets/animations/Player_Interact.rbxmx",
+      "bytes": 23732,
+      "sha256_short": "5796e4b67b08181c"
+    },
+    {
+      "path": "assets/animations/Player_Jump.rbxmx",
+      "bytes": 15980,
+      "sha256_short": "7ccd6c7c2c2d20c5"
+    },
+    {
+      "path": "assets/animations/Player_PickFlower.rbxmx",
+      "bytes": 23734,
+      "sha256_short": "3826f188ee34bb3b"
+    },
+    {
+      "path": "assets/animations/Player_Run.rbxmx",
+      "bytes": 23732,
+      "sha256_short": "3f5714ae39507653"
+    },
+    {
+      "path": "assets/animations/Player_Sit.rbxmx",
+      "bytes": 15980,
+      "sha256_short": "988272109313065c"
+    },
+    {
+      "path": "assets/animations/Player_Swim.rbxmx",
+      "bytes": 23732,
+      "sha256_short": "661097e67df14136"
+    },
+    {
+      "path": "assets/animations/Player_Walk.rbxmx",
+      "bytes": 23730,
+      "sha256_short": "4dab0dffd12dcf50"
+    },
+    {
+      "path": "assets/animations/Sync_Embrace_A.rbxmx",
+      "bytes": 15986,
+      "sha256_short": "b2e3718ecc5c87b6"
+    },
+    {
+      "path": "assets/animations/Sync_Embrace_B.rbxmx",
+      "bytes": 15987,
+      "sha256_short": "b4c5d42542e6b52b"
+    },
+    {
+      "path": "assets/animations/Sync_GiveTulip_A.rbxmx",
+      "bytes": 15985,
+      "sha256_short": "8fe7e6b0cd64ce48"
+    },
+    {
+      "path": "assets/animations/Sync_GiveTulip_B.rbxmx",
+      "bytes": 15987,
+      "sha256_short": "6cbc7c57f1a337f6"
+    },
+    {
+      "path": "assets/animations/Sync_HoldHands_A.rbxmx",
+      "bytes": 15984,
+      "sha256_short": "253194e4073e0ba8"
+    },
+    {
+      "path": "assets/animations/Sync_HoldHands_B.rbxmx",
+      "bytes": 15985,
+      "sha256_short": "984c22359be04aa0"
+    },
+    {
+      "path": "assets/animations/Sync_SitTogether_A.rbxmx",
+      "bytes": 15991,
+      "sha256_short": "afa6f9ff3796e041"
+    },
+    {
+      "path": "assets/animations/Sync_SitTogether_B.rbxmx",
+      "bytes": 15989,
+      "sha256_short": "79306202249440a7"
+    },
+    {
+      "path": "assets/animations/Sync_Stargaze_A.rbxmx",
+      "bytes": 15983,
+      "sha256_short": "11a1e3effcbb349d"
+    },
+    {
+      "path": "assets/animations/Sync_Stargaze_B.rbxmx",
+      "bytes": 15984,
+      "sha256_short": "53aa18b0a092cb3f"
+    }
+  ],
+  "textures_png": [
+    {
+      "path": "assets/textures/AnniversaryWaxSeal_02252024.png",
+      "bytes": 6668,
+      "sha256_short": "b4aaaeceb2ee799a"
+    },
+    {
+      "path": "assets/textures/ArchiveGildedLeatherSpines.png",
+      "bytes": 2731,
+      "sha256_short": "e9c1c043547a92ac"
+    },
+    {
+      "path": "assets/textures/AsteriaLogoEmblem.png",
+      "bytes": 6165,
+      "sha256_short": "75f416424f36ed14"
+    },
+    {
+      "path": "assets/textures/AuroraCurtainGradient.png",
+      "bytes": 94054,
+      "sha256_short": "c8b0932cffa9bf0c"
+    },
+    {
+      "path": "assets/textures/CelestialConstellationMap.png",
+      "bytes": 4510,
+      "sha256_short": "dec54c80f99760ee"
+    },
+    {
+      "path": "assets/textures/CompassRoseCrest.png",
+      "bytes": 3584,
+      "sha256_short": "ab64a875ca26a137"
+    },
+    {
+      "path": "assets/textures/CottageWovenRugPattern.png",
+      "bytes": 2358,
+      "sha256_short": "a14b50383c253a25"
+    },
+    {
+      "path": "assets/textures/EverafterGlacialRune.png",
+      "bytes": 4957,
+      "sha256_short": "8d05c7f99c4283e2"
+    },
+    {
+      "path": "assets/textures/LunariaPaperLanternGlow.png",
+      "bytes": 3091,
+      "sha256_short": "beab36044571a934"
+    },
+    {
+      "path": "assets/textures/MoonveilBioluminescentVein.png",
+      "bytes": 21295,
+      "sha256_short": "9a681b85a2fd1e4d"
+    },
+    {
+      "path": "assets/textures/PurpleTulipAlbedo.png",
+      "bytes": 18819,
+      "sha256_short": "3e2ed85eddd781a3"
+    },
+    {
+      "path": "assets/textures/SakuraPetalCluster.png",
+      "bytes": 33402,
+      "sha256_short": "774f4634f75ca4fc"
+    },
+    {
+      "path": "assets/textures/StardustSparkleSprite.png",
+      "bytes": 36334,
+      "sha256_short": "336380ed373a79c3"
+    },
+    {
+      "path": "assets/textures/StarlightMarbleTile.png",
+      "bytes": 37027,
+      "sha256_short": "984bb6c418446f60"
+    },
+    {
+      "path": "assets/textures/StarrySanctuaryCeiling.png",
+      "bytes": 67820,
+      "sha256_short": "9aee791b14f1a3b9"
+    },
+    {
+      "path": "assets/textures/WaterRippleCaustics.png",
+      "bytes": 250910,
+      "sha256_short": "b8f166887d488264"
+    }
+  ],
+  "audio_wav": [
+    {
+      "path": "assets/audio/Amb_GentleBrook.wav",
+      "bytes": 176444,
+      "sha256_short": "0fee46214fd1e043"
+    },
+    {
+      "path": "assets/audio/Amb_NightBreeze.wav",
+      "bytes": 176444,
+      "sha256_short": "03f06b1340b13e38"
+    },
+    {
+      "path": "assets/audio/Music_EverafterHighlands.wav",
+      "bytes": 437516,
+      "sha256_short": "af3a23e40059f81c"
+    },
+    {
+      "path": "assets/audio/Music_FinaleCrescendo.wav",
+      "bytes": 324620,
+      "sha256_short": "f51316be4fe46e38"
+    },
+    {
+      "path": "assets/audio/Music_ForgottenGarden.wav",
+      "bytes": 366956,
+      "sha256_short": "1e59735d69d284a9"
+    },
+    {
+      "path": "assets/audio/Music_Lunaria.wav",
+      "bytes": 310508,
+      "sha256_short": "486e2aca1a4ef5d4"
+    },
+    {
+      "path": "assets/audio/Music_MemoryArchive.wav",
+      "bytes": 381068,
+      "sha256_short": "0d43fa8049ac21f7"
+    },
+    {
+      "path": "assets/audio/Music_MoonveilForest.wav",
+      "bytes": 409292,
+      "sha256_short": "3c0391ba0ba5bfdf"
+    },
+    {
+      "path": "assets/audio/Music_OceanOfStars.wav",
+      "bytes": 395180,
+      "sha256_short": "eb6b7bdb9670ca01"
+    },
+    {
+      "path": "assets/audio/Music_PlaceBeyondStars.wav",
+      "bytes": 409292,
+      "sha256_short": "37fac2afd82ca95b"
+    },
+    {
+      "path": "assets/audio/Music_RoomOfUs.wav",
+      "bytes": 458684,
+      "sha256_short": "521a98e7d5a6834e"
+    },
+    {
+      "path": "assets/audio/Music_StarfallCoast.wav",
+      "bytes": 338732,
+      "sha256_short": "d230e48bddf11a99"
+    },
+    {
+      "path": "assets/audio/Music_TitleScreen.wav",
+      "bytes": 388124,
+      "sha256_short": "176a0e95100c744f"
+    },
+    {
+      "path": "assets/audio/SFX_CollectStardust.wav",
+      "bytes": 14596,
+      "sha256_short": "915260cfc7841a46"
+    },
+    {
+      "path": "assets/audio/SFX_PhotoShutter.wav",
+      "bytes": 11068,
+      "sha256_short": "8d39e3681b1c9cf8"
+    },
+    {
+      "path": "assets/audio/SFX_PuzzleSolve.wav",
+      "bytes": 28268,
+      "sha256_short": "8919c6fdbd9a4197"
+    },
+    {
+      "path": "assets/audio/SFX_QuestComplete.wav",
+      "bytes": 39732,
+      "sha256_short": "4d2353196d019cd5"
+    },
+    {
+      "path": "assets/audio/SFX_UIChime.wav",
+      "bytes": 12392,
+      "sha256_short": "4e1a2a94a4ca0969"
+    }
+  ]
+}

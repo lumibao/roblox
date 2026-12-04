@@ -1,0 +1,354 @@
+--!strict
+--[[
+    ASTERIA: THE WORLD I BUILT FOR YOU
+    Server-Authoritative Gardening, Fishing, Cooking, Buffs, & Photography Service
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local ItemData = require(Shared:WaitForChild("ItemData"))
+local CraftingAndActivitiesData = require(Shared:WaitForChild("CraftingAndActivitiesData"))
+local RemoteProtocol = require(Shared:WaitForChild("RemoteProtocol"))
+
+local DataService = require(script.Parent:WaitForChild("DataService"))
+local QuestAndStoryService = require(script.Parent:WaitForChild("QuestAndStoryService"))
+
+local ActivityService = {}
+
+local function getBuffMultiplier(profile: { [string]: any }, buffType: string): number
+    local buffs = profile.ActiveBuffs
+    if type(buffs) ~= "table" then
+        return 1.0
+    end
+    local now = os.clock()
+    local mult = 1.0
+    local specific = buffs[buffType]
+    if specific and specific.ExpiresAt > now then
+        mult = math.max(mult, tonumber(specific.Multiplier) or 1.0)
+    end
+    local omni = buffs.AllBlessing
+    if omni and omni.ExpiresAt > now then
+        mult = math.max(mult, tonumber(omni.Multiplier) or 1.0)
+    end
+    return mult
+end
+
+-- Update physical 3D garden plot flower models in Workspace outside Starlight Cottage
+function ActivityService.RefreshWorldGardenPlots(profile: { [string]: any })
+    local world = Workspace:FindFirstChild("AsteriaWorld")
+    if not world then
+        return
+    end
+    local gardenFolder = world:FindFirstChild("CottageGardenPlots", true)
+    if not gardenFolder then
+        return
+    end
+
+    local now = os.time()
+    for plotIdx = 1, 8 do
+        local plotModel = gardenFolder:FindFirstChild("GardenPlot_" .. tostring(plotIdx))
+        if plotModel then
+            local existingPlant = plotModel:FindFirstChild("ActivePlantVisual")
+            if existingPlant then
+                existingPlant:Destroy()
+            end
+
+            local state = profile.GardenPlots[plotIdx] or profile.GardenPlots[tostring(plotIdx)]
+            if state and state.SeedId then
+                local spec = CraftingAndActivitiesData.GardenPlants[state.SeedId]
+                if spec then
+                    local elapsed = math.max(0, now - (tonumber(state.PlantedAt) or 0))
+                    local speed = (if state.Watered then spec.WaterSpeedMultiplier else 1.0) * getBuffMultiplier(profile, "GardenBoost")
+                    local progress = if state.Ready then 1.0 else math.clamp((elapsed * speed) / spec.GrowSeconds, 0.15, 1.0)
+                    if progress >= 1.0 then
+                        state.Ready = true
+                    end
+
+                    local basePart = plotModel:FindFirstChild("SoilBed") :: BasePart?
+                    if basePart then
+                        local vis = Instance.new("Model")
+                        vis.Name = "ActivePlantVisual"
+                        for cluster = -1, 1 do
+                            local stemH = 0.6 + 1.6 * progress
+                            local stem = Instance.new("Part")
+                            stem.Size = Vector3.new(0.16, stemH, 0.16)
+                            stem.Color = Color3.fromRGB(64, 156, 88)
+                            stem.Material = Enum.Material.SmoothPlastic
+                            stem.Anchored = true
+                            stem.CanCollide = false
+                            stem.CFrame = basePart.CFrame * CFrame.new(cluster * 0.95, 0.3 + stemH * 0.5, 0)
+                            stem.Parent = vis
+
+                            if progress >= 0.45 then
+                                local bloom = Instance.new("Part")
+                                bloom.Shape = Enum.PartType.Ball
+                                bloom.Size = Vector3.new(0.65, 0.78, 0.65) * progress
+                                bloom.Color = spec.BloomColor
+                                bloom.Material = if progress >= 1.0 then Enum.Material.Neon else Enum.Material.SmoothPlastic
+                                bloom.Anchored = true
+                                bloom.CanCollide = false
+                                bloom.CFrame = stem.CFrame * CFrame.new(0, stemH * 0.5 + 0.25, 0)
+                                bloom.Parent = vis
+                            end
+                        end
+                        vis.Parent = plotModel
+                    end
+                end
+            end
+        end
+    end
+end
+
+-- 1. GARDENING HANDLER
+function ActivityService.HandleGardenAction(player: Player, action: string, plotIndex: number, seedId: string?): (boolean, string)
+    local profile = DataService.GetProfile(player)
+    if not profile then
+        return false, "Profile unavailable."
+    end
+    local idx = math.clamp(math.floor(tonumber(plotIndex) or 1), 1, 8)
+    local current = profile.GardenPlots[idx] or profile.GardenPlots[tostring(idx)]
+
+    if action == "Plant" then
+        if current ~= nil then
+            return false, "This garden bed already holds a growing bulb!"
+        end
+        local chosenSeed = tostring(seedId or "Seed_PurpleTulip")
+        local spec = CraftingAndActivitiesData.GardenPlants[chosenSeed]
+        if not spec then
+            return false, "Invalid flower bulb."
+        end
+        if not DataService.ConsumeItem(player, chosenSeed, 1) then
+            return false, "You don't have any " .. (ItemData[chosenSeed] and ItemData[chosenSeed].Name or chosenSeed) .. " in your bag."
+        end
+
+        profile.GardenPlots[idx] = {
+            SeedId = chosenSeed,
+            PlantedAt = os.time(),
+            Watered = false,
+            Ready = false,
+        }
+        DataService.MarkDirty(player)
+        ActivityService.RefreshWorldGardenPlots(profile)
+        QuestAndStoryService.UnlockAchievement(player, "Ach_FirstBloom")
+        QuestAndStoryService.RecordProgress(player, "PlantSeed", chosenSeed, 1)
+        return true, "Planted " .. spec.DisplayName .. " in Plot #" .. tostring(idx) .. "!"
+
+    elseif action == "Water" then
+        if not current then
+            return false, "Plant a flower bulb in this plot first!"
+        end
+        current.Watered = true
+        DataService.MarkDirty(player)
+        ActivityService.RefreshWorldGardenPlots(profile)
+        QuestAndStoryService.PushState(player)
+        return true, "Watered Plot #" .. tostring(idx) .. " — bloom growth doubled!"
+
+    elseif action == "Harvest" then
+        if not current then
+            return false, "Nothing is planted in Plot #" .. tostring(idx) .. "."
+        end
+        local spec = CraftingAndActivitiesData.GardenPlants[current.SeedId]
+        if not spec then
+            profile.GardenPlots[idx] = nil
+            return false, "Cleared plot."
+        end
+        local elapsed = math.max(0, os.time() - (tonumber(current.PlantedAt) or 0))
+        local speed = (if current.Watered then spec.WaterSpeedMultiplier else 1.0) * getBuffMultiplier(profile, "GardenBoost")
+        if not current.Ready and (elapsed * speed) < spec.GrowSeconds then
+            local rem = math.ceil((spec.GrowSeconds - elapsed * speed) / speed)
+            return false, string.format("%s needs %ds more starlight to bloom!", spec.DisplayName, rem)
+        end
+
+        local yield = math.random(spec.YieldMin, spec.YieldMax)
+        DataService.AddItem(player, spec.HarvestItemId, yield)
+        profile.GardenPlots[idx] = nil
+        profile.GardenPlots[tostring(idx)] = nil
+        profile.TotalHarvestedFlowers = (tonumber(profile.TotalHarvestedFlowers) or 0) + yield
+        profile.Stardust = (tonumber(profile.Stardust) or 0) + 15
+        DataService.MarkDirty(player)
+        ActivityService.RefreshWorldGardenPlots(profile)
+        QuestAndStoryService.RecordProgress(player, "CollectItem", spec.HarvestItemId, yield)
+        return true, string.format("Harvested %dx %s!", yield, spec.DisplayName)
+    end
+
+    return false, "Unknown garden action."
+end
+
+-- 2. FISHING HANDLER
+function ActivityService.HandleFishingAction(player: Player, spotRegionId: string, timingPrecision: number): (boolean, string, any)
+    local profile = DataService.GetProfile(player)
+    if not profile then
+        return false, "Profile unavailable.", nil
+    end
+
+    local poolDef = CraftingAndActivitiesData.FishingPools[spotRegionId] or CraftingAndActivitiesData.FishingPools.ForgottenGarden
+    local precision = math.clamp(tonumber(timingPrecision) or 0.5, 0, 1)
+    if precision < 0.22 then
+        return false, "The fish slipped off the line! Release inside the golden sweet-spot bar.", nil
+    end
+
+    local luckMult = getBuffMultiplier(profile, "FishingLuck") * (0.85 + precision * 0.65)
+    local totalWeight = 0
+    local adjustedWeights = {}
+    for i, entry in ipairs(poolDef.Pool) do
+        local itemDef = ItemData[entry.ItemId]
+        local w = entry.Weight
+        if itemDef and (itemDef.Rarity == "Rare" or itemDef.Rarity == "Epic" or itemDef.Rarity == "Mythic") then
+            w = w * luckMult
+        end
+        adjustedWeights[i] = w
+        totalWeight += w
+    end
+
+    local roll = math.random() * totalWeight
+    local chosen = poolDef.Pool[1]
+    local running = 0
+    for i, entry in ipairs(poolDef.Pool) do
+        running += adjustedWeights[i]
+        if roll <= running then
+            chosen = entry
+            break
+        end
+    end
+
+    local weightKg = math.floor((chosen.MinKg + math.random() * (chosen.MaxKg - chosen.MinKg)) * 100) / 100
+    local itemDef = ItemData[chosen.ItemId]
+    DataService.AddItem(player, chosen.ItemId, 1)
+
+    local prev = profile.CaughtFishSpecies[chosen.ItemId] or { Count = 0, MaxKg = 0 }
+    prev.Count = (tonumber(prev.Count) or 0) + 1
+    prev.MaxKg = math.max(tonumber(prev.MaxKg) or 0, weightKg)
+    profile.CaughtFishSpecies[chosen.ItemId] = prev
+    profile.Stardust = (tonumber(profile.Stardust) or 0) + (itemDef and math.floor(itemDef.Value * 0.5) or 20)
+    DataService.MarkDirty(player)
+
+    QuestAndStoryService.RecordProgress(player, "CatchFish", chosen.ItemId, 1)
+    return true, string.format("Caught %s (%.2f kg)!", itemDef and itemDef.Name or chosen.ItemId, weightKg), {
+        ItemId = chosen.ItemId,
+        Name = itemDef and itemDef.Name or chosen.ItemId,
+        Rarity = itemDef and itemDef.Rarity or "Common",
+        WeightKg = weightKg,
+    }
+end
+
+-- 3. COOKING & CONSUMABLE BUFF HANDLER
+function ActivityService.HandleCookingAction(player: Player, recipeId: string): (boolean, string)
+    local profile = DataService.GetProfile(player)
+    if not profile then
+        return false, "Profile unavailable."
+    end
+
+    local foundRecipe = nil
+    for _, rec in ipairs(CraftingAndActivitiesData.Recipes) do
+        if rec.Id == recipeId then
+            foundRecipe = rec
+            break
+        end
+    end
+    if not foundRecipe then
+        return false, "Unknown recipe."
+    end
+
+    for _, req in ipairs(foundRecipe.Ingredients) do
+        local have = tonumber(profile.Inventory[req.ItemId]) or 0
+        if have < req.Count then
+            local ingName = ItemData[req.ItemId] and ItemData[req.ItemId].Name or req.ItemId
+            return false, string.format("Missing ingredient: need %dx %s (have %d).", req.Count, ingName, have)
+        end
+    end
+
+    for _, req in ipairs(foundRecipe.Ingredients) do
+        DataService.ConsumeItem(player, req.ItemId, req.Count)
+    end
+
+    DataService.AddItem(player, foundRecipe.OutputItemId, 1)
+    profile.CookedRecipeCounts[recipeId] = (tonumber(profile.CookedRecipeCounts[recipeId]) or 0) + 1
+    profile.Stardust = (tonumber(profile.Stardust) or 0) + foundRecipe.StardustReward
+    DataService.MarkDirty(player)
+
+    QuestAndStoryService.RecordProgress(player, "CookDish", foundRecipe.OutputItemId, 1)
+    return true, "Prepared " .. foundRecipe.Name .. "! (+" .. tostring(foundRecipe.StardustReward) .. " Stardust)"
+end
+
+function ActivityService.UseInventoryItem(player: Player, itemId: string): (boolean, string)
+    local profile = DataService.GetProfile(player)
+    local def = ItemData[itemId]
+    if not profile or not def then
+        return false, "Unknown item."
+    end
+    if not def.Usable or not def.BuffType then
+        return false, def.Name .. " is a keepsake or crafting material."
+    end
+    if not DataService.ConsumeItem(player, itemId, 1) then
+        return false, "You don't have any " .. def.Name .. " remaining."
+    end
+
+    local dur = def.BuffDuration or 300
+    profile.ActiveBuffs = profile.ActiveBuffs or {}
+    profile.ActiveBuffs[def.BuffType] = {
+        Multiplier = def.BuffValue or 1.2,
+        ExpiresAt = os.clock() + dur,
+        Label = def.Name,
+    }
+
+    if player.Character then
+        if def.BuffType == "SpeedBoost" or def.BuffType == "AllBlessing" then
+            player.Character:SetAttribute("SpeedBuffMultiplier", def.BuffValue or 1.2)
+        end
+        if def.BuffType == "StaminaRegen" or def.BuffType == "AllBlessing" then
+            player.Character:SetAttribute("StaminaBuffMultiplier", def.BuffValue or 1.25)
+        end
+    end
+
+    QuestAndStoryService.PushState(player)
+    return true, "Enjoyed " .. def.Name .. "! Blessing active for " .. tostring(math.floor(dur / 60)) .. " minutes."
+end
+
+-- 4. PHOTOGRAPHY COMPOSITION CAPTURE & PHOTO WALL DISPLAY
+function ActivityService.CapturePhotoComposition(player: Player, payload: { [string]: any }): (boolean, string)
+    local profile = DataService.GetProfile(player)
+    if not profile or type(payload) ~= "table" then
+        return false, "Unable to frame composition."
+    end
+
+    local entry = {
+        Id = "Photo_" .. tostring(os.time()) .. "_" .. tostring(#profile.PhotoAlbum + 1),
+        RegionId = RemoteProtocol.SanitizeString(payload.RegionId, 32, "ForgottenGarden"),
+        RegionName = RemoteProtocol.SanitizeString(payload.RegionName, 48, "The Forgotten Garden"),
+        Subject = RemoteProtocol.SanitizeString(payload.Subject, 48, "Scenic Vista"),
+        Filter = RemoteProtocol.SanitizeString(payload.Filter, 24, "TwilightBloom"),
+        Caption = RemoteProtocol.SanitizeString(payload.Caption, 64, "A quiet moment in Asteria"),
+        FOV = math.clamp(tonumber(payload.FOV) or 55, 25, 90),
+        WithHatsuki = payload.WithHatsuki == true,
+        Timestamp = os.date("!%Y-%m-%d %H:%M UTC"),
+    }
+
+    table.insert(profile.PhotoAlbum, 1, entry)
+    while #profile.PhotoAlbum > 24 do
+        table.remove(profile.PhotoAlbum)
+    end
+    profile.Stardust = (tonumber(profile.Stardust) or 0) + 25
+    DataService.MarkDirty(player)
+
+    -- Update physical Photo Wall frames in both Starlight Cottage and The Room of Us!
+    local world = Workspace:FindFirstChild("AsteriaWorld")
+    if world then
+        for _, gui in ipairs(world:GetDescendants()) do
+            if gui:IsA("SurfaceGui") and string.sub(gui.Name, 1, 10) == "PhotoWall_" then
+                local slotNum = tonumber(string.match(gui.Name, "%d+")) or 1
+                local photo = profile.PhotoAlbum[slotNum]
+                local lbl = gui:FindFirstChild("CaptionLabel") :: TextLabel?
+                if lbl and photo then
+                    lbl.Text = "✦ " .. photo.RegionName .. "\n" .. photo.Subject .. "\n\"" .. photo.Caption .. "\""
+                end
+            end
+        end
+    end
+
+    QuestAndStoryService.RecordProgress(player, "TakePhoto", entry.Subject, 1)
+    return true, "Saved composition \"" .. entry.Subject .. "\" to your Photo Album & Photo Wall!"
+end
+
+return ActivityService
