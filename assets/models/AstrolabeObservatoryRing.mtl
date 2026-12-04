@@ -1,0 +1,25 @@
+# Asteria Original Source Material Library: AstrolabeObservatoryRing
+
+newmtl MarblePedestal
+Ka 0.3150 0.3220 0.3430
+Kd 0.9000 0.9200 0.9800
+Ks 0.3500 0.3500 0.3500
+Ns 64.0
+d 1.0
+illum 2
+
+newmtl CelestialBrass
+Ka 0.3290 0.2660 0.0980
+Kd 0.9400 0.7600 0.2800
+Ks 0.9000 0.9000 0.9000
+Ns 64.0
+d 1.0
+illum 2
+
+newmtl StarCore
+Ka 0.1575 0.3220 0.3500
+Kd 0.4500 0.9200 1.0000
+Ks 1.0000 1.0000 1.0000
+Ns 64.0
+d 1.0
+illum 2

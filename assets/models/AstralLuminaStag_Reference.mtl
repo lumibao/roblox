@@ -1,0 +1,25 @@
+# Asteria Original Source Material Library: AstralLuminaStag_Reference
+
+newmtl PearlCoat
+Ka 0.3290 0.3325 0.3500
+Kd 0.9400 0.9500 1.0000
+Ks 0.6000 0.6000 0.6000
+Ns 64.0
+d 1.0
+illum 2
+
+newmtl ConstellationAntler
+Ka 0.3430 0.2800 0.1050
+Kd 0.9800 0.8000 0.3000
+Ks 0.9500 0.9500 0.9500
+Ns 64.0
+d 1.0
+illum 2
+
+newmtl TwilightSaddle
+Ka 0.1260 0.0700 0.2030
+Kd 0.3600 0.2000 0.5800
+Ks 0.3500 0.3500 0.3500
+Ns 64.0
+d 1.0
+illum 2
