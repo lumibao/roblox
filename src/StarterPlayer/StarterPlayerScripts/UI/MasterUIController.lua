@@ -35,6 +35,7 @@ local AudioController = require(Controllers:WaitForChild("AudioController"))
 local PlayerMovementController = require(Controllers:WaitForChild("PlayerMovementController"))
 local CinematicController = require(Controllers:WaitForChild("CinematicController"))
 local PhotographyController = require(Controllers:WaitForChild("PhotographyController"))
+local ProposalDirector = require(Controllers:WaitForChild("ProposalDirector"))
 local WeatherVisualController = require(Controllers:WaitForChild("WeatherVisualController"))
 
 local AnniversaryUI = require(script.Parent:WaitForChild("AnniversaryUI"))
@@ -125,6 +126,18 @@ local function createWindowFrame(titleText: string, w: number, h: number): Frame
     win.BackgroundTransparency = 0.04
     win.ZIndex = 50
     win.Parent = gui
+    local fit = Instance.new("UIScale")
+    fit.Parent = win
+    local function fitWindow()
+        fit.Scale = math.min(1, (Workspace.CurrentCamera and Workspace.CurrentCamera.ViewportSize.X or w) * .92 / w, (Workspace.CurrentCamera and Workspace.CurrentCamera.ViewportSize.Y or h) * .84 / h)
+    end
+    if Workspace.CurrentCamera then
+        local connection: RBXScriptConnection? = nil
+        connection = Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+            if win.Parent then fitWindow() elseif connection then connection:Disconnect() end
+        end)
+    end
+    fitWindow()
     Instance.new("UICorner", win).CornerRadius = ThemeConfig.Dimensions.CornerRadiusLarge
     local st = Instance.new("UIStroke")
     st.Color = ThemeConfig.Colors.NebulaViolet
@@ -621,6 +634,22 @@ function MasterUIController.OpenQuestJournalWindow()
         end)
     end
 
+    if profile.Proposal and profile.Proposal.ProposalCompleted then
+        local replay = Instance.new("TextButton")
+        replay.Size = UDim2.fromOffset(160, 34)
+        replay.BackgroundColor3 = ThemeConfig.Colors.NebulaViolet
+        replay.TextColor3 = ThemeConfig.Colors.StarlightWhite
+        replay.Text = "✦ Replay Proposal"
+        replay.Font = ThemeConfig.Fonts.Heading
+        replay.TextSize = 12
+        replay.ZIndex = 53
+        replay.Parent = tabBar
+        Instance.new("UICorner", replay)
+        replay.Activated:Connect(function()
+            closeActiveWindow()
+            if MasterUIController._remotes then ProposalDirector.Play(MasterUIController._remotes, true) end
+        end)
+    end
     renderMainStory()
 end
 
@@ -894,7 +923,7 @@ function MasterUIController.OpenSettingsAndPauseWindow()
     local profile = MasterUIController.Profile
     if not profile then return end
     local settings = profile.Settings
-    local body = createWindowFrame("Settings, Audio Mixer & Pause Menu", 580, 420)
+    local body = createWindowFrame("Settings, Audio Mixer & Pause Menu", 580, 520)
 
     local reSettings = MasterUIController._remotes and MasterUIController._remotes:FindFirstChild("UpdateSettings") :: RemoteEvent?
     local rfSave = MasterUIController._remotes and MasterUIController._remotes:FindFirstChild("ManualSave") :: RemoteFunction?
@@ -903,6 +932,7 @@ function MasterUIController.OpenSettingsAndPauseWindow()
         { Key = "MusicVolume", Label = "Regional Music Volume" },
         { Key = "AmbienceVolume", Label = "World Ambience Volume" },
         { Key = "SFXVolume", Label = "Interaction & Footstep SFX" },
+        { Key = "VoiceVolume", Label = "Voice Volume" },
     }
 
     for idx, sl in ipairs(sliders) do
@@ -936,6 +966,7 @@ function MasterUIController.OpenSettingsAndPauseWindow()
             sb.Activated:Connect(function()
                 settings[sl.Key] = pct
                 AudioController.SetVolumes(settings.MusicVolume, settings.AmbienceVolume, settings.SFXVolume)
+                AudioController.SetVoiceVolume(tonumber(settings.VoiceVolume) or 0.9)
                 AudioController.PlayUIClick()
                 if reSettings then reSettings:FireServer(settings) end
                 MasterUIController.OpenSettingsAndPauseWindow()
@@ -945,7 +976,7 @@ function MasterUIController.OpenSettingsAndPauseWindow()
 
     -- Particle Density Optimization Selector
     local pBtn = Instance.new("TextButton")
-    pBtn.Position = UDim2.fromOffset(0, 174)
+    pBtn.Position = UDim2.fromOffset(0, 228)
     pBtn.Size = UDim2.new(1, 0, 0, 40)
     pBtn.BackgroundColor3 = ThemeConfig.Colors.MidnightIndigo
     pBtn.Font = ThemeConfig.Fonts.Heading
@@ -968,8 +999,28 @@ function MasterUIController.OpenSettingsAndPauseWindow()
         AudioController.PlayUIClick()
     end)
 
+    local qualityBtn = Instance.new("TextButton")
+    qualityBtn.Position = UDim2.fromOffset(0, 278)
+    qualityBtn.Size = UDim2.new(1, 0, 0, 40)
+    qualityBtn.BackgroundColor3 = ThemeConfig.Colors.MidnightIndigo
+    qualityBtn.Font = ThemeConfig.Fonts.Heading
+    qualityBtn.TextSize = 14
+    qualityBtn.TextColor3 = ThemeConfig.Colors.StarlightWhite
+    qualityBtn.Text = "Weather effects quality: " .. tostring(settings.GraphicsQuality or "Auto")
+    qualityBtn.ZIndex = 53
+    qualityBtn.Parent = body
+    Instance.new("UICorner", qualityBtn).CornerRadius = ThemeConfig.Dimensions.CornerRadiusSmall
+    qualityBtn.Activated:Connect(function()
+        local order = { "Auto", "Low", "Medium", "High" }
+        local index = table.find(order, settings.GraphicsQuality) or 1
+        settings.GraphicsQuality = order[index % #order + 1]
+        WeatherVisualController.SetGraphicsQuality(settings.GraphicsQuality)
+        qualityBtn.Text = "Weather effects quality: " .. settings.GraphicsQuality
+        if reSettings then reSettings:FireServer(settings) end
+    end)
+
     local customBtn = Instance.new("TextButton")
-    customBtn.Position = UDim2.fromOffset(0, 224)
+    customBtn.Position = UDim2.fromOffset(0, 328)
     customBtn.Size = UDim2.fromOffset(260, 42)
     customBtn.BackgroundColor3 = ThemeConfig.Colors.TwilightPurple
     customBtn.Font = ThemeConfig.Fonts.Heading
@@ -985,7 +1036,7 @@ function MasterUIController.OpenSettingsAndPauseWindow()
     end)
 
     local saveBtn = Instance.new("TextButton")
-    saveBtn.Position = UDim2.fromOffset(280, 224)
+    saveBtn.Position = UDim2.fromOffset(280, 328)
     saveBtn.Size = UDim2.fromOffset(260, 42)
     saveBtn.BackgroundColor3 = ThemeConfig.Colors.NebulaViolet
     saveBtn.Font = ThemeConfig.Fonts.Title
@@ -1004,7 +1055,7 @@ function MasterUIController.OpenSettingsAndPauseWindow()
     end)
 
     local titleMenuBtn = Instance.new("TextButton")
-    titleMenuBtn.Position = UDim2.fromOffset(0, 278)
+    titleMenuBtn.Position = UDim2.fromOffset(0, 382)
     titleMenuBtn.Size = UDim2.new(1, 0, 0, 42)
     titleMenuBtn.BackgroundColor3 = ThemeConfig.Colors.MidnightIndigo
     titleMenuBtn.Font = ThemeConfig.Fonts.Heading
@@ -1542,11 +1593,31 @@ function MasterUIController.BuildHUD()
         end)
     end
 
+    -- Keep the upper HUD compact on small touch screens; leave the lower corners
+    -- free for Roblox's thumbstick and jump control.
+    if UserInputService.TouchEnabled then
+        local camera = Workspace.CurrentCamera
+        local function layoutTouch()
+            if not camera then return end
+            local small = camera.ViewportSize.X < 850
+            statusCard.Size = if small then UDim2.fromOffset(180, 76) else UDim2.fromOffset(265, 76)
+            regionBanner.Size = if small then UDim2.fromOffset(180, 52) else UDim2.fromOffset(315, 52)
+            questTracker.Visible = not small
+            dock.Position = if small then UDim2.new(0.5, 0, 0, 100) else UDim2.new(1, -18, 0, 76)
+            dock.AnchorPoint = if small then Vector2.new(0.5, 0) else Vector2.new(1, 0)
+            local scale = dock:FindFirstChildOfClass("UIScale")
+            if scale then scale.Scale = if small then math.min(1, (camera.ViewportSize.X - 30) / 570) else 1 end
+        end
+        Instance.new("UIScale", dock)
+        if camera then camera:GetPropertyChangedSignal("ViewportSize"):Connect(layoutTouch) end
+        layoutTouch()
+    end
+
     -- Mobile Touch Sprint Button (Automatically shown on touch-enabled devices!)
     if UserInputService.TouchEnabled then
         local sprintTouch = Instance.new("TextButton")
         sprintTouch.AnchorPoint = Vector2.new(1, 1)
-        sprintTouch.Position = UDim2.new(1, -24, 1, -135)
+        sprintTouch.Position = UDim2.new(1, -24, 0.5, 0)
         sprintTouch.Size = UDim2.fromOffset(78, 44)
         sprintTouch.BackgroundColor3 = ThemeConfig.Colors.NebulaViolet
         sprintTouch.Font = ThemeConfig.Fonts.Title
@@ -1652,7 +1723,8 @@ function MasterUIController.Init(remotesFolder: Folder)
                     tonumber(prof.Settings.AmbienceVolume) or 0.70,
                     tonumber(prof.Settings.SFXVolume) or 0.85
                 )
-                WeatherVisualController.SetParticleDensity(tostring(prof.Settings.ParticleDensity or "High"))
+                AudioController.SetVoiceVolume(tonumber(prof.Settings.VoiceVolume) or 0.9)
+                WeatherVisualController.SetGraphicsQuality(tostring(prof.Settings.GraphicsQuality or "Auto"))
             end
         end
     end

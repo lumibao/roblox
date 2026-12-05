@@ -247,4 +247,29 @@ function HomeAndMountService.CleanupPlayer(player: Player)
     end
 end
 
+-- Apply the Promise Beyond Stars Ring display case in The Room of Us.
+function HomeAndMountService.ApplyRingDisplayCase(profile: { [string]: any })
+    local world = Workspace:FindFirstChild("AsteriaWorld")
+    if not world then
+        return
+    end
+    local room = world:FindFirstChild("RoomOfUs", true)
+    if not room then
+        return
+    end
+    local displayCase = room:FindFirstChild("RingDisplayCase", true)
+    if not displayCase then
+        return
+    end
+    local unlocked = profile.Proposal and profile.Proposal.RingKeepsakeUnlocked == true
+    for _, desc in ipairs(displayCase:GetDescendants()) do
+        if desc:IsA("BasePart") then
+            desc.Transparency = if unlocked then 0 else 1
+            desc.CanCollide = unlocked
+        elseif desc:IsA("PointLight") or desc:IsA("ParticleEmitter") then
+            desc.Enabled = unlocked
+        end
+    end
+end
+
 return HomeAndMountService

@@ -37,6 +37,13 @@ local function createModalShell(parentGui: ScreenGui, modalName: string, titleTe
     panel.BackgroundColor3 = ThemeConfig.Colors.DeepSpaceNavy
     panel.ZIndex = 71
     panel.Parent = overlay
+    local scale = Instance.new("UIScale")
+    scale.Parent = panel
+    local function fitPanel()
+        scale.Scale = math.min(1, overlay.AbsoluteSize.X * 0.92 / w, overlay.AbsoluteSize.Y * 0.84 / h)
+    end
+    overlay:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitPanel)
+    fitPanel()
     Instance.new("UICorner", panel).CornerRadius = ThemeConfig.Dimensions.CornerRadiusLarge
 
     local st = Instance.new("UIStroke")
@@ -651,13 +658,13 @@ function ActivityModalsUI.OpenHatsukiBondModal(parentGui: ScreenGui, remotesFold
     grid.CellPadding = UDim2.fromOffset(10, 8)
     grid.Parent = gridScroll
 
-    for syncId, syncDef in pairs(AnimationRegistry.SyncedInteractions) do
+    for syncId, syncDef in pairs(AnimationRegistry.BondPairs) do
         local btn = Instance.new("TextButton")
         btn.BackgroundColor3 = ThemeConfig.Colors.MidnightIndigo
         btn.Font = ThemeConfig.Fonts.Heading
         btn.TextSize = 14
         btn.TextColor3 = ThemeConfig.Colors.StarlightWhite
-        btn.Text = "♥  " .. syncDef.Label
+        btn.Text = "♥  " .. syncDef.DisplayName
         btn.ZIndex = 74
         btn.Parent = gridScroll
         Instance.new("UICorner", btn).CornerRadius = ThemeConfig.Dimensions.CornerRadiusSmall

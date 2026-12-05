@@ -110,6 +110,26 @@ CraftingAndActivitiesData.FishingPools = {
             { ItemId = "Fish_GardenLeviathan", Weight = 5, MinKg = 8.5, MaxKg = 18.0 },
         },
     },
+    Lunaria = {
+        SpotName = "Lantern Reflection Canal",
+        SweetSpotWidth = 0.26,
+        Pool = {
+            { ItemId = "Fish_PetalMinnow", Weight = 44, MinKg = 0.25, MaxKg = 1.0 },
+            { ItemId = "Fish_VioletCarp", Weight = 34, MinKg = 1.4, MaxKg = 5.0 },
+            { ItemId = "Fish_PrismAngelfish", Weight = 16, MinKg = 1.0, MaxKg = 3.4 },
+            { ItemId = "Fish_GardenLeviathan", Weight = 6, MinKg = 9.0, MaxKg = 19.2 },
+        },
+    },
+    PromiseBeyondStars = {
+        SpotName = "Mirror Lake of Promises",
+        SweetSpotWidth = 0.27,
+        Pool = {
+            { ItemId = "Fish_VioletCarp", Weight = 42, MinKg = 1.5, MaxKg = 5.2 },
+            { ItemId = "Fish_PrismAngelfish", Weight = 32, MinKg = 1.1, MaxKg = 3.8 },
+            { ItemId = "Fish_MoonscaleKoi", Weight = 18, MinKg = 2.0, MaxKg = 5.8 },
+            { ItemId = "Fish_ConstellationCoelacanth", Weight = 8, MinKg = 15.0, MaxKg = 36.0 },
+        },
+    },
     MoonveilForest = {
         SpotName = "Sporelight Mirror Pool",
         SweetSpotWidth = 0.24,

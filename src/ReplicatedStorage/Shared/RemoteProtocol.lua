@@ -1,82 +1,42 @@
 --!strict
 --[[
-    ASTERIA: THE WORLD I BUILT FOR YOU
-    Centralized RemoteEvent & RemoteFunction Protocol + Validation Helpers
+    ASTERIA: THE WORLD I BUILT FOR YOU — THE PROMISE BEYOND THE STARS
+    Typed Client <-> Server Remote Event & Function Protocol Registry
 ]]
 
 local RemoteProtocol = {
     FolderName = "AsteriaRemotes",
 
-    Functions = {
-        GetInitialPlayerState = "GetInitialPlayerState",
-        StartOrContinueGame = "StartOrContinueGame",
-        UpdateCustomization = "UpdateCustomization",
-        FastTravel = "FastTravel",
-        InteractAction = "InteractAction",
-        GardenAction = "GardenAction",
-        FishingAction = "FishingAction",
-        CookingAction = "CookingAction",
-        PhotoCapture = "PhotoCapture",
-        HomeCustomize = "HomeCustomize",
-        MountToggle = "MountToggle",
-        PuzzleAction = "PuzzleAction",
-        AnniversaryAction = "AnniversaryAction",
-        ManualSave = "ManualSave",
-        UseInventoryItem = "UseInventoryItem",
-    },
-
+    -- Server -> Client / Bidirectional Events
     Events = {
-        StateDelta = "StateDelta",
-        Notification = "Notification",
-        PlayCinematic = "PlayCinematic",
-        CinematicCompleted = "CinematicCompleted",
-        HatsukiCommand = "HatsukiCommand",
-        SynchronizedInteraction = "SynchronizedInteraction",
-        WeatherChanged = "WeatherChanged",
-        UpdateSettings = "UpdateSettings",
-        EndlessEventBroadcast = "EndlessEventBroadcast",
+        StateSnapshot = "StateSnapshot",               -- Full or delta profile sync to client
+        Notification = "Notification",                 -- Toast, milestone, or whisper banner
+        TriggerCinematic = "TriggerCinematic",         -- Starts authored camera + subtitle + music sequence
+        CinematicCompleted = "CinematicCompleted",     -- Client notifies server after cinematic ends/skips
+        WeatherChanged = "WeatherChanged",             -- Dynamic weather & regional time broadcast
+        HatsukiCommand = "HatsukiCommand",             -- Follow, Wait, WalkTogether, BondInteraction, ShareUmbrella, Expression
+        HatsukiSyncAction = "HatsukiSyncAction",       -- Synchronized 2-character animation trigger
+        PlayerFootstep = "PlayerFootstep",             -- Optional VFX sync
+        LandmarkReaction = "LandmarkReaction",         -- Cinematic environmental reaction when entering special locations
+        ProposalStateChanged = "ProposalStateChanged", -- Broadcasts proposal unlock / ring showcase / memory echo state
     },
 
-    -- Rate limits (max requests per 5-second window per player)
-    RateLimits = {
-        GetInitialPlayerState = 8,
-        StartOrContinueGame = 6,
-        UpdateCustomization = 12,
-        FastTravel = 6,
-        InteractAction = 25,
-        GardenAction = 20,
-        FishingAction = 20,
-        CookingAction = 15,
-        PhotoCapture = 12,
-        HomeCustomize = 20,
-        MountToggle = 10,
-        PuzzleAction = 25,
-        AnniversaryAction = 12,
-        ManualSave = 4,
-        UseInventoryItem = 15,
-        CinematicCompleted = 10,
-        HatsukiCommand = 20,
-        UpdateSettings = 15,
+    -- Client -> Server Request/Response Functions
+    Functions = {
+        GetInitialState = "GetInitialState",
+        InteractAction = "InteractAction",             -- CollectNode, OpenDoor, TalkNPC, ReadBook, FastTravel, RevisitMemoryEcho
+        PuzzleAction = "PuzzleAction",                 -- Constellation, Chime, Prism, Bookcase, TideRune, Brazier
+        GardenAction = "GardenAction",                 -- Plant, Water, Harvest
+        FishingAction = "FishingAction",               -- StartCast, CompleteCatch
+        CookingAction = "CookingAction",               -- CookRecipe, ConsumeDish
+        HomeCustomize = "HomeCustomize",               -- PlaceFurniture, SetLightingTheme, UpdatePhotoWall
+        CharacterCustomize = "CharacterCustomize",     -- Outfit, Hair, Palette, Accessory, Title
+        MountAction = "MountAction",                   -- ToggleSummon
+        PhotoCaptured = "PhotoCaptured",               -- Save framed photo metadata to player album & wall
+        AnniversaryAction = "AnniversaryAction",       -- UnlockRoom, EnterRoom, ReadLetter, OpenSecretCompartment
+        ProposalAction = "ProposalAction",             -- EnterPromiseGarden, BeginProposal, RecordResponse, ReplayProposal
+        UpdateSettings = "UpdateSettings",             -- Audio volumes (Master/Music/SFX/Ambience/Voice), GraphicsQuality, Subtitles
     },
 }
-
-function RemoteProtocol.SanitizeString(input: any, maxLen: number, fallback: string): string
-    if type(input) ~= "string" then
-        return fallback
-    end
-    local trimmed = string.gsub(input, "^%s*(.-)%s*$", "%1")
-    trimmed = string.gsub(trimmed, "[%c]", "")
-    if #trimmed == 0 then
-        return fallback
-    end
-    if #trimmed > maxLen then
-        trimmed = string.sub(trimmed, 1, maxLen)
-    end
-    return trimmed
-end
-
-function RemoteProtocol.IsFiniteNumber(val: any): boolean
-    return type(val) == "number" and val == val and val > -1e9 and val < 1e9
-end
 
 return RemoteProtocol

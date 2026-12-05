@@ -1,7 +1,8 @@
 --!strict
 --[[
-    ASTERIA: THE WORLD I BUILT FOR YOU
-    Complete Multi-Shot Cinematic Timeline Registry (Chapters 1–10 + Room of Us Reveal)
+    ASTERIA: THE WORLD I BUILT FOR YOU — THE PROMISE BEYOND THE STARS
+    Complete Multi-Shot Cinematic Timeline Registry (Chapters 1–10 + Room of Us + Promise Garden Reveal)
+    All camera coordinates are aligned to the canonical `.rbxlx` world layout.
 ]]
 
 export type CinematicShot = {
@@ -37,25 +38,25 @@ local CinematicData: { [string]: CinematicDefinition } = {
         Shots = {
             {
                 ShotType = "Establishing", Duration = 4.6,
-                StartPos = Vector3.new(0, 145, 220), StartLookAt = Vector3.new(0, 58, -120),
-                EndPos = Vector3.new(0, 92, 130), EndLookAt = Vector3.new(0, 54, -120),
+                StartPos = Vector3.new(0, 75, 90), StartLookAt = Vector3.new(0, 29.5, -120),
+                EndPos = Vector3.new(0, 50, 30), EndLookAt = Vector3.new(0, 29.5, -120),
                 StartFOV = 68, EndFOV = 58, FocusDistance = 180,
                 Subtitle = "In a valley where starlight gathers on purple tulip petals, an ancient sakura tree stirs from slumber...",
             },
             {
                 ShotType = "Dolly", Duration = 4.2,
-                StartPos = Vector3.new(55, 38, 25), StartLookAt = Vector3.new(0, 42, -120),
-                EndPos = Vector3.new(18, 33, -12), EndLookAt = Vector3.new(0, 32, -45),
+                StartPos = Vector3.new(30, 30, -60), StartLookAt = Vector3.new(0, 29.5, -120),
+                EndPos = Vector3.new(10, 26, -85), EndLookAt = Vector3.new(0, 29.5, -120),
                 StartFOV = 58, EndFOV = 50, FocusDistance = 42,
                 Speaker = "Hatsuki", HatsukiAnim = "Hatsuki_Wave",
                 Subtitle = "Every blossom on the Tree of First Meeting knew the moment you arrived.",
             },
             {
                 ShotType = "CloseUp", Duration = 4.0,
-                StartPos = Vector3.new(4, 32.5, -36), StartLookAt = Vector3.new(0, 31.8, -45),
-                EndPos = Vector3.new(-3, 32.3, -37), EndLookAt = Vector3.new(0, 31.8, -45),
+                StartPos = Vector3.new(4, 31, -100), StartLookAt = Vector3.new(0, 30, -110),
+                EndPos = Vector3.new(-3, 30.5, -102), EndLookAt = Vector3.new(0, 30, -110),
                 StartFOV = 44, EndFOV = 40, FocusDistance = 10,
-                Speaker = "Hatsuki", HatsukiAnim = "Hatsuki_LookAtPlayer",
+                Speaker = "Hatsuki", HatsukiAnim = "Hatsuki_TalkGesture",
                 Subtitle = "Welcome to Asteria—the world built for you.",
             },
         },
@@ -69,17 +70,17 @@ local CinematicData: { [string]: CinematicDefinition } = {
         Shots = {
             {
                 ShotType = "Wide", Duration = 4.2,
-                StartPos = Vector3.new(-110, 68, -95), StartLookAt = Vector3.new(-190, 32, -180),
-                EndPos = Vector3.new(-145, 46, -135), EndLookAt = Vector3.new(-190, 32, -180),
+                StartPos = Vector3.new(40, 55, 130), StartLookAt = Vector3.new(120, 20, 48),
+                EndPos = Vector3.new(80, 38, 100), EndLookAt = Vector3.new(120, 20, 48),
                 StartFOV = 66, EndFOV = 54,
                 Subtitle = "At the Ruins of First Dawn, fluted marble pillars await the alignment of three ancient stars...",
             },
             {
                 ShotType = "Tracking", Duration = 4.0,
-                StartPos = Vector3.new(190, 56, -145), StartLookAt = Vector3.new(260, 40, -210),
-                EndPos = Vector3.new(225, 44, -175), EndLookAt = Vector3.new(260, 36, -210),
+                StartPos = Vector3.new(150, 35, -80), StartLookAt = Vector3.new(195, 23.5, -172),
+                EndPos = Vector3.new(175, 30, -130), EndLookAt = Vector3.new(195, 23.5, -172),
                 StartFOV = 60, EndFOV = 52,
-                Speaker = "Hatsuki",
+                Speaker = "Hatsuki", HatsukiAnim = "Hatsuki_PointHorizon",
                 Subtitle = "Listen to Twinveil Falls—and watch how the eastern bridge gleams toward Lunaria!",
             },
         },
@@ -93,17 +94,17 @@ local CinematicData: { [string]: CinematicDefinition } = {
         Shots = {
             {
                 ShotType = "Establishing", Duration = 4.8,
-                StartPos = Vector3.new(990, 88, -200), StartLookAt = Vector3.new(1180, 38, -200),
-                EndPos = Vector3.new(1070, 52, -200), EndLookAt = Vector3.new(1160, 34, -200),
+                StartPos = Vector3.new(980, 90, 40), StartLookAt = Vector3.new(980, 26, -120),
+                EndPos = Vector3.new(980, 55, -40), EndLookAt = Vector3.new(980, 26, -120),
                 StartFOV = 68, EndFOV = 56, ClockTimeOverride = 19.8,
                 Subtitle = "Thousands of warm golden lanterns float above the canals and rooftops of Lunaria...",
             },
             {
                 ShotType = "OrbitReveal", Duration = 4.2,
-                StartPos = Vector3.new(1120, 38, -165), StartLookAt = Vector3.new(1150, 33, -200),
-                EndPos = Vector3.new(1180, 38, -165), EndLookAt = Vector3.new(1150, 33, -200),
+                StartPos = Vector3.new(940, 32, -80), StartLookAt = Vector3.new(980, 26, -120),
+                EndPos = Vector3.new(1020, 32, -80), EndLookAt = Vector3.new(980, 26, -120),
                 StartFOV = 54, EndFOV = 48,
-                Speaker = "Hatsuki", HatsukiAnim = "Hatsuki_LookAround",
+                Speaker = "Hatsuki", HatsukiAnim = "Hatsuki_LookStars",
                 Subtitle = "Here in the City of Lanterns, every wish cast into the fountain rises to join the stars.",
             },
         },
@@ -117,17 +118,17 @@ local CinematicData: { [string]: CinematicDefinition } = {
         Shots = {
             {
                 ShotType = "Dolly", Duration = 4.0,
-                StartPos = Vector3.new(-195, 46, 185), StartLookAt = Vector3.new(-240, 34, 120),
-                EndPos = Vector3.new(-215, 36, 160), EndLookAt = Vector3.new(-240, 33, 125),
+                StartPos = Vector3.new(-135, 30, 70), StartLookAt = Vector3.new(-109, 19, 43),
+                EndPos = Vector3.new(-120, 24, 58), EndLookAt = Vector3.new(-109, 19, 43),
                 StartFOV = 60, EndFOV = 50,
                 Subtitle = "Outside Starlight Cottage, rich garden soil awaits seeds gathered from across the realm...",
             },
             {
                 ShotType = "CloseUp", Duration = 3.8,
-                StartPos = Vector3.new(135, 29, 48), StartLookAt = Vector3.new(150, 27, 40),
-                EndPos = Vector3.new(142, 28, 44), EndLookAt = Vector3.new(150, 27, 40),
+                StartPos = Vector3.new(-104, 21, 52), StartLookAt = Vector3.new(-109, 19.5, 43),
+                EndPos = Vector3.new(-107, 20.5, 49), EndLookAt = Vector3.new(-109, 19.5, 43),
                 StartFOV = 46, EndFOV = 40,
-                Speaker = "Hatsuki", HatsukiAnim = "Hatsuki_GiveObject",
+                Speaker = "Hatsuki", HatsukiAnim = "Hatsuki_GiveLetter",
                 Subtitle = "Five blossoms tended with care—each petal holding a promise that never wilts.",
             },
         },
@@ -141,17 +142,17 @@ local CinematicData: { [string]: CinematicDefinition } = {
         Shots = {
             {
                 ShotType = "Establishing", Duration = 4.6,
-                StartPos = Vector3.new(-985, 68, -320), StartLookAt = Vector3.new(-1150, 48, -350),
-                EndPos = Vector3.new(-1075, 44, -340), EndLookAt = Vector3.new(-1150, 44, -350),
+                StartPos = Vector3.new(-960, 70, -300), StartLookAt = Vector3.new(-960, 24, -420),
+                EndPos = Vector3.new(-960, 45, -360), EndLookAt = Vector3.new(-960, 24, -420),
                 StartFOV = 66, EndFOV = 54, ClockTimeOverride = 21.2,
                 Subtitle = "Bioluminescent veins pulse up the towering trunks of Moonveil Forest...",
             },
             {
                 ShotType = "Tracking", Duration = 4.0,
-                StartPos = Vector3.new(-1220, 42, -405), StartLookAt = Vector3.new(-1260, 36, -440),
-                EndPos = Vector3.new(-1240, 38, -420), EndLookAt = Vector3.new(-1260, 36, -440),
+                StartPos = Vector3.new(-920, 32, -380), StartLookAt = Vector3.new(-960, 28.2, -420),
+                EndPos = Vector3.new(-940, 30, -400), EndLookAt = Vector3.new(-960, 28.2, -420),
                 StartFOV = 54, EndFOV = 46,
-                Speaker = "Hatsuki",
+                Speaker = "Hatsuki", HatsukiAnim = "Hatsuki_LookStars",
                 Subtitle = "When the four Sylvan Chime Pillars sing in harmony, the forest shares what it remembers.",
             },
         },
@@ -165,17 +166,17 @@ local CinematicData: { [string]: CinematicDefinition } = {
         Shots = {
             {
                 ShotType = "Wide", Duration = 4.5,
-                StartPos = Vector3.new(-1100, 52, -1440), StartLookAt = Vector3.new(-1100, 62, -1600),
-                EndPos = Vector3.new(-1100, 58, -1505), EndLookAt = Vector3.new(-1100, 64, -1645),
+                StartPos = Vector3.new(-920, 95, -1420), StartLookAt = Vector3.new(-920, 68, -1598),
+                EndPos = Vector3.new(-920, 80, -1480), EndLookAt = Vector3.new(-920, 68, -1598),
                 StartFOV = 68, EndFOV = 56,
                 Subtitle = "Soaring arches of mahogany and stained glass cradle thousands of illuminated chronicles...",
             },
             {
                 ShotType = "Dolly", Duration = 4.0,
-                StartPos = Vector3.new(-1085, 66, -1605), StartLookAt = Vector3.new(-1100, 64, -1648),
-                EndPos = Vector3.new(-1095, 65, -1625), EndLookAt = Vector3.new(-1100, 64, -1648),
+                StartPos = Vector3.new(-905, 72, -1560), StartLookAt = Vector3.new(-902, 70.2, -1592),
+                EndPos = Vector3.new(-908, 71, -1578), EndLookAt = Vector3.new(-902, 70.2, -1592),
                 StartFOV = 50, EndFOV = 42,
-                Speaker = "Hatsuki", HatsukiAnim = "Hatsuki_Read",
+                Speaker = "Hatsuki", HatsukiAnim = "Hatsuki_IdleGentleSway",
                 Subtitle = "Behind the grand sliding bookcase rests a chamber where our own constellation is recorded.",
             },
         },
@@ -189,17 +190,17 @@ local CinematicData: { [string]: CinematicDefinition } = {
         Shots = {
             {
                 ShotType = "Establishing", Duration = 4.8,
-                StartPos = Vector3.new(200, 415, -1160), StartLookAt = Vector3.new(200, 355, -1450),
-                EndPos = Vector3.new(200, 372, -1290), EndLookAt = Vector3.new(200, 360, -1450),
+                StartPos = Vector3.new(120, 290, -1120), StartLookAt = Vector3.new(120, 222, -1280),
+                EndPos = Vector3.new(120, 255, -1200), EndLookAt = Vector3.new(120, 222, -1280),
                 StartFOV = 70, EndFOV = 56, ClockTimeOverride = 22.5,
                 Subtitle = "High above the cloud sea, crystal bridges link nine floating islands in the Ocean of Stars...",
             },
             {
                 ShotType = "OrbitReveal", Duration = 4.2,
-                StartPos = Vector3.new(155, 368, -1405), StartLookAt = Vector3.new(200, 362, -1450),
-                EndPos = Vector3.new(245, 368, -1405), EndLookAt = Vector3.new(200, 362, -1450),
+                StartPos = Vector3.new(85, 232, -1240), StartLookAt = Vector3.new(120, 222, -1280),
+                EndPos = Vector3.new(155, 232, -1240), EndLookAt = Vector3.new(120, 222, -1280),
                 StartFOV = 54, EndFOV = 48,
-                Speaker = "Hatsuki",
+                Speaker = "Hatsuki", HatsukiAnim = "Hatsuki_PointHorizon",
                 Subtitle = "From the Grand Celestial Observatory, every star aligns toward our final destination.",
             },
         },
@@ -213,17 +214,17 @@ local CinematicData: { [string]: CinematicDefinition } = {
         Shots = {
             {
                 ShotType = "Establishing", Duration = 4.4,
-                StartPos = Vector3.new(1180, 74, 960), StartLookAt = Vector3.new(1420, 38, 1020),
-                EndPos = Vector3.new(1240, 52, 1020), EndLookAt = Vector3.new(1460, 48, 920),
+                StartPos = Vector3.new(1180, 60, 860), StartLookAt = Vector3.new(1345, 56, 885),
+                EndPos = Vector3.new(1220, 40, 920), EndLookAt = Vector3.new(1345, 56, 885),
                 StartFOV = 66, EndFOV = 54, ClockTimeOverride = 17.9,
                 Subtitle = "Golden sunset waves kiss the piers and lighthouse cliffs of Starfall Coast...",
             },
             {
                 ShotType = "Wide", Duration = 4.4,
-                StartPos = Vector3.new(-1090, 148, 960), StartLookAt = Vector3.new(-1320, 138, 1020),
-                EndPos = Vector3.new(-1180, 132, 1010), EndLookAt = Vector3.new(-1360, 148, 940),
+                StartPos = Vector3.new(-1120, 180, 800), StartLookAt = Vector3.new(-1120, 156.3, 745),
+                EndPos = Vector3.new(-1120, 165, 830), EndLookAt = Vector3.new(-1120, 156.3, 745),
                 StartFOV = 66, EndFOV = 54,
-                Speaker = "Hatsuki",
+                Speaker = "Hatsuki", HatsukiAnim = "Hatsuki_LookStars",
                 Subtitle = "...while across the world, northern lights dance above the snow-crowned Everafter Highlands.",
             },
         },
@@ -237,17 +238,17 @@ local CinematicData: { [string]: CinematicDefinition } = {
         Shots = {
             {
                 ShotType = "Establishing", Duration = 4.8,
-                StartPos = Vector3.new(0, 625, -2460), StartLookAt = Vector3.new(0, 574, -2810),
-                EndPos = Vector3.new(0, 586, -2580), EndLookAt = Vector3.new(0, 574, -2810),
+                StartPos = Vector3.new(0, 420, -2350), StartLookAt = Vector3.new(0, 361.8, -2645),
+                EndPos = Vector3.new(0, 395, -2420), EndLookAt = Vector3.new(0, 361.8, -2645),
                 StartFOV = 70, EndFOV = 56, ClockTimeOverride = 23.4,
                 Subtitle = "Beyond cloud and mountain rises the Pathway of Ten Memories, suspended in pure starlight...",
             },
             {
                 ShotType = "OverShoulder", Duration = 4.2,
-                StartPos = Vector3.new(8, 570, -2640), StartLookAt = Vector3.new(0, 574, -2810),
-                EndPos = Vector3.new(-8, 572, -2710), EndLookAt = Vector3.new(0, 574, -2810),
+                StartPos = Vector3.new(8, 368, -2560), StartLookAt = Vector3.new(0, 373, -2702),
+                EndPos = Vector3.new(-8, 370, -2620), EndLookAt = Vector3.new(0, 373, -2702),
                 StartFOV = 52, EndFOV = 46,
-                Speaker = "Hatsuki", HatsukiAnim = "Hatsuki_LookAtPlayer",
+                Speaker = "Hatsuki", HatsukiAnim = "Hatsuki_TalkGesture",
                 Subtitle = "Every step we shared is carved in light along this causeway. Come—the Cathedral awaits.",
             },
         },
@@ -261,25 +262,25 @@ local CinematicData: { [string]: CinematicDefinition } = {
         Shots = {
             {
                 ShotType = "OrbitReveal", Duration = 5.0,
-                StartPos = Vector3.new(-68, 605, -2755), StartLookAt = Vector3.new(0, 582, -2810),
-                EndPos = Vector3.new(68, 605, -2755), EndLookAt = Vector3.new(0, 582, -2810),
+                StartPos = Vector3.new(-50, 395, -2620), StartLookAt = Vector3.new(0, 373, -2702),
+                EndPos = Vector3.new(50, 395, -2620), EndLookAt = Vector3.new(0, 373, -2702),
                 StartFOV = 66, EndFOV = 54, ClockTimeOverride = 23.6,
                 Subtitle = "Above the Cathedral of Eternity, interlocking golden halos awaken across the cosmos...",
             },
             {
                 ShotType = "Dolly", Duration = 4.6,
-                StartPos = Vector3.new(0, 582, -2765), StartLookAt = Vector3.new(0, 578, -2825),
-                EndPos = Vector3.new(0, 578, -2792), EndLookAt = Vector3.new(0, 577, -2845),
+                StartPos = Vector3.new(0, 375, -2640), StartLookAt = Vector3.new(0, 373, -2702),
+                EndPos = Vector3.new(0, 374, -2670), EndLookAt = Vector3.new(0, 373, -2702),
                 StartFOV = 52, EndFOV = 44,
-                Speaker = "Hatsuki", HatsukiAnim = "Hatsuki_Emotional",
+                Speaker = "Hatsuki", HatsukiAnim = "Hatsuki_SurpriseHeart",
                 Subtitle = "Every valley of purple tulips, every lantern street, every starlit ocean... was built for you.",
             },
             {
                 ShotType = "CloseUp", Duration = 4.8,
-                StartPos = Vector3.new(12, 580, -2855), StartLookAt = Vector3.new(0, 578, -2890),
-                EndPos = Vector3.new(0, 579, -2868), EndLookAt = Vector3.new(0, 578, -2892),
+                StartPos = Vector3.new(10, 376, -2680), StartLookAt = Vector3.new(0, 373, -2702),
+                EndPos = Vector3.new(0, 375, -2690), EndLookAt = Vector3.new(0, 373, -2702),
                 StartFOV = 48, EndFOV = 40,
-                Speaker = "Hatsuki", HatsukiAnim = "Hatsuki_GiveObject",
+                Speaker = "Hatsuki", HatsukiAnim = "Hatsuki_GiveLetter",
                 Subtitle = "Step through the Sanctuary Threshold into The Room of Us—where February 25, 2024 shines forever.",
             },
         },
@@ -293,18 +294,50 @@ local CinematicData: { [string]: CinematicDefinition } = {
         Shots = {
             {
                 ShotType = "Wide", Duration = 4.6,
-                StartPos = Vector3.new(0, 829, -3572), StartLookAt = Vector3.new(0, 826, -3622),
-                EndPos = Vector3.new(0, 827, -3592), EndLookAt = Vector3.new(0, 825, -3622),
+                StartPos = Vector3.new(0, 545, -3160), StartLookAt = Vector3.new(0, 520, -3214),
+                EndPos = Vector3.new(0, 535, -3180), EndLookAt = Vector3.new(0, 520, -3214),
                 StartFOV = 62, EndFOV = 50,
                 Subtitle = "Beneath a ceiling of living constellations, purple tulips frame our quiet sanctuary...",
             },
             {
                 ShotType = "CloseUp", Duration = 4.4,
-                StartPos = Vector3.new(8, 826, -3614), StartLookAt = Vector3.new(0, 824.2, -3622),
-                EndPos = Vector3.new(3, 825.4, -3617), EndLookAt = Vector3.new(0, 824.2, -3622),
+                StartPos = Vector3.new(8, 526, -3202), StartLookAt = Vector3.new(0, 523.8, -3214),
+                EndPos = Vector3.new(3, 525, -3206), EndLookAt = Vector3.new(0, 523.8, -3214),
                 StartFOV = 44, EndFOV = 38,
-                Speaker = "Hatsuki",
+                Speaker = "Hatsuki", HatsukiAnim = "Hatsuki_IdleGentleSway",
                 Subtitle = "Resting on the mahogany desk beside our February 25, 2024 calendar... your letter awaits.",
+            },
+        },
+    },
+
+    Cine_PromiseGarden_Reveal = {
+        Id = "Cine_PromiseGarden_Reveal",
+        Title = "The Promise Beyond the Stars · The Garden of Vows",
+        ChapterNumber = 10,
+        MusicTrackId = "PromiseGarden_Theme",
+        Shots = {
+            {
+                ShotType = "Establishing", Duration = 5.0,
+                StartPos = Vector3.new(0, 480, -2840), StartLookAt = Vector3.new(0, 440, -2920),
+                EndPos = Vector3.new(0, 465, -2880), EndLookAt = Vector3.new(0, 440, -2920),
+                StartFOV = 68, EndFOV = 56, FocusDistance = 120, ClockTimeOverride = 21.5,
+                Subtitle = "Beyond the final threshold, a garden of eternal twilight blooms—where every petal remembers a promise...",
+            },
+            {
+                ShotType = "Dolly", Duration = 4.6,
+                StartPos = Vector3.new(25, 448, -2890), StartLookAt = Vector3.new(0, 440, -2920),
+                EndPos = Vector3.new(10, 445, -2905), EndLookAt = Vector3.new(0, 440, -2920),
+                StartFOV = 56, EndFOV = 48, FocusDistance = 40,
+                Speaker = "Hatsuki", HatsukiAnim = "Hatsuki_LookStars",
+                Subtitle = "This is the place I dreamed of building for you since the very first star we wished upon.",
+            },
+            {
+                ShotType = "CloseUp", Duration = 4.4,
+                StartPos = Vector3.new(5, 443, -2910), StartLookAt = Vector3.new(0, 442, -2920),
+                EndPos = Vector3.new(-3, 442.5, -2912), EndLookAt = Vector3.new(0, 442, -2920),
+                StartFOV = 46, EndFOV = 40, FocusDistance = 12,
+                Speaker = "Hatsuki", HatsukiAnim = "Hatsuki_TalkGesture",
+                Subtitle = "There's one more thing I want to ask you...",
             },
         },
     },

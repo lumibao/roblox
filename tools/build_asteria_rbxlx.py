@@ -201,6 +201,13 @@ def build_all_animations(df: DomFactory, rs_node: Node):
         ("Sync_GiveTulip_B", False, 3, [(0.0, {"LeftUpperArm": (0.95, -0.2, 0.2), "RightUpperArm": (0.95, 0.2, -0.2), "Head": (-0.08, 0, 0.06)}), (2.0, {"LeftUpperArm": (1.05, -0.25, 0.25), "RightUpperArm": (1.05, 0.25, -0.25)})]),
     ]
 
+    # Dedicated proposal poses; other newly registered clips remain a work in progress.
+    specs.extend([
+        ("Hatsuki_ProposalBreath", True, 3, [(0, {"RightUpperArm": (.35, 0, -.3)}), (1.6, {"UpperTorso": (-.04, 0, 0), "RightUpperArm": (.5, 0, -.32)}), (3.2, {"RightUpperArm": (.35, 0, -.3)})]),
+        ("Hatsuki_ProposalKneel", False, 3, [(0, {}), (1.5, {"UpperTorso": (-.18, 0, 0), "LeftUpperLeg": (1.0, 0, 0), "RightUpperLeg": (.7, 0, 0), "RightLowerLeg": (-1.1, 0, 0)}), (3.4, {"LeftUpperLeg": (1.25, 0, 0), "LeftLowerLeg": (-1.1, 0, 0), "RightUpperLeg": (.9, 0, 0), "RightLowerLeg": (-1.45, 0, 0)})]),
+        ("Hatsuki_ProposalOfferRing", True, 3, [(0, {"LeftUpperLeg": (1.25, 0, 0), "LeftLowerLeg": (-1.1, 0, 0), "RightUpperLeg": (.9, 0, 0), "RightLowerLeg": (-1.45, 0, 0), "RightUpperArm": (1.0, 0, -.2), "LeftUpperArm": (1.0, 0, .2)}), (3.6, {"LeftUpperLeg": (1.25, 0, 0), "LeftLowerLeg": (-1.1, 0, 0), "RightUpperLeg": (.9, 0, 0), "RightLowerLeg": (-1.45, 0, 0), "RightUpperArm": (1.05, 0, -.2), "LeftUpperArm": (1.05, 0, .2)})]),
+        ("Player_ProposalHandHeart", True, 3, [(0, {"RightUpperArm": (.7, 0, -.4), "LeftUpperArm": (.7, 0, .4)}), (3.2, {"RightUpperArm": (.75, 0, -.4), "LeftUpperArm": (.75, 0, .4)})]),
+    ])
     for anim_id, looped, prio, kfs in specs:
         node = create_keyframe_sequence_node(df, kfs_folder, anim_id, looped, prio, kfs)
         export_rbxmx_file(node, ANIM_OUT_DIR / f"{anim_id}.rbxmx")
@@ -391,6 +398,12 @@ def build_the_room_of_us(df: DomFactory, world_root: Node):
     df.part(room, "EastGalleryWall", (1.2, 31.0, 48.0), cf_identity(rx + 34.0, ry + 15.5, rz), (38, 28, 68), "Plaster")
     df.part(room, "WestBookshelfWall", (1.2, 31.0, 48.0), cf_identity(rx - 34.0, ry + 15.5, rz), (38, 28, 68), "Plaster")
 
+    # Display plinth for the proposal keepsake. Per-player presentation is pending.
+    display = df.model(room, "RingDisplayCase")
+    df.part(display, "DisplayPlinth", (3.2, 2, 3.2), cf_identity(rx + 21, ry + 1, rz - 18), (91, 55, 108), "Wood")
+    ring = df.part(display, "AmethystKeepsake", (.7, .7, .7), cf_identity(rx + 21, ry + 2.7, rz - 18), (168, 85, 247), "Neon", can_collide=False)
+    df.special_mesh(ring, 3)
+
     # Warm Chandelier Lighting
     chandelier = df.part(room, "HeartOfStarsChandelier", (7.5, 1.8, 7.5), cf_identity(rx, ry + 25.5, rz), (255, 224, 152), "Neon", can_collide=False)
     df.special_mesh(chandelier, 3)
@@ -461,6 +474,8 @@ def build_all_eight_regions(df: DomFactory, world_root: Node):
     def add_collectible(reg_id: str, item_id: str, label: str, x: float, y: float, z: float, col: tuple):
         nonlocal collectible_idx
         collectible_idx += 1
+        item_aliases = {"PurpleTulip": "PurpleTulipPetal", "StarlightShard": "StarFragment", "LunarMushroom": "MoonveilDewdrop", "MemoryPetal": "IlluminatedLeaf", "ConstellationRelic": "StarFragment", "SeaGlass": "StarfallConch", "GlacialLily": "AuroraRime"}
+        item_id = item_aliases.get(item_id, item_id)
         uid = f"{reg_id}_{item_id}_{collectible_idx}"
         m = df.model(collectibles_root, uid, attrs={"ItemId": item_id})
         ped = df.part(m, "CrystalBase", (1.6, 0.45, 1.6), cf_identity(x, y + 0.22, z), (185, 188, 212), "Marble", can_collide=False)
@@ -520,7 +535,7 @@ def build_all_eight_regions(df: DomFactory, world_root: Node):
         df.part(pm, "StoneColumn", (2.6, 4.2, 2.6), cf_identity(px, 20.1, pz), (192, 194, 212), "Marble")
         orb = df.part(pm, "Orb", (1.5, 1.5, 1.5), cf_identity(px, 23.0, pz), (72, 78, 108), "SmoothPlastic")
         df.special_mesh(orb, 3)
-        df.prompt(orb, f"Attune Rune Pillar #{idx}", "Whispering Ruin Seal", "PuzzleNode", "ForgottenGardenRuins", idx)
+        df.prompt(orb, f"Attune Rune Pillar #{idx}", "Whispering Ruin Seal", "PuzzleNode", "SundialConstellation", idx)
 
     # Garden Fishing Pier & Collectibles
     pier1 = df.part(props_root, "GardenFishingDock", (8.0, 1.0, 16.0), cf_identity(48, 18.4, -32), (128, 86, 62), "WoodPlanks")
@@ -667,7 +682,7 @@ def build_all_eight_regions(df: DomFactory, world_root: Node):
         cx_p, cz_p = mx + math.cos(ang) * 34.0, mz + math.sin(ang) * 34.0
         cm = df.model(puz3, f"Chime_{idx}")
         chime = df.part(cm, "CrystalPetalChime", (2.2, 5.8, 2.2), cf_identity(cx_p, my + 4.2, cz_p), (72, 232, 248), "Neon", transparency=0.18)
-        df.prompt(chime, f"Resonate Blossom Chime #{idx}", "Moonveil Harmonic Spire", "PuzzleNode", "MoonveilBlossomHarmony", idx)
+        df.prompt(chime, f"Resonate Blossom Chime #{idx}", "Moonveil Harmonic Spire", "PuzzleNode", "MoonveilChimes", idx)
 
     dock3 = df.part(props_root, "MoonveilFishingStone", (9.0, 1.2, 9.0), cf_identity(mx + 44, my + 0.8, mz + 18), (146, 168, 188), "Slate")
     df.prompt(dock3, "Cast into Bioluminescent Glade", "Moonveil Spirit Pool", "FishingSpot", "MoonveilForest")
@@ -719,7 +734,7 @@ def build_all_eight_regions(df: DomFactory, world_root: Node):
     for idx in range(1, 4):
         rm = df.model(puz4, f"AstrolabeRing_{idx}")
         ring_p = df.part(rm, "BrassRingControl", (3.2, 5.2, 3.2), cf_identity(ox - 24 + idx * 12, oy + 2.6, oz + 28), (245, 192, 68), "Metal")
-        df.prompt(ring_p, f"Rotate Astrolabe Ring #{idx}", "Celestial Armillary Control", "PuzzleNode", "OceanAstrolabeAlignment", idx)
+        df.prompt(ring_p, f"Rotate Astrolabe Ring #{idx}", "Celestial Armillary Control", "PuzzleNode", "ObservatoryStarBeam", idx)
 
     dock4 = df.part(props_root, "CloudSeaPier", (9.0, 1.0, 14.0), cf_identity(ox + 56, oy + 0.6, oz + 48), (236, 238, 252), "Marble")
     df.prompt(dock4, "Cast Line into Sea of Stars", "Astral Tideway", "FishingSpot", "OceanOfStars")
@@ -773,14 +788,14 @@ def build_all_eight_regions(df: DomFactory, world_root: Node):
         lz_b = az - 55 + ((lb_i - 1) // 2) * 42
         ped = df.part(props_root, f"LorePedestal_{lb_i}", (2.4, 3.8, 2.4), cf_identity(lx_b, ay + 1.9, lz_b), (228, 224, 242), "Marble")
         tome = df.part(props_root, f"LoreTome_{lb_i}", (2.0, 0.4, 1.5), cf_euler(lx_b, ay + 4.0, lz_b, 0.25, 0, 0), (251, 191, 36), "Neon")
-        df.prompt(tome, f"Read Chronicle Vol. {lb_i}", f"Archive Chronicle #{lb_i}", "LoreBook", f"LoreBook_{lb_i}")
+        df.prompt(tome, f"Read Chronicle Vol. {lb_i}", f"Archive Chronicle #{lb_i}", "LoreBook", f"Book_{lb_i:02d}")
 
     # Puzzle #5: Tweening Sliding Secret Bookcase + 3 Shelf Switches + Feb 25, 2024 Cipher Pedestal!
     puz5 = df.folder(puzzles_root, "ArchiveSlidingBookcase")
     build_grand_bookshelf(df, puz5, "BookcaseModel", ax, ay, az - 118, 0.0)
     for idx in range(1, 4):
         sw = df.part(puz5, f"ShelfSwitch_{idx}", (1.4, 2.4, 1.4), cf_identity(ax - 24 + idx * 12, ay + 3.2, az - 108), (245, 192, 68), "Metal")
-        df.prompt(sw, f"Pull Gilded Tome Lever #{idx}", "Secret Archive Mechanism", "PuzzleNode", "ArchiveSlidingBookcase", idx)
+        df.prompt(sw, f"Pull Gilded Tome Lever #{idx}", "Secret Archive Mechanism", "PuzzleNode", "ArchiveSlidingWall", idx)
 
     cipher_ped = df.part(puz5, "CipherPedestal", (3.2, 4.4, 3.2), cf_identity(ax + 18, ay + 2.2, az - 112), (168, 85, 247), "Neon")
     df.prompt(cipher_ped, "Inscribe Eight-Digit Anniversary Cipher", "Star-Sealed Vault Pedestal", "CipherPedestal")
@@ -811,7 +826,7 @@ def build_all_eight_regions(df: DomFactory, world_root: Node):
     puz6 = df.folder(puzzles_root, "StarfallLighthousePrism")
     for idx in range(1, 4):
         mir = df.part(puz6, f"PrismMirror_{idx}", (3.4, 5.8, 0.9), cf_euler(sx + 95 + idx * 18, sy + 45.0, sz - 52, 0, idx * 0.5, 0), (165, 238, 255), "Glass", reflectance=0.6)
-        df.prompt(mir, f"Align Coastal Prism #{idx}", "Lighthouse Beacon Mirror", "PuzzleNode", "StarfallLighthousePrism", idx)
+        df.prompt(mir, f"Align Coastal Prism #{idx}", "Lighthouse Beacon Mirror", "PuzzleNode", "StarfallTideRunes", idx)
 
     # Harbor Timber Docks, 5 Seaside Fishing Village Cottages, Tavern Hearth & Tilted Shipwreck!
     df.part(r6, "HarborMainPier", (18, 1.4, 120), cf_identity(sx - 45, sy + 1.8, sz + 95), (124, 84, 58), "WoodPlanks")
@@ -867,7 +882,7 @@ def build_all_eight_regions(df: DomFactory, world_root: Node):
         bowl = df.part(bm, "SanctuaryBrazier", (3.6, 4.6, 3.6), cf_identity(hx + bx_o, hy + 16.3, hz + bz_o), (186, 198, 222), "Marble")
         df.point_light(bowl, (255, 186, 98), 2.0, 32.0, enabled=False)
         df.particles(bowl, "SanctuaryFlame", (255, 196, 88), (103, 232, 249), rate=18.0, size_val=0.55, enabled=False)
-        df.prompt(bowl, f"Kindle Sanctuary Brazier #{idx}", "Everafter Dawn Brazier", "PuzzleNode", "HighlandsIceBrazier", idx)
+        df.prompt(bowl, f"Kindle Sanctuary Brazier #{idx}", "Everafter Dawn Brazier", "PuzzleNode", "EverafterAuroraBraziers", idx)
 
     ice_hole = df.part(props_root, "MirroriceFishingSpot", (8.0, 0.8, 8.0), cf_identity(hx - 65, hy + 0.9, hz + 20), (88, 196, 248), "Neon", transparency=0.25)
     df.prompt(ice_hole, "Ice-Fish Mirrorice Lake", "Mirrorice Spring Hole", "FishingSpot", "EverafterHighlands")
@@ -912,6 +927,29 @@ def build_all_eight_regions(df: DomFactory, world_root: Node):
 # ==============================================================================
 # 4. SPAWN HATSUKI & ALL 14 NAMED STORY/TOWN NPCS
 # ==============================================================================
+
+def build_promise_garden(df: DomFactory, world_root: Node):
+    # A real, walkable sanctuary at the shared ProposalData anchor.
+    garden = df.folder(world_root, "PromiseBeyondStars")
+    x, y, z = 0.0, 440.0, -2920.0
+    df.part(garden, "GardenIsland", (150, 4, 150), cf_identity(x, y - 2, z), (112, 143, 125), "Grass")
+    df.part(garden, "PetalWalk", (20, .2, 100), cf_identity(x, y + .1, z), (228, 211, 230), "Marble", can_collide=False)
+    build_blossom_tree(df, garden, "PromiseCherryTree", x, y, z - 34, scale=2.2, with_particles=True, with_lantern=True)
+    for i in range(16):
+        angle = math.pi * 2 * i / 16
+        build_purple_tulip_cluster(df, garden, x + math.cos(angle)*19, y, z + math.sin(angle)*19, glow=True)
+    for dx, dz in [(-36, -25), (36, -25), (-36, 25), (36, 25)]:
+        build_lantern_post(df, garden, x + dx, y, z + dz)
+    df.part(garden, "LetterTable", (8, 1, 5), cf_identity(x, y + 3, z + 24), (95, 57, 80), "Wood")
+    for dx in (-3, 3):
+        for dz in (-1.8, 1.8):
+            df.part(garden, "TableLeg", (.5, 3, .5), cf_identity(x + dx, y + 1.5, z + 24 + dz), (95, 57, 80), "Wood")
+    df.part(garden, "MirrorLake", (25, .2, 32), cf_identity(x + 38, y + .15, z), (133, 194, 233), "Glass", transparency=.3, can_collide=False)
+    for dx in (-38, -26):
+        for dz in (-7, 7):
+            df.part(garden, "GazeboColumn", (1.2, 10, 1.2), cf_identity(x + dx, y + 5, z + dz), (238, 225, 237), "Marble")
+    df.part(garden, "GazeboRoof", (16, 1, 18), cf_identity(x - 32, y + 10, z), (165, 131, 190), "Wood")
+
 def build_all_characters(df: DomFactory, world_root: Node):
     # Main Companion: HATSUKI (beside the Spawn Terrace & Tree of First Meeting)
     build_r15_character_rig(
@@ -922,17 +960,17 @@ def build_all_characters(df: DomFactory, world_root: Node):
         coat_col=(56, 38, 108),
         trim_col=(251, 191, 36),
         eye_col=(192, 132, 252),
-        twin_ribbons=True,
+        twin_ribbons=False,
     )
 
     npcs_folder = df.folder(world_root, "NPCs")
     npc_roster = [
-        ("LadySeraphina", "Lady Seraphina", "Keeper of the Forgotten Garden", (-14, 18.0, -76), 0.0, (245, 212, 232), (82, 48, 118), (244, 114, 182)),
-        ("GardenerPip", "Pip", "Starlight Cottage Botanist", (-118, 18.0, 56), -0.6, (186, 132, 88), (54, 118, 76), (251, 191, 36)),
+        ("NPC_Seraphina", "Lady Seraphina", "Keeper of the Forgotten Garden", (-14, 18.0, -76), 0.0, (245, 212, 232), (82, 48, 118), (244, 114, 182)),
+        ("NPC_Pip", "Pip", "Starlight Cottage Botanist", (-118, 18.0, 56), -0.6, (186, 132, 88), (54, 118, 76), (251, 191, 36)),
         ("Bakercora", "Cora", "Mooncrust Artisan Baker", (865, 26.0, -162), 0.0, (238, 176, 128), (146, 62, 72), (255, 214, 128)),
-        ("TailorMina", "Mina", "Starweave Boutique Designer", (1095, 26.0, -162), 0.0, (212, 152, 238), (76, 52, 136), (244, 114, 182)),
+        ("NPC_TailorMina", "Mina", "Starweave Boutique Designer", (1095, 26.0, -162), 0.0, (212, 152, 238), (76, 52, 136), (244, 114, 182)),
         ("MasterLin", "Master Lin", "Grand Lanternwright", (865, 26.0, -86), 3.14, (226, 228, 238), (96, 44, 62), (251, 191, 36)),
-        ("Conductorren", "Conductor Ren", "Celestial Stationmaster", (980, 29.2, -332), 0.0, (62, 78, 128), (38, 48, 92), (251, 191, 36)),
+        ("NPC_Ren", "Conductor Ren", "Celestial Stationmaster", (980, 29.2, -332), 0.0, (62, 78, 128), (38, 48, 92), (251, 191, 36)),
         ("KeeperSylva", "Sylva", "Guardian of Moonveil Glade", (-960, 24.0, -482), 0.0, (132, 238, 224), (36, 88, 92), (103, 232, 249)),
         ("AstronomerVael", "Astronomer Vael", "Curator of the Sea of Stars", (120, 220.0, -1258), 0.0, (232, 236, 255), (52, 68, 138), (125, 238, 255)),
         ("ArchivistNoel", "Archivist Noel", "High Librarian of Unfinished Stories", (-920, 68.0, -1425), 0.0, (198, 178, 156), (72, 46, 98), (251, 191, 36)),
@@ -940,8 +978,15 @@ def build_all_characters(df: DomFactory, world_root: Node):
         ("ChefSora", "Chef Sora", "Coastal Harbor Culinarian", (1098, 14.0, 932), 0.0, (78, 62, 92), (138, 68, 58), (251, 191, 36)),
         ("ElderKaelen", "Elder Kaelen", "Voice of Everafter Summit", (-1120, 154.0, 756), 0.0, (238, 244, 255), (68, 92, 138), (165, 243, 252)),
         ("ArtisanBram", "Artisan Bram", "Highland Chime & Woodcarver", (-1035, 140.0, 925), -1.2, (142, 96, 68), (88, 64, 54), (251, 191, 36)),
-        ("HeraldCeleste", "Herald Celeste", "Keeper of the Star Threshold", (0, 360.0, -2620), 0.0, (248, 224, 255), (96, 62, 162), (251, 191, 36)),
+        ("NPC_Celeste", "Herald Celeste", "Keeper of the Star Threshold", (0, 360.0, -2620), 0.0, (248, 224, 255), (96, 62, 162), (251, 191, 36)),
     ]
+    # Story-critical characters use the same identifiers as DialogueData and StoryData.
+    npc_roster.extend([
+        ("NPC_Orin", "Orin", "Master Cartographer", (998, 26, -120), 0.0, (210, 190, 150), (70, 65, 110), (251, 191, 36)),
+        ("NPC_Lyra", "Lyra", "Lantern Keeper", (920, 26, -80), 0.0, (220, 180, 200), (80, 50, 120), (251, 191, 36)),
+        ("NPC_Caelan", "Caelan", "Forest Keeper", (-960, 24, -450), 0.0, (180, 220, 205), (40, 85, 80), (103, 232, 249)),
+        ("NPC_Vesper", "Vesper", "Astronomer", (120, 220, -1258), 0.0, (200, 180, 220), (75, 55, 100), (251, 191, 36)),
+    ])
     for npc_id, disp_name, role, pos, yaw, h_col, c_col, t_col in npc_roster:
         build_r15_character_rig(
             df, npcs_folder, npc_id, disp_name, role, npc_id,
@@ -1067,6 +1112,7 @@ def build_complete_place_file():
     build_all_eight_regions(df, world_root)
     build_starlight_cottage(df, world_root)
     build_the_room_of_us(df, world_root)
+    build_promise_garden(df, world_root)
     build_all_characters(df, world_root)
     add_rich_architectural_detail_pass(df, world_root)
     populate_world_expansion(df, world_root)

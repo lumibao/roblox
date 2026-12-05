@@ -13,10 +13,14 @@ local AchievementData = {
     { Id = "Ach_TwinHorizons", Title = "Tide & Aurora", Description = "Claim both the Starlight Pearl and the Crest of Eternal Winter.", Stardust = 220, Category = "Story" },
     { Id = "Ach_WorldIBuiltForYou", Title = "The World I Built for You", Description = "Complete Chapter X at the Cathedral of Eternity and unlock Endless Exploration.", Stardust = 500, Category = "Story" },
 
-    -- PERSONAL ANNIVERSARY ACHIEVEMENTS
+    -- PERSONAL ANNIVERSARY & PROPOSAL ACHIEVEMENTS
     { Id = "Ach_Feb25_Room", Title = "February 25, 2024", Description = "Step inside The Room of Us—our hidden celestial sanctuary.", Stardust = 300, Category = "Anniversary" },
-    { Id = "Ach_Feb25_Letter", Title = "Every Word Written in Starlight", Description = "Read the personalized Anniversary Letter from cover to final page.", Stardust = 300, Category = "Anniversary" },
+    { Id = "Ach_Feb25_Letter", Title = "Every Word Written in Starlight", Description = "Read the personalized 5-page Anniversary Letter from cover to final page.", Stardust = 300, Category = "Anniversary" },
     { Id = "Ach_Feb25_Compartment", Title = "The Secret Beneath the Desk", Description = "Unlock the hidden compartment (02 · 25 · 2024) and claim the Eternal Purple Tulip Keepsake.", Stardust = 400, Category = "Anniversary" },
+    { Id = "Ach_PromiseGarden", Title = "Garden Beyond the Stars", Description = "Step onto the moonlit pathway of the secret Proposal Sanctuary.", Stardust = 350, Category = "Anniversary" },
+    { Id = "Ach_PromiseBeyondStars", Title = "The Promise Beyond the Stars", Description = "Experience the Proposal beneath the giant cherry blossom tree and treasure the Amethyst Engagement Ring.", Stardust = 1000, Category = "Anniversary" },
+    { Id = "Ach_ShareUmbrella", Title = "Warmth Beneath the Rain", Description = "Share Hatsuki's starlight umbrella during a gentle rainfall.", Stardust = 180, Category = "Bond" },
+    { Id = "Ach_MemoryEchoes", Title = "Footsteps We Keep", Description = "Revisit 3 post-proposal interactive Memory Echoes across Asteria together.", Stardust = 320, Category = "Anniversary" },
 
     -- GAMEPLAY & ACTIVITIES
     { Id = "Ach_FirstBloom", Title = "First Purple Tulip", Description = "Plant and water your first bulb in the Starlight Cottage garden.", Stardust = 80, Category = "Activities" },

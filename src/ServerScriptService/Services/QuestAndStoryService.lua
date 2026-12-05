@@ -14,6 +14,7 @@ local WorldData = require(Shared:WaitForChild("WorldData"))
 local StoryData = require(Shared:WaitForChild("StoryData"))
 local ItemData = require(Shared:WaitForChild("ItemData"))
 local AchievementData = require(Shared:WaitForChild("AchievementData"))
+local ProposalData = require(Shared:WaitForChild("ProposalData"))
 local AnniversaryLetterContent = require(Config:WaitForChild("AnniversaryLetterContent"))
 
 local DataService = require(script.Parent:WaitForChild("DataService"))
@@ -23,6 +24,7 @@ local QuestAndStoryService = {}
 QuestAndStoryService._puzzleInputs = {} :: { [number]: { [string]: { number } } }
 QuestAndStoryService._puzzleToggles = {} :: { [number]: { [string]: { [number]: boolean } } }
 QuestAndStoryService._remotes = nil :: Folder?
+QuestAndStoryService._proposalSessions = {} :: { [number]: boolean }
 
 function QuestAndStoryService.BindRemotes(remotesFolder: Folder)
     QuestAndStoryService._remotes = remotesFolder
@@ -153,6 +155,28 @@ function QuestAndStoryService.EvaluateAchievements(player: Player)
 
     if (tonumber(profile.TotalBondMoments) or 0) >= 1 then QuestAndStoryService.UnlockAchievement(player, "Ach_HandInHand") end
     if (tonumber(profile.TotalBondMoments) or 0) >= 6 then QuestAndStoryService.UnlockAchievement(player, "Ach_Inseparable") end
+
+    -- The Promise Beyond the Stars achievements
+    local proposal = profile.Proposal
+    if proposal and proposal.ProposalCompleted then
+        QuestAndStoryService.UnlockAchievement(player, "Ach_PromiseGarden")
+        if proposal.ProposalChoice == "Yes" then
+            QuestAndStoryService.UnlockAchievement(player, "Ach_PromiseBeyondStars")
+        end
+        if proposal.RingKeepsakeUnlocked then
+            QuestAndStoryService.UnlockAchievement(player, "Ach_PromiseBeyondStars")
+        end
+    end
+    if profile.UnlockedRegions.PromiseBeyondStars then
+        QuestAndStoryService.UnlockAchievement(player, "Ach_PromiseGarden")
+    end
+
+    -- Memory Echoes achievement
+    if proposal and proposal.VisitedPostProposalMemories then
+        local echoCount = 0
+        for _ in pairs(proposal.VisitedPostProposalMemories) do echoCount += 1 end
+        if echoCount >= 8 then QuestAndStoryService.UnlockAchievement(player, "Ach_MemoryEchoes") end
+    end
 end
 
 function QuestAndStoryService.RecordProgress(player: Player, eventType: string, targetId: string, amount: number?)
@@ -297,7 +321,13 @@ end
 -- Server-validated World Collectible Pickup (strictly prevents duplicate collection)
 function QuestAndStoryService.CollectWorldNode(player: Player, nodeId: string): (boolean, string)
     local profile = DataService.GetProfile(player)
-    local nodeDef = WorldData.Collectibles[nodeId]
+    local world = Workspace:FindFirstChild("AsteriaWorld")
+    local collectibles = world and world:FindFirstChild("Collectibles")
+    local node = collectibles and collectibles:FindFirstChild(nodeId)
+    local core = node and node:FindFirstChild("CollectibleCore")
+    local itemId = node and node:GetAttribute("ItemId")
+    local nodeDef = if core and core:IsA("BasePart") and type(itemId) == "string" and ItemData[itemId]
+        then { Position = core.Position, Stardust = 25, ItemId = itemId, Label = itemId } else nil
     if not profile or not nodeDef then
         return false, "Invalid collectible."
     end
@@ -307,11 +337,8 @@ function QuestAndStoryService.CollectWorldNode(player: Player, nodeId: string): 
 
     -- Distance validation (streaming-tolerant generous server check)
     local char = player.Character
-    if char and char.PrimaryPart then
-        local dist = (char.PrimaryPart.Position - nodeDef.Position).Magnitude
-        if dist > 140 then
-            return false, "Move closer to gather this starlight."
-        end
+    if not char or not char.PrimaryPart or (char.PrimaryPart.Position - nodeDef.Position).Magnitude > 30 then
+        return false, "Move closer to gather this starlight."
     end
 
     profile.CollectedWorldNodes[nodeId] = true
@@ -489,6 +516,7 @@ function QuestAndStoryService.HandleAnniversaryAction(player: Player, action: st
         QuestAndStoryService.RecordProgress(player, "VisitRegion", "RoomOfUs", 1)
         return true, "Welcome to The Room of Us.", nil
     elseif action == "ReadLetter" then
+        if not profile.Anniversary.RoomUnlocked then return false, "Unlock the Room of Us first.", nil end
         profile.Anniversary.LetterRead = true
         DataService.MarkDirty(player)
         QuestAndStoryService.RecordProgress(player, "ReadAnniversaryLetter", "AnniversaryLetter", 1)
@@ -511,6 +539,141 @@ function QuestAndStoryService.HandleAnniversaryAction(player: Player, action: st
     end
 
     return false, "Unknown anniversary action.", nil
+end
+
+-- =========================================================================
+-- THE PROMISE BEYOND THE STARS — Proposal, Memory Echoes & Ring Showcase
+-- =========================================================================
+
+--- Server-authoritative proposal action handler.
+--- Actions: "BeginProposal" | "ChooseYes" | "ChooseHoldMe" | "ReplayProposal" | "VisitMemoryEcho"
+function QuestAndStoryService.HandleProposalAction(player: Player, action: string, arg: any): (boolean, string, any)
+    local profile = DataService.GetProfile(player)
+    if not profile then
+        return false, "Profile unavailable.", nil
+    end
+    local proposal = profile.Proposal
+    if not proposal then
+        proposal = { ProposalCompleted = false, ProposalChoice = nil, RingKeepsakeUnlocked = false, VisitedPostProposalMemories = {}, ProposalReplayCount = 0 }
+        profile.Proposal = proposal
+    end
+
+    if action == "BeginProposal" then
+        if not profile.Anniversary.LetterRead then
+            return false, "Read the anniversary letter first.", nil
+        end
+        QuestAndStoryService._proposalSessions[player.UserId] = true
+        local sanctuaryCF = CFrame.new(ProposalData.SanctuaryAnchor)
+        if player.Character and player.Character.PrimaryPart then
+            player.Character:PivotTo(sanctuaryCF + Vector3.new(0, 2.5, 0))
+        end
+        profile.UnlockedRegions.PromiseBeyondStars = true
+        profile.LastRegion = "PromiseBeyondStars"
+        DataService.MarkDirty(player)
+        return true, "The Promise Garden awaits...", nil
+
+    elseif action == "CancelProposal" then
+        if not QuestAndStoryService._proposalSessions[player.UserId] then return false, "No active proposal.", nil end
+        QuestAndStoryService._proposalSessions[player.UserId] = nil
+        return true, "You can return to this moment whenever you are ready.", nil
+
+    elseif action == "ChooseYes" or action == "ChooseHoldMe" then
+        if not QuestAndStoryService._proposalSessions[player.UserId] then
+            return false, "Begin the proposal first.", nil
+        end
+        QuestAndStoryService._proposalSessions[player.UserId] = nil
+        local choice = if action == "ChooseYes" then "Yes" else "HoldMe"
+        local firstCompletion = not proposal.ProposalCompleted
+        proposal.ProposalCompleted = true
+        if firstCompletion then proposal.ProposalChoice = choice end
+        proposal.RingKeepsakeUnlocked = true
+        if firstCompletion then DataService.AddItem(player, "PromiseBeyondStarsRing", 1) end
+        DataService.MarkDirty(player)
+        QuestAndStoryService.RecordProgress(player, "ExperienceProposal", "PromiseBeyondStars", 1)
+        QuestAndStoryService.UnlockAchievement(player, "Ach_PromiseGarden")
+        QuestAndStoryService.UnlockAchievement(player, "Ach_PromiseBeyondStars")
+        QuestAndStoryService.PushState(player)
+        return true, "The Promise Beyond the Stars is sealed forever.", nil
+
+    elseif action == "ReplayProposal" then
+        if not proposal.ProposalCompleted then
+            return false, "Complete the proposal first to replay it.", nil
+        end
+        proposal.ProposalReplayCount = (tonumber(proposal.ProposalReplayCount) or 0) + 1
+        DataService.MarkDirty(player)
+        QuestAndStoryService._proposalSessions[player.UserId] = true
+        local sanctuaryCF = CFrame.new(ProposalData.SanctuaryAnchor)
+        if player.Character and player.Character.PrimaryPart then
+            player.Character:PivotTo(sanctuaryCF + Vector3.new(0, 2.5, 0))
+        end
+        return true, "Reliving the moment...", nil
+
+    elseif action == "VisitMemoryEcho" and type(arg) == "string" then
+        if not proposal.ProposalCompleted then
+            return false, "Memory Echoes awaken only after the promise is made.", nil
+        end
+        local echo = nil
+        for _, candidate in ipairs(ProposalData.PostProposalMemories) do
+            if candidate.Id == arg then echo = candidate; break end
+        end
+        if not echo then
+            return false, "Unknown memory echo.", nil
+        end
+        local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+        if not root or not root:IsA("BasePart") or (root.Position - echo.Position).Magnitude > 75 then
+            return false, "Move closer to this memory.", nil
+        end
+        proposal.VisitedPostProposalMemories = proposal.VisitedPostProposalMemories or {}
+        local firstVisit = not proposal.VisitedPostProposalMemories[arg]
+        proposal.VisitedPostProposalMemories[arg] = true
+        if firstVisit then
+            profile.Stardust = (tonumber(profile.Stardust) or 0) + 100
+        end
+        DataService.MarkDirty(player)
+        QuestAndStoryService.EvaluateAchievements(player)
+        QuestAndStoryService.PushState(player)
+        return true, echo.Title .. " — " .. echo.HatsukiLine, echo
+
+    elseif action == "UnlockRingShowcase" then
+        if not proposal.ProposalCompleted then
+            return false, "The ring showcase awakens after the proposal.", nil
+        end
+        proposal.RingKeepsakeUnlocked = true
+        DataService.MarkDirty(player)
+        QuestAndStoryService.PushState(player)
+        return true, "The Promise Beyond Stars Ring now rests in its display case in The Room of Us.", nil
+    end
+
+    return false, "Unknown proposal action.", nil
+end
+
+--- Applies the ring display case visibility in The Room of Us.
+function QuestAndStoryService.ApplyRingShowcase(player: Player)
+    local profile = DataService.GetProfile(player)
+    if not profile or not profile.Proposal or not profile.Proposal.RingKeepsakeUnlocked then
+        return
+    end
+    local world = Workspace:FindFirstChild("AsteriaWorld")
+    if not world then
+        return
+    end
+    local room = world:FindFirstChild("RoomOfUs", true)
+    if not room then
+        return
+    end
+    local displayCase = room:FindFirstChild("RingDisplayCase", true)
+    if displayCase then
+        for _, desc in ipairs(displayCase:GetDescendants()) do
+            if desc:IsA("BasePart") then
+                desc.Transparency = 0
+                desc.CanCollide = true
+            elseif desc:IsA("PointLight") then
+                desc.Enabled = true
+            elseif desc:IsA("ParticleEmitter") then
+                desc.Enabled = true
+            end
+        end
+    end
 end
 
 return QuestAndStoryService
