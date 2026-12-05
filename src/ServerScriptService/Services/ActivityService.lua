@@ -351,4 +351,13 @@ function ActivityService.CapturePhotoComposition(player: Player, payload: { [str
     return true, "Saved composition \"" .. entry.Subject .. "\" to your Photo Album & Photo Wall!"
 end
 
+-- 5. SHARE UMBRELLA BOND ACHIEVEMENT TRACKER
+function ActivityService.RecordShareUmbrella(player: Player)
+    local profile = DataService.GetProfile(player)
+    if not profile then
+        return
+    end
+    QuestAndStoryService.UnlockAchievement(player, "Ach_ShareUmbrella")
+end
+
 return ActivityService

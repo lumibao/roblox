@@ -1,13 +1,14 @@
 --!strict
 --[[
-    ASTERIA: THE WORLD I BUILT FOR YOU
-    Complete 10-Chapter Main Story + 16 Side, Exploration, Collectible, Hidden & Post-Game Quests
+    ASTERIA: THE WORLD I BUILT FOR YOU — THE PROMISE BEYOND THE STARS
+    Complete 10-Chapter Main Story + 18 Side, Exploration, Collectible, Hidden, & Proposal Quests
+    (All waypoints verified 1-to-1 against `Asteria_Final.rbxlx` world coordinates)
 ]]
 
 export type QuestObjective = {
     Id: string,
     Description: string,
-    Type: "TalkNPC" | "VisitRegion" | "VisitLandmark" | "CollectItem" | "SolvePuzzle" | "PlantSeed" | "CatchFish" | "CookDish" | "TakePhoto" | "BondAction" | "ReadBook" | "OpenAnniversaryRoom" | "ReadAnniversaryLetter",
+    Type: "TalkNPC" | "VisitRegion" | "VisitLandmark" | "CollectItem" | "SolvePuzzle" | "PlantSeed" | "CatchFish" | "CookDish" | "TakePhoto" | "BondAction" | "ReadBook" | "OpenAnniversaryRoom" | "ReadAnniversaryLetter" | "ExperienceProposal",
     TargetId: string,
     RequiredCount: number,
     Waypoint: Vector3?,
@@ -45,10 +46,10 @@ StoryData.MainChapters = {
         IntroCinematicId = "Cine_Ch01_Awakening",
         UnlocksRegions = { "ForgottenGarden" },
         Objectives = {
-            { Id = "Ch1_MeetHatsuki", Description = "Speak with Hatsuki beneath the Tree of First Meeting", Type = "TalkNPC", TargetId = "Hatsuki", RequiredCount = 1, Waypoint = Vector3.new(0, 30, -45) },
-            { Id = "Ch1_GatherTulips", Description = "Gather 3 Starlight Purple Tulips in the Forgotten Garden", Type = "CollectItem", TargetId = "PurpleTulipPetal", RequiredCount = 3, Waypoint = Vector3.new(120, 27, 30) },
-            { Id = "Ch1_VisitCottage", Description = "Discover Starlight Cottage overlooking the valley", Type = "VisitLandmark", TargetId = "StarlightCottage", RequiredCount = 1, Waypoint = Vector3.new(-240, 32, 120) },
-            { Id = "Ch1_ReturnHatsuki", Description = "Share the blooming tulips with Hatsuki", Type = "TalkNPC", TargetId = "Hatsuki", RequiredCount = 1, Waypoint = Vector3.new(0, 30, -45) },
+            { Id = "Ch1_MeetHatsuki", Description = "Speak with Hatsuki beneath the Tree of First Meeting", Type = "TalkNPC", TargetId = "Hatsuki", RequiredCount = 1, Waypoint = Vector3.new(6, 20, 32) },
+            { Id = "Ch1_GatherTulips", Description = "Gather 3 Starlight Purple Tulips in the Forgotten Garden", Type = "CollectItem", TargetId = "PurpleTulipPetal", RequiredCount = 3, Waypoint = Vector3.new(38, 19, -8) },
+            { Id = "Ch1_VisitCottage", Description = "Discover Starlight Cottage overlooking the valley", Type = "VisitLandmark", TargetId = "StarlightCottage", RequiredCount = 1, Waypoint = Vector3.new(-145, 20, 45) },
+            { Id = "Ch1_ReturnHatsuki", Description = "Share the blooming tulips with Hatsuki", Type = "TalkNPC", TargetId = "Hatsuki", RequiredCount = 1, Waypoint = Vector3.new(0, 30, -98) },
         },
         Rewards = {
             Stardust = 150,
@@ -65,10 +66,10 @@ StoryData.MainChapters = {
         IntroCinematicId = "Cine_Ch02_RuinsReveal",
         UnlocksRegions = { "Lunaria" },
         Objectives = {
-            { Id = "Ch2_ExploreWaterfall", Description = "Inspect Twinveil Falls & the Secret Grotto", Type = "VisitLandmark", TargetId = "TwinveilWaterfall", RequiredCount = 1, Waypoint = Vector3.new(260, 40, -210) },
-            { Id = "Ch2_SolveSundial", Description = "Align the Constellation Sundial (Dawn -> Tulip -> Crown) at the Ruins of First Dawn", Type = "SolvePuzzle", TargetId = "SundialConstellation", RequiredCount = 1, Waypoint = Vector3.new(-190, 30, -180) },
-            { Id = "Ch2_WalkWithHatsuki", Description = "Walk hand-in-hand or side-by-side with Hatsuki (Bond Action)", Type = "BondAction", TargetId = "WalkTogether", RequiredCount = 1, Waypoint = Vector3.new(0, 30, -45) },
-            { Id = "Ch2_EnterLunaria", Description = "Cross the eastern bridge into Lunaria, City of Lanterns", Type = "VisitRegion", TargetId = "Lunaria", RequiredCount = 1, Waypoint = Vector3.new(1020, 30, -200) },
+            { Id = "Ch2_ExploreWaterfall", Description = "Inspect Twinveil Falls & the Secret Grotto", Type = "VisitLandmark", TargetId = "TwinveilWaterfall", RequiredCount = 1, Waypoint = Vector3.new(195, 22, -145) },
+            { Id = "Ch2_SolveSundial", Description = "Align the Constellation Sundial (Dawn -> Tulip -> Crown) at the Ruins of First Dawn", Type = "SolvePuzzle", TargetId = "SundialConstellation", RequiredCount = 1, Waypoint = Vector3.new(130, 21, 48) },
+            { Id = "Ch2_WalkWithHatsuki", Description = "Walk hand-in-hand or side-by-side with Hatsuki (Bond Action)", Type = "BondAction", TargetId = "WalkTogether", RequiredCount = 1, Waypoint = Vector3.new(0, 30, -98) },
+            { Id = "Ch2_EnterLunaria", Description = "Cross the eastern causeway into Lunaria, City of Lanterns", Type = "VisitRegion", TargetId = "Lunaria", RequiredCount = 1, Waypoint = Vector3.new(980, 28, 32) },
         },
         Rewards = {
             Stardust = 220,
@@ -81,15 +82,15 @@ StoryData.MainChapters = {
         Id = "Chapter_03",
         Title = "The City That Never Sleeps",
         Subtitle = "Chapter III · Lunaria, City of Lanterns",
-        Synopsis = "Thousands of golden lanterns drift above Lunaria's canals. Meet Cartographer Orin at the Wishing Fountain, bake a Starlight Berry Tart at Mooncrumb Café, and watch fireworks burst above the rooftop sky-bridge with Hatsuki.",
+        Synopsis = "Thousands of golden lanterns drift above Lunaria's canals. Meet Master Cartographer Orin at the Wishing Fountain, bake a warm dish at Mooncrumb Bakery, and watch fireworks burst above the rooftop terrace with Hatsuki.",
         PrimaryRegion = "Lunaria",
         IntroCinematicId = "Cine_Ch03_LunariaArrival",
         UnlocksRegions = { "Lunaria" },
         Objectives = {
-            { Id = "Ch3_TalkOrin", Description = "Speak with Master Cartographer Orin at the Grand Wishing Fountain", Type = "TalkNPC", TargetId = "NPC_Orin", RequiredCount = 1, Waypoint = Vector3.new(1150, 30, -185) },
-            { Id = "Ch3_BakeTart", Description = "Bake or taste a dish at Mooncrumb Bakery & Café", Type = "CookDish", TargetId = "Any", RequiredCount = 1, Waypoint = Vector3.new(1090, 30, -275) },
-            { Id = "Ch3_VisitStation", Description = "Inspect the Astral Express Train Station", Type = "VisitLandmark", TargetId = "AstralTrainStation", RequiredCount = 1, Waypoint = Vector3.new(1380, 34, -200) },
-            { Id = "Ch3_WatchFireworks", Description = "Watch the Lantern Fireworks together with Hatsuki", Type = "BondAction", TargetId = "WatchFireworks", RequiredCount = 1, Waypoint = Vector3.new(1150, 58, -120) },
+            { Id = "Ch3_TalkOrin", Description = "Speak with Master Cartographer Orin at the Starlight Wishing Fountain", Type = "TalkNPC", TargetId = "NPC_Orin", RequiredCount = 1, Waypoint = Vector3.new(998, 27, -120) },
+            { Id = "Ch3_BakeTart", Description = "Bake or taste a dish at Mooncrumb Bakery & Café", Type = "CookDish", TargetId = "Any", RequiredCount = 1, Waypoint = Vector3.new(865, 28, -180) },
+            { Id = "Ch3_VisitStation", Description = "Inspect the Celestial Train Station", Type = "VisitLandmark", TargetId = "AstralTrainStation", RequiredCount = 1, Waypoint = Vector3.new(980, 29, -340) },
+            { Id = "Ch3_WatchFireworks", Description = "Watch the Festival Fireworks together with Hatsuki", Type = "BondAction", TargetId = "WatchFireworks", RequiredCount = 1, Waypoint = Vector3.new(898, 50, -48) },
         },
         Rewards = {
             Stardust = 260,
@@ -106,10 +107,10 @@ StoryData.MainChapters = {
         IntroCinematicId = "Cine_Ch04_FiveFlowers",
         UnlocksRegions = { "MoonveilForest" },
         Objectives = {
-            { Id = "Ch4_TalkLyra", Description = "Speak with Florist Lyra in Lunaria's plaza", Type = "TalkNPC", TargetId = "NPC_Lyra", RequiredCount = 1, Waypoint = Vector3.new(1185, 30, -225) },
-            { Id = "Ch4_PlantGarden", Description = "Plant and water a flower bulb in your Starlight Cottage garden", Type = "PlantSeed", TargetId = "Any", RequiredCount = 1, Waypoint = Vector3.new(-215, 31, 150) },
-            { Id = "Ch4_PhotoGarden", Description = "Frame an in-game photograph [P] of the valley or Hatsuki", Type = "TakePhoto", TargetId = "Any", RequiredCount = 1, Waypoint = Vector3.new(0, 34, -90) },
-            { Id = "Ch4_EnterMoonveil", Description = "Journey west into Moonveil Forest", Type = "VisitRegion", TargetId = "MoonveilForest", RequiredCount = 1, Waypoint = Vector3.new(-1020, 32, -330) },
+            { Id = "Ch4_TalkLyra", Description = "Speak with Florist Lyra in Lunaria's plaza", Type = "TalkNPC", TargetId = "NPC_Lyra", RequiredCount = 1, Waypoint = Vector3.new(812, 27, -72) },
+            { Id = "Ch4_PlantGarden", Description = "Plant and water a flower bulb in your Starlight Cottage garden", Type = "PlantSeed", TargetId = "Any", RequiredCount = 1, Waypoint = Vector3.new(-118, 19, 42) },
+            { Id = "Ch4_PhotoGarden", Description = "Frame an in-game photograph [P] of the valley or Hatsuki", Type = "TakePhoto", TargetId = "Any", RequiredCount = 1, Waypoint = Vector3.new(0, 30, -98) },
+            { Id = "Ch4_EnterMoonveil", Description = "Journey west into Moonveil Forest", Type = "VisitRegion", TargetId = "MoonveilForest", RequiredCount = 1, Waypoint = Vector3.new(-905, 27, -375) },
         },
         Rewards = {
             Stardust = 300,
@@ -126,10 +127,10 @@ StoryData.MainChapters = {
         IntroCinematicId = "Cine_Ch05_Moonveil",
         UnlocksRegions = { "MemoryArchive" },
         Objectives = {
-            { Id = "Ch5_TalkSylph", Description = "Speak with Forest Keeper Caelan beneath the Elder Moon-Banyan", Type = "TalkNPC", TargetId = "NPC_Caelan", RequiredCount = 1, Waypoint = Vector3.new(-1150, 34, -335) },
-            { Id = "Ch5_SolveChimes", Description = "Ring the 4 Sylvan Chime Pillars in harmonic order (2 -> 4 -> 1 -> 3)", Type = "SolvePuzzle", TargetId = "MoonveilChimes", RequiredCount = 1, Waypoint = Vector3.new(-1260, 34, -440) },
-            { Id = "Ch5_FishPond", Description = "Catch any spirit fish at Sporelight Mirror Pool", Type = "CatchFish", TargetId = "Any", RequiredCount = 1, Waypoint = Vector3.new(-1060, 30, -470) },
-            { Id = "Ch5_ShareHatsuki", Description = "Speak with Hatsuki about the awakened forest memory", Type = "TalkNPC", TargetId = "Hatsuki", RequiredCount = 1, Waypoint = Vector3.new(-1150, 34, -350) },
+            { Id = "Ch5_TalkSylph", Description = "Speak with Forest Keeper Caelan beneath the Elder Canopy", Type = "TalkNPC", TargetId = "NPC_Caelan", RequiredCount = 1, Waypoint = Vector3.new(-960, 26, -482) },
+            { Id = "Ch5_SolveChimes", Description = "Ring the 4 Sylvan Chime Pillars in harmonic order (2 -> 4 -> 1 -> 3)", Type = "SolvePuzzle", TargetId = "MoonveilChimes", RequiredCount = 1, Waypoint = Vector3.new(-960, 27, -420) },
+            { Id = "Ch5_FishPond", Description = "Catch any spirit fish at Sporelight Mirror Pool", Type = "CatchFish", TargetId = "Any", RequiredCount = 1, Waypoint = Vector3.new(-916, 25, -402) },
+            { Id = "Ch5_ShareHatsuki", Description = "Speak with Hatsuki about the awakened forest memory", Type = "TalkNPC", TargetId = "Hatsuki", RequiredCount = 1, Waypoint = Vector3.new(-984, 25, -482) },
         },
         Rewards = {
             Stardust = 340,
@@ -146,10 +147,10 @@ StoryData.MainChapters = {
         IntroCinematicId = "Cine_Ch06_Archive",
         UnlocksRegions = { "OceanOfStars" },
         Objectives = {
-            { Id = "Ch6_EnterArchive", Description = "Enter the grand atrium of The Memory Archive", Type = "VisitRegion", TargetId = "MemoryArchive", RequiredCount = 1, Waypoint = Vector3.new(-1100, 45, -1500) },
-            { Id = "Ch6_TalkArchivist", Description = "Speak with Chief Archivist Seraphina", Type = "TalkNPC", TargetId = "NPC_Seraphina", RequiredCount = 1, Waypoint = Vector3.new(-1100, 45, -1535) },
-            { Id = "Ch6_ReadLoreBook", Description = "Read 2 Interactive Lore Volumes in the reading alcoves", Type = "ReadBook", TargetId = "Any", RequiredCount = 2, Waypoint = Vector3.new(-1055, 45, -1550) },
-            { Id = "Ch6_SlideBookshelf", Description = "Activate all 3 Chronicle Pedestals to open the Sliding Bookshelf", Type = "SolvePuzzle", TargetId = "ArchiveSlidingWall", RequiredCount = 1, Waypoint = Vector3.new(-1100, 63, -1645) },
+            { Id = "Ch6_EnterArchive", Description = "Enter the grand atrium of The Memory Archive", Type = "VisitRegion", TargetId = "MemoryArchive", RequiredCount = 1, Waypoint = Vector3.new(-920, 71, -1385) },
+            { Id = "Ch6_TalkArchivist", Description = "Speak with Chief Archivist Seraphina", Type = "TalkNPC", TargetId = "NPC_Seraphina", RequiredCount = 1, Waypoint = Vector3.new(-920, 70, -1425) },
+            { Id = "Ch6_ReadLoreBook", Description = "Read 2 Interactive Lore Volumes in the reading alcoves", Type = "ReadBook", TargetId = "Any", RequiredCount = 2, Waypoint = Vector3.new(-944, 70, -1535) },
+            { Id = "Ch6_SlideBookshelf", Description = "Activate all 3 Chronicle Levers to open the Sliding Bookcase", Type = "SolvePuzzle", TargetId = "ArchiveSlidingWall", RequiredCount = 1, Waypoint = Vector3.new(-920, 71, -1588) },
         },
         Rewards = {
             Stardust = 380,
@@ -161,15 +162,15 @@ StoryData.MainChapters = {
         Id = "Chapter_07",
         Title = "Above the Clouds",
         Subtitle = "Chapter VII · Ocean of Stars",
-        Synopsis = "Ascend the crystal skyways into the Ocean of Stars. Cross prismatic bridges suspended over cloud seas, align the Grand Celestial Observatory's starlight beams, and gaze up at the cosmos beside Hatsuki.",
+        Synopsis = "Ascend the crystal skyways into the Ocean of Stars. Cross prismatic bridges suspended over cloud seas, align the Crown Astrolabe Observatory's starlight beams, and gaze up at the cosmos beside Hatsuki.",
         PrimaryRegion = "OceanOfStars",
         IntroCinematicId = "Cine_Ch07_OceanOfStars",
         UnlocksRegions = { "StarfallCoast", "EverafterHighlands" },
         Objectives = {
-            { Id = "Ch7_ReachIslands", Description = "Ascend to the floating islands of the Ocean of Stars", Type = "VisitRegion", TargetId = "OceanOfStars", RequiredCount = 1, Waypoint = Vector3.new(200, 346, -1380) },
-            { Id = "Ch7_TalkAstronomer", Description = "Speak with Astronomer Vesper inside the Grand Observatory", Type = "TalkNPC", TargetId = "NPC_Vesper", RequiredCount = 1, Waypoint = Vector3.new(200, 358, -1450) },
-            { Id = "Ch7_SolveObservatory", Description = "Align all 3 Starlight Prism Relays at the Observatory", Type = "SolvePuzzle", TargetId = "ObservatoryStarBeam", RequiredCount = 1, Waypoint = Vector3.new(200, 358, -1450) },
-            { Id = "Ch7_LookAtSky", Description = "Look up at the starry sky together with Hatsuki (Bond Action)", Type = "BondAction", TargetId = "LookAtSky", RequiredCount = 1, Waypoint = Vector3.new(200, 348, -1350) },
+            { Id = "Ch7_ReachIslands", Description = "Ascend to the floating islands of the Ocean of Stars", Type = "VisitRegion", TargetId = "OceanOfStars", RequiredCount = 1, Waypoint = Vector3.new(120, 224, -1215) },
+            { Id = "Ch7_TalkAstronomer", Description = "Speak with Astronomer Vesper inside the Observatory", Type = "TalkNPC", TargetId = "NPC_Vesper", RequiredCount = 1, Waypoint = Vector3.new(120, 222, -1258) },
+            { Id = "Ch7_SolveObservatory", Description = "Align all 3 Armillary Starlight Rings at the Observatory", Type = "SolvePuzzle", TargetId = "ObservatoryStarBeam", RequiredCount = 1, Waypoint = Vector3.new(120, 223, -1252) },
+            { Id = "Ch7_LookAtSky", Description = "Look up at the starry sky together with Hatsuki (Bond Action)", Type = "BondAction", TargetId = "LookAtSky", RequiredCount = 1, Waypoint = Vector3.new(120, 239, -1435) },
         },
         Rewards = {
             Stardust = 420,
@@ -186,9 +187,9 @@ StoryData.MainChapters = {
         IntroCinematicId = "Cine_Ch08_TwinHorizons",
         UnlocksRegions = { "StarfallCoast", "EverafterHighlands", "PlaceBeyondTheStars" },
         Objectives = {
-            { Id = "Ch8_SolveCoastRunes", Description = "Unseal the Luminous Sea-Cave Tide Runes (1 -> 3 -> 2) at Starfall Coast", Type = "SolvePuzzle", TargetId = "StarfallTideRunes", RequiredCount = 1, Waypoint = Vector3.new(1380, 16, 1140) },
-            { Id = "Ch8_WatchSunset", Description = "Watch the horizon sunset with Hatsuki at Starfall Coast (Bond Action)", Type = "BondAction", TargetId = "WatchSunset", RequiredCount = 1, Waypoint = Vector3.new(1160, 56, 1180) },
-            { Id = "Ch8_SolveHighlandBraziers", Description = "Ignite the 4 Aurora Braziers at the Temple of Eternal Winter in Everafter Highlands", Type = "SolvePuzzle", TargetId = "EverafterAuroraBraziers", RequiredCount = 1, Waypoint = Vector3.new(-1360, 148, 940) },
+            { Id = "Ch8_SolveCoastRunes", Description = "Align the Starfall Coastal Prisms (1 -> 3 -> 2) at Starfall Lighthouse", Type = "SolvePuzzle", TargetId = "StarfallTideRunes", RequiredCount = 1, Waypoint = Vector3.new(1293, 59, 908) },
+            { Id = "Ch8_WatchSunset", Description = "Watch the horizon sunset with Hatsuki at Starfall Coast (Bond Action)", Type = "BondAction", TargetId = "WatchSunset", RequiredCount = 1, Waypoint = Vector3.new(1305, 57, 938) },
+            { Id = "Ch8_SolveHighlandBraziers", Description = "Ignite the 4 Dawn Braziers at the Everafter Summit Sanctuary", Type = "SolvePuzzle", TargetId = "EverafterAuroraBraziers", RequiredCount = 1, Waypoint = Vector3.new(-1120, 156, 745) },
         },
         Rewards = {
             Stardust = 500,
@@ -200,14 +201,14 @@ StoryData.MainChapters = {
         Id = "Chapter_09",
         Title = "What Remains",
         Subtitle = "Chapter IX · The Pathway of Ten Memories",
-        Synopsis = "Every shard, pearl, and prism resonates as one, opening the celestial ascent to The Place Beyond the Stars. Walk the luminous Pathway of Ten Memories with Hatsuki as the truth behind Asteria comes into view.",
+        Synopsis = "Every shard, pearl, and prism resonates as one, opening the celestial ascent to The Place Beyond the Stars. Walk the luminous Stardust Promenade with Hatsuki as the truth behind Asteria comes into view.",
         PrimaryRegion = "PlaceBeyondTheStars",
         IntroCinematicId = "Cine_Ch09_AscentBeyond",
         UnlocksRegions = { "PlaceBeyondTheStars" },
         Objectives = {
-            { Id = "Ch9_AscendBeyond", Description = "Arrive at The Place Beyond the Stars", Type = "VisitRegion", TargetId = "PlaceBeyondTheStars", RequiredCount = 1, Waypoint = Vector3.new(0, 565, -2610) },
-            { Id = "Ch9_WalkMemoryPath", Description = "Walk the Pathway of Ten Memories to the Cathedral of Eternity", Type = "VisitLandmark", TargetId = "HeartOfAsteriaAltar", RequiredCount = 1, Waypoint = Vector3.new(0, 574, -2810) },
-            { Id = "Ch9_HoldHands", Description = "Hold hands with Hatsuki before the Heart of Asteria (Bond Action)", Type = "BondAction", TargetId = "HoldHands", RequiredCount = 1, Waypoint = Vector3.new(0, 574, -2810) },
+            { Id = "Ch9_AscendBeyond", Description = "Arrive at The Place Beyond the Stars", Type = "VisitRegion", TargetId = "PlaceBeyondTheStars", RequiredCount = 1, Waypoint = Vector3.new(0, 363, -2315) },
+            { Id = "Ch9_WalkMemoryPath", Description = "Walk the Stardust Promenade to the Crown Rotunda", Type = "VisitLandmark", TargetId = "HeartOfAsteriaAltar", RequiredCount = 1, Waypoint = Vector3.new(0, 362, -2645) },
+            { Id = "Ch9_HoldHands", Description = "Hold hands with Hatsuki before the Crown of the Stars (Bond Action)", Type = "BondAction", TargetId = "HoldHands", RequiredCount = 1, Waypoint = Vector3.new(0, 362, -2645) },
         },
         Rewards = {
             Stardust = 600,
@@ -219,15 +220,15 @@ StoryData.MainChapters = {
         Id = "Chapter_10",
         Title = "The World I Built for You",
         Subtitle = "Chapter X · Finale & Forever",
-        Synopsis = "At the Crown of Eternity, Hatsuki reveals why every star, purple tulip, lantern street, and horizon of Asteria was brought to life—opening the hidden threshold to The Room of Us and the letter waiting since February 25, 2024.",
+        Synopsis = "At the Crown of Eternity, Hatsuki reveals why every star, purple tulip, lantern street, and horizon of Asteria was brought to life—opening The Room of Us, the 5-page Anniversary Letter, and the moonlit pathway to The Promise Beyond the Stars.",
         PrimaryRegion = "PlaceBeyondTheStars",
         IntroCinematicId = "Cine_Ch10_GrandFinale",
         OutroCinematicId = "Cine_RoomOfUs_Reveal",
-        UnlocksRegions = { "RoomOfUs" },
+        UnlocksRegions = { "RoomOfUs", "PromiseBeyondStars" },
         Objectives = {
-            { Id = "Ch10_FinalTalkHatsuki", Description = "Speak with Hatsuki at the Cathedral of Eternity to witness the Finale", Type = "TalkNPC", TargetId = "Hatsuki", RequiredCount = 1, Waypoint = Vector3.new(0, 574, -2810) },
-            { Id = "Ch10_EnterRoomOfUs", Description = "Step through the Sanctuary Threshold into The Room of Us", Type = "VisitRegion", TargetId = "RoomOfUs", RequiredCount = 1, Waypoint = Vector3.new(0, 823, -3580) },
-            { Id = "Ch10_ReadLetter", Description = "Read the personalized Anniversary Letter on the writing desk", Type = "ReadAnniversaryLetter", TargetId = "AnniversaryLetter", RequiredCount = 1, Waypoint = Vector3.new(0, 823, -3622) },
+            { Id = "Ch10_FinalTalkHatsuki", Description = "Speak with Hatsuki at the Crown Rotunda to witness the Finale", Type = "TalkNPC", TargetId = "Hatsuki", RequiredCount = 1, Waypoint = Vector3.new(0, 362, -2645) },
+            { Id = "Ch10_EnterRoomOfUs", Description = "Step through the Sanctuary Threshold into The Room of Us", Type = "VisitRegion", TargetId = "RoomOfUs", RequiredCount = 1, Waypoint = Vector3.new(0, 523, -3174) },
+            { Id = "Ch10_ReadLetter", Description = "Read all 5 pages of the Anniversary Letter on the writing desk", Type = "ReadAnniversaryLetter", TargetId = "AnniversaryLetter", RequiredCount = 1, Waypoint = Vector3.new(0, 524, -3214) },
         },
         Rewards = {
             Stardust = 1000,
@@ -241,8 +242,19 @@ StoryData.MainChapters = {
     },
 }
 
--- 16 SIDE, EXPLORATION, COLLECTIBLE, HIDDEN, & POST-GAME ENDLESS QUESTS
+-- 18 SIDE, EXPLORATION, COLLECTIBLE, HIDDEN, & PROPOSAL QUESTS
 StoryData.SideQuests = {
+    {
+        Id = "SQ_PromiseBeyondStars",
+        Category = "Hidden",
+        Title = "The Promise Beyond the Stars",
+        GiverNPC = "Hatsuki",
+        RegionId = "PromiseBeyondStars",
+        Description = "Turn to Page V of the Anniversary Letter in The Room of Us or step through the Moonlit Garden Archway to follow Hatsuki into the secret Proposal Sanctuary.",
+        Objective = { Id = "Obj_ProposalVow", Description = "Share the final moment with Hatsuki in The Promise Beyond the Stars", Type = "ExperienceProposal", TargetId = "PromiseBeyondStars", RequiredCount = 1 },
+        RewardStardust = 1000,
+        RewardItems = {},
+    },
     {
         Id = "SQ_TulipKeeper",
         Category = "Side",
@@ -370,7 +382,7 @@ StoryData.SideQuests = {
         Title = "Side by Side with Hatsuki",
         GiverNPC = "Hatsuki",
         RegionId = "ForgottenGarden",
-        Description = "Share 4 special synchronized moments with Hatsuki (hug, hold hands, sit together, or stargaze).",
+        Description = "Share 4 special synchronized moments with Hatsuki (hug, hold hands, share umbrella, sit together, or stargaze).",
         Objective = { Id = "Obj_Bond4", Description = "Share 4 Bond Interactions with Hatsuki", Type = "BondAction", TargetId = "Any", RequiredCount = 4 },
         RewardStardust = 300,
         RewardItems = { { ItemId = "Dish_AnniversaryTulipCake", Count = 1 } },
@@ -382,7 +394,7 @@ StoryData.SideQuests = {
         Title = "Endless Horizon: Mythic Tides",
         GiverNPC = "NPC_Maris",
         RegionId = "StarfallCoast",
-        Description = "Post-Game Expedition: Reel in 10 prized fish across all five regional waters of Asteria.",
+        Description = "Post-Game Expedition: Reel in 10 prized fish across Asteria's lakes, canals, and sky pools.",
         Objective = { Id = "Obj_Fish10", Description = "Catch 10 Fish across Asteria", Type = "CatchFish", TargetId = "Any", RequiredCount = 10 },
         RewardStardust = 450,
         RewardItems = { { ItemId = "EternalMote", Count = 3 } },

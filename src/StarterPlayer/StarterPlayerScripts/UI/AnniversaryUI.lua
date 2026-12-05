@@ -14,6 +14,7 @@ local DefaultLetter = require(Config:WaitForChild("AnniversaryLetterContent"))
 
 local AudioController = require(script.Parent.Parent:WaitForChild("Controllers"):WaitForChild("AudioController"))
 
+local ProposalDirector = require(script.Parent.Parent:WaitForChild("Controllers"):WaitForChild("ProposalDirector"))
 local AnniversaryUI = {}
 
 function AnniversaryUI.ShowLetterReader(parentGui: ScreenGui, letterData: any?, remotesFolder: Folder)
@@ -43,6 +44,13 @@ function AnniversaryUI.ShowLetterReader(parentGui: ScreenGui, letterData: any?, 
     folio.BackgroundColor3 = ThemeConfig.Colors.ParchmentCream
     folio.ZIndex = 91
     folio.Parent = overlay
+    local fit = Instance.new("UIScale")
+    fit.Parent = folio
+    local function fitFolio()
+        fit.Scale = math.min(1, overlay.AbsoluteSize.X * 0.92 / 660, overlay.AbsoluteSize.Y * 0.84 / 500)
+    end
+    overlay:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitFolio)
+    fitFolio()
     Instance.new("UICorner", folio).CornerRadius = ThemeConfig.Dimensions.CornerRadiusLarge
 
     local goldBorder = Instance.new("UIStroke")
@@ -238,7 +246,8 @@ function AnniversaryUI.ShowLetterReader(parentGui: ScreenGui, letterData: any?, 
         sigLabel.Text = if currentPage == #pages then tostring(data.SignatureLine or "") else tostring(p.FooterNote or "")
         pageCountLbl.Text = string.format("Page %d / %d", currentPage, #pages)
         prevBtn.BackgroundTransparency = if currentPage == 1 then 0.45 else 0
-        nextBtn.BackgroundTransparency = if currentPage == #pages then 0.45 else 0
+        nextBtn.BackgroundTransparency = 0
+        nextBtn.Text = if currentPage == #pages then "Continue ✦" else "Next Page ›"
     end
 
     prevBtn.Activated:Connect(function()
@@ -252,6 +261,12 @@ function AnniversaryUI.ShowLetterReader(parentGui: ScreenGui, letterData: any?, 
         if currentPage < #pages then
             AudioController.PlayUIClick()
             renderPage(currentPage + 1, 1)
+        elseif pages[currentPage].TriggersProposal then
+            nextBtn.Active = false
+            pageSub.Text = tostring(data.PreProposalTransitionPrompt or "There is one more thing...")
+            task.wait(2)
+            overlay:Destroy()
+            ProposalDirector.Play(remotesFolder, false)
         end
     end)
 

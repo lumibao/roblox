@@ -9,9 +9,11 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
+local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local WorldData = require(Shared:WaitForChild("WorldData"))
+local AnimationController = require(script.Parent:WaitForChild("AnimationController"))
 
 local WeatherVisualController = {}
 WeatherVisualController.ParticleDensity = "High"
@@ -113,6 +115,11 @@ local function createClientWeatherCanopy()
     emitterStars = stars
 end
 
+function WeatherVisualController.SetGraphicsQuality(quality: string)
+    local effective = if quality == "Auto" then (if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then "Low" else "High") else quality
+    WeatherVisualController.SetParticleDensity(effective)
+end
+
 function WeatherVisualController.SetParticleDensity(density: string)
     WeatherVisualController.ParticleDensity = density
 end
@@ -126,6 +133,7 @@ function WeatherVisualController.Init(remotesFolder: Folder)
         weatherEv.OnClientEvent:Connect(function(newWeather)
             if type(newWeather) == "string" then
                 WeatherVisualController.CurrentWeather = newWeather
+                AnimationController.SetWeatherState(newWeather)
             end
         end)
     end

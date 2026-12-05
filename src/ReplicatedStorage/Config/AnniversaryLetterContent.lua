@@ -1,16 +1,15 @@
 --!strict
 --[[
-    ASTERIA: THE WORLD I BUILT FOR YOU
-    Editable Personal Anniversary Letter Configuration
-    --------------------------------------------------
-    HOW TO EDIT:
-    Open this ModuleScript in Roblox Studio (ReplicatedStorage -> Config -> AnniversaryLetterContent)
-    and edit any page's Title, Subtitle, or Body paragraphs freely.
-    The in-game Anniversary Letter UI in THE ROOM OF US automatically formats,
-    paginates, and animates every entry in `Pages` below.
+    ASTERIA: THE WORLD I BUILT FOR YOU — THE PROMISE BEYOND THE STARS
+    Editable 5-Page Personal Anniversary & Proposal Letter Configuration
+    --------------------------------------------------------------------
+    HOW TO PERSONALIZE:
+    Open `ReplicatedStorage -> Config -> AnniversaryLetterContent` in Roblox Studio
+    (or edit `src/ReplicatedStorage/Config/AnniversaryLetterContent.lua`) to customize
+    names, personal memories, inside jokes, or notes at any time.
 
-    NOTE: Only supplied personal details (February 25, 2024, Asteria, purple tulips,
-    and the world built for you) are included here—no fabricated personal memories.
+    NOTE: Preserves February 25, 2024 as the cherished anniversary date and never
+    invents unverified personal real-life memories.
 ]]
 
 local AnniversaryLetterContent = {
@@ -20,63 +19,89 @@ local AnniversaryLetterContent = {
     CalendarMonthTitle = "FEBRUARY 2024",
     CalendarHighlightedDay = 25,
 
-    EnvelopeTitle = "For You — In Every Sky of Asteria",
-    EnvelopeSealText = "02 · 25 · 2024",
-    SignatureLine = "With all my love, always.",
+    RecipientDisplayName = "My Favorite Person", -- Editable recipient title/name
+    SenderDisplayName = "With all my love, always", -- Editable signature
 
-    -- Add, remove, or edit pages below at any time.
+    EnvelopeTitle = "The Promise Beyond the Stars",
+    EnvelopeSubtitle = "February 25, 2024 · Written in Starlight for You",
+    EnvelopeSealText = "02 · 25 · 2024",
+    SignatureLine = "Forever yours, in every sky.",
+
+    -- Displayed at the conclusion of Page 5 before transitioning into the Proposal Cinematic
+    PreProposalTransitionPrompt = "There's one more thing I want to ask you...",
+
+    -- Editable 5-Section Personal Letter Structure
     Pages = {
         {
             PageNumber = 1,
-            Header = "February 25, 2024",
-            Subheader = "Where Our Constellation Began",
+            SectionTag = "PAGE I · A WORLD MADE FOR YOU",
+            Header = "A World Made for You",
+            Subheader = "Where Every Lantern & Blossom Began",
             Body = table.concat({
-                "Welcome to The Room of Us.",
+                "Every valley, lantern-lit street, quiet tide, and starlit sky across Asteria was built with a single wish at its heart: to create a place that feels as warm, gentle, and unforgettable as what you mean to me.",
                 "",
-                "Every valley, lantern-lit street, starlit tide, and floating island across Asteria was built with one quiet wish in mind: to give you a world that feels as radiant, gentle, and unforgettable as what February 25, 2024 means to me.",
+                "From the first purple tulips beneath the Tree of First Meeting to this quiet garden beyond the stars, nothing here was placed by chance. Every path was drawn so you would know how deeply you are cherished.",
                 "",
-                "Look up at the ceiling above this desk—every star up there is steady, patient, and bright. Even when night falls across the eight regions outside these windows, this sanctuary keeps shining for you.",
+                "You didn't just step into a story—you are the reason this entire world exists.",
             }, "\n"),
-            FooterNote = "Page I · The Date Written in Starlight",
+            FooterNote = "I · Asteria — Built for You",
         },
         {
             PageNumber = 2,
-            Header = "A Garden of Purple Tulips",
-            Subheader = "From the Tree of First Meeting to Beyond the Stars",
+            SectionTag = "PAGE II · EVERYTHING WE HAVE SHARED",
+            Header = "Everything We Have Shared",
+            Subheader = "Since February 25, 2024",
             Body = table.concat({
-                "All throughout the Forgotten Garden and right beside these windows, purple tulips bloom without fading.",
+                "Looking back to February 25, 2024, it still amazes me how one date could quietly change the way every ordinary day feels.",
                 "",
-                "Hatsuki was placed beneath the Tree of First Meeting so you would never walk a single trail of this world alone—whether crossing the lantern bridges of Lunaria, listening to the chimes of Moonveil Forest, or watching the sunset over Starfall Coast.",
+                "Thank you for every laugh, every late conversation, every quiet moment of comfort, and every memory we have built side by side since that day.",
                 "",
-                "Every puzzle solved and every constellation awakened along the way leads back to one simple truth: you are the heart of this story.",
+                "[Owner Personalization Note: You can edit this paragraph in ReplicatedStorage.Config.AnniversaryLetterContent to include your own favorite real-life memories, places, songs, or moments together.]",
             }, "\n"),
-            FooterNote = "Page II · Every Path Leads to You",
+            FooterNote = "II · February 25, 2024",
         },
         {
             PageNumber = 3,
-            Header = "Our Personal Space",
-            Subheader = "(Editable Keepsake Page — Customize Freely in Studio)",
+            SectionTag = "PAGE III · THROUGH EVERY SEASON",
+            Header = "Through Every Season",
+            Subheader = "In Sunshine, Rain, & Quiet Starlight",
             Body = table.concat({
-                "Since February 25, 2024, every day has carried a new light.",
+                "Real love isn't measured only when the skies are clear—it lives in patience, in listening, in holding onto each other's hand when days feel heavy, and in choosing each other again and again.",
                 "",
-                "[Author Note: You can edit this page directly inside ReplicatedStorage.Config.AnniversaryLetterContent to add your own private words, inside jokes, favorite songs, or personal wishes whenever you are ready.]",
+                "Through gentle spring breezes, sudden rain, winter frost, and quiet nights, thank you for growing with me, forgiving gently, and building something steady and real together.",
                 "",
-                "No matter how far you wander across Asteria after the credits roll, this room, these purple tulips, and this desk will always remain unlocked and waiting for you.",
+                "Whatever season comes next, there is nowhere else I would rather be than walking right beside you.",
             }, "\n"),
-            FooterNote = "Page III · Forever & Beyond",
+            FooterNote = "III · Choosing Each Other Always",
         },
         {
             PageNumber = 4,
-            Header = "The World I Built for You",
-            Subheader = "Happy Anniversary · February 25, 2024",
+            SectionTag = "PAGE IV · MY FAVORITE PERSON",
+            Header = "My Favorite Person",
+            Subheader = "The Light at the Center of Every Sky",
             Body = table.concat({
-                "Thank you for stepping into Asteria, for naming its hero, for following the starlight to the very top of the sky, and for opening this letter.",
+                "Out of everywhere life could take me, my favorite place will always be wherever you are.",
                 "",
-                "Check the hidden latch beneath the writing desk if you haven't yet—there is one more small keepsake resting inside, sealed with our date.",
+                "You bring warmth into spaces I didn't even realize were cold, and you make the simplest moments feel worth remembering forever. Seeing you smile—and building something just to bring joy to your heart—is one of the greatest gifts of my life.",
                 "",
-                "Here is to February 25, 2024, and to every chapter still ahead of us.",
+                "Thank you for being my safe harbor, my best friend, and my favorite person.",
             }, "\n"),
-            FooterNote = "Page IV · Always Yours",
+            FooterNote = "IV · Heart of My Universe",
+        },
+        {
+            PageNumber = 5,
+            SectionTag = "PAGE V · THE PROMISE",
+            Header = "The Promise Beyond the Stars",
+            Subheader = "One Final Question Waiting Under the Blossoms",
+            Body = table.concat({
+                "\"If I could build a thousand worlds, I would still make every single one lead me back to you.\"",
+                "",
+                "We have crossed every bridge, lit every lantern, and followed the constellations all the way to the edge of the sky—yet the truest part of our story is only just beginning.",
+                "",
+                "Close this letter whenever your heart is ready, turn toward the blossoms, and take my hand...",
+            }, "\n"),
+            FooterNote = "V · There's One More Thing I Want to Ask You...",
+            TriggersProposal = true,
         },
     },
 }

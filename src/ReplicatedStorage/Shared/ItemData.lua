@@ -135,6 +135,14 @@ local ItemData: { [string]: ItemDefinition } = {
     CrownOfAsteria = { Id = "CrownOfAsteria", Name = "Heart-Crystal of Asteria", Category = "Keepsake", Rarity = "Eternal", Description = "Symbol of completing the main story of Asteria together with Hatsuki.", Value = 0 },
     KeyToTheRoomOfUs = { Id = "KeyToTheRoomOfUs", Name = "Constellation Key (02·25·2024)", Category = "Keepsake", Rarity = "Eternal", Description = "Opens the private portal and secret desk latch in The Room of Us.", Value = 0 },
     EternalTulipRing = { Id = "EternalTulipRing", Name = "Eternal Purple Tulip Keepsake", Category = "Keepsake", Rarity = "Eternal", Description = "Discovered inside the hidden compartment beneath the writing desk in The Room of Us—engraved with 02 · 25 · 2024.", Value = 0 },
+    PromiseBeyondStarsRing = {
+        Id = "PromiseBeyondStarsRing",
+        Name = "Promise Beyond the Stars — Amethyst Engagement Ring",
+        Category = "Keepsake",
+        Rarity = "Eternal",
+        Description = "A handcrafted 18k starlight-gold halo engagement ring crowned with a radiant purple amethyst centerpiece and diamond sidestones. Offered beneath the blossoms of The Promise Beyond the Stars and treasured forever in The Room of Us (February 25, 2024).",
+        Value = 0,
+    },
 }
 
 return ItemData

@@ -3,6 +3,7 @@
 
 import hashlib
 import json
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path("/home/user/roblox")
@@ -26,13 +27,14 @@ manifest = {
     "place_file": {
         "path": "Asteria_Final.rbxlx",
         "bytes": (ROOT / "Asteria_Final.rbxlx").stat().st_size,
-        "total_instances": 84214,
+        "total_instances": sum(1 for _ in ET.parse(ROOT / "Asteria_Final.rbxlx").iter("Item")),
     },
     "luau_scripts": catalog_dir("src", "*.lua"),
     "models_3d": catalog_dir("assets/models"),
     "animations_rbxmx": catalog_dir("assets/animations", "*.rbxmx"),
     "textures_png": catalog_dir("assets/textures", "*.png"),
     "audio_wav": catalog_dir("assets/audio", "*.wav"),
+    "audio_mp3": catalog_dir("assets/audio", "*.mp3"),
 }
 
 out = ROOT / "assets" / "ASSET_MANIFEST.json"

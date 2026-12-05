@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local WorldData = require(Shared:WaitForChild("WorldData"))
 local AudioController = require(script.Parent:WaitForChild("AudioController"))
+local LandmarkEffectsController = require(script.Parent:WaitForChild("LandmarkEffectsController"))
 
 local InteractionAndPuzzleController = {}
 
@@ -164,6 +165,7 @@ function InteractionAndPuzzleController.Init(remotesFolder: Folder, callbacks: P
                     for _, lm in ipairs(reg.Landmarks) do
                         if not visitedLandmarks[lm.Id] and (pos - lm.Position).Magnitude < 68 then
                             visitedLandmarks[lm.Id] = true
+                            LandmarkEffectsController.React(lm)
                             pcall(function()
                                 rfInteract:InvokeServer("VisitLandmark", lm.Id)
                             end)

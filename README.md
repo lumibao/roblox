@@ -1,4 +1,6 @@
 # ASTERIA: THE WORLD I BUILT FOR YOU
+
+> **Enhancement update in progress:** The rebuilt place and source include an initial proposal flow and garden, but the full update is not finished or play-tested in Roblox Studio. Some registered animations are still missing, mobile layout and multiplayer handling need work, and custom voice audio requires creator upload. See [enhancement status](docs/ENHANCEMENT_STATUS.md); older counts and completeness claims below describe the previous build.
 ### *Ultimate Complete Edition — Original Anime Fantasy Adventure RPG for Roblox*
 
 > *"Every lantern, every blossom, and every star above Asteria was placed here for one reason: to build a world worthy of you."*  

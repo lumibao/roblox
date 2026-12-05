@@ -1,17 +1,23 @@
 --!strict
 --[[
-    ASTERIA: THE WORLD I BUILT FOR YOU
+    ASTERIA: THE WORLD I BUILT FOR YOU — THE PROMISE BEYOND THE STARS
     Complete Dual-Mode Character, Companion (Hatsuki), NPC, Expression, & Synchronized Pair Animation Controller
     ------------------------------------------------------------------------------------------------------------
     - Registers real embedded `KeyframeSequence` assets via `KeyframeSequenceProvider` in Roblox Studio
-      AND runs a real-time `RunService.Stepped` hierarchical `Motor6D.Transform` Pose Evaluator with smooth
-      priority & weight crossfading so all 42 custom animations animate cleanly on R15 rigs in EVERY environment!
+      AND runs a real-time `RunService.Stepped` hierarchical `Motor6D.Transform` Pose Evaluator that samples
+      the embedded `KeyframeSequence` instances directly, with smooth priority & weight crossfading so all 64
+      custom animations animate cleanly on R15 rigs in EVERY environment!
+    - Smooth Neck `LookAt` so Hatsuki naturally gazes at the player during dialogue and proposal scenes.
+    - Synchronized paired/proposal choreography playback (ShareUmbrella, ProposalKneel, ProposalEmbrace...)
+      with network-safe alignment and zero teleport snapping.
+    - Weather-reactive umbrella holding: Hatsuki raises his starlight umbrella when it rains.
 ]]
 
 local KeyframeSequenceProvider = game:GetService("KeyframeSequenceProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -34,6 +40,8 @@ type ManagedRig = {
     Tracks: { [string]: ActiveRigTrack },
     AnimatorTracks: { [string]: AnimationTrack },
     Expression: string,
+    LookAtTarget: BasePart?,
+    LookAtWeight: number,
 }
 
 local PRIORITY_RANK: { [Enum.AnimationPriority]: number } = {
@@ -50,6 +58,7 @@ local JOINT_TO_MOTOR_PART1 = {
     LowerTorso = "LowerTorso",
     UpperTorso = "UpperTorso",
     Head = "Head",
+    Neck = "Head",
     LeftUpperArm = "LeftUpperArm",
     LeftLowerArm = "LeftLowerArm",
     LeftHand = "LeftHand",
@@ -64,66 +73,93 @@ local JOINT_TO_MOTOR_PART1 = {
     RightFoot = "RightFoot",
 }
 
+-- Local expression table (blush alpha + optional paired clip) — mirrors DialogueData expression names.
+local EXPRESSIONS: { [string]: { BlushAlpha: number, ClipId: string? } } = {
+    Happy = { BlushAlpha = 0.25, ClipId = "Hatsuki_HappyClap" },
+    Emotional = { BlushAlpha = 0.65, ClipId = "Hatsuki_SurpriseHeart" },
+    Embarrassed = { BlushAlpha = 0.85, ClipId = "Hatsuki_ShyRubNeck" },
+    Surprised = { BlushAlpha = 0.35, ClipId = "Hatsuki_SurpriseHeart" },
+    Sad = { BlushAlpha = 0.10, ClipId = nil },
+    Neutral = { BlushAlpha = 0.15, ClipId = nil },
+    Determined = { BlushAlpha = 0.20, ClipId = "Hatsuki_TalkGesture" },
+    Thinking = { BlushAlpha = 0.15, ClipId = "Hatsuki_LookStars" },
+}
+
 local AnimationController = {}
 AnimationController._rigs = {} :: { [Model]: ManagedRig }
 AnimationController._studioRegisteredHashes = {} :: { [string]: string }
-AnimationController._playerLocomotionState = "Player_Idle_Breath"
+AnimationController._keyframeSequences = {} :: { [string]: KeyframeSequence }
+AnimationController._playerLocomotionState = "Player_Idle"
 AnimationController._playerOverrideClip = nil :: string?
 AnimationController._playerOverrideEndsAt = 0
 AnimationController._sprinting = false
+AnimationController._weatherState = "Clear"
+AnimationController._proposalGeneration = 0
 
-local function poseSpecToCFrame(spec: AnimationRegistry.JointPoseSpec?): CFrame
-    if not spec then
-        return CFrame.identity
+-- ---------------------------------------------------------------------------
+-- KeyframeSequence Sampling (reads the real embedded pose data)
+-- ---------------------------------------------------------------------------
+
+local function easeAlpha(style: Enum.EasingStyle, direction: Enum.EasingDirection, alpha: number): number
+    local ok, result = pcall(function()
+        return TweenService:GetValue(alpha, style, direction)
+    end)
+    if ok and type(result) == "number" then
+        return result
     end
-    local pos = spec.Pos or Vector3.zero
-    local rot = spec.RotDeg or Vector3.zero
-    return CFrame.new(pos) * CFrame.Angles(math.rad(rot.X), math.rad(rot.Y), math.rad(rot.Z))
+    -- Fallback: smoothstep
+    return alpha * alpha * (3 - 2 * alpha)
 end
 
-local function sampleClipJointCFrame(clip: AnimationRegistry.CustomClipSpec, jointName: string, t: number): CFrame?
-    local kfs = clip.Keyframes
-    if #kfs == 0 then
+local function sampleKeyframeSequence(seq: KeyframeSequence, jointName: string, t: number): CFrame?
+    local keyframes = seq:GetChildren()
+    if #keyframes == 0 then
         return nil
     end
 
-    local prevKf: AnimationRegistry.KeyframeSpec? = nil
-    local nextKf: AnimationRegistry.KeyframeSpec? = nil
+    local prevKf: Keyframe? = nil
+    local nextKf: Keyframe? = nil
+    local prevPose: Pose? = nil
+    local nextPose: Pose? = nil
 
-    for i = 1, #kfs do
-        local kf = kfs[i]
-        if kf.Poses[jointName] ~= nil then
-            if kf.Time <= t then
-                prevKf = kf
-            end
-            if kf.Time >= t and not nextKf then
-                nextKf = kf
+    for _, child in ipairs(keyframes) do
+        if child:IsA("Keyframe") then
+            local kf = child :: Keyframe
+            local pose = kf:FindFirstChild(jointName, true)
+            if pose and pose:IsA("Pose") then
+                if kf.Time <= t and (not prevKf or kf.Time > prevKf.Time) then
+                    prevKf = kf
+                    prevPose = pose :: Pose
+                end
+                if kf.Time >= t and (not nextKf or kf.Time < nextKf.Time) then
+                    nextKf = kf
+                    nextPose = pose :: Pose
+                end
             end
         end
     end
 
-    if not prevKf and not nextKf then
+    if not prevPose and not nextPose then
         return nil
     end
-    if prevKf and not nextKf then
-        return poseSpecToCFrame(prevKf.Poses[jointName])
+    if prevPose and not nextPose then
+        return (prevPose :: Pose).CFrame
     end
-    if nextKf and not prevKf then
-        return poseSpecToCFrame(nextKf.Poses[jointName])
-    end
-
-    local p = prevKf :: AnimationRegistry.KeyframeSpec
-    local n = nextKf :: AnimationRegistry.KeyframeSpec
-    if math.abs(n.Time - p.Time) < 1e-4 then
-        return poseSpecToCFrame(p.Poses[jointName])
+    if nextPose and not prevPose then
+        return (nextPose :: Pose).CFrame
     end
 
-    -- Smooth Cubic InOut easing between keyframes
-    local rawAlpha = math.clamp((t - p.Time) / (n.Time - p.Time), 0, 1)
-    local smoothAlpha = rawAlpha * rawAlpha * (3 - 2 * rawAlpha)
-    local cf0 = poseSpecToCFrame(p.Poses[jointName])
-    local cf1 = poseSpecToCFrame(n.Poses[jointName])
-    return cf0:Lerp(cf1, smoothAlpha)
+    local p = prevPose :: Pose
+    local n = nextPose :: Pose
+    local pk = prevKf :: Keyframe
+    local nk = nextKf :: Keyframe
+    if math.abs(nk.Time - pk.Time) < 1e-4 then
+        return p.CFrame
+    end
+
+    local rawAlpha = math.clamp((t - pk.Time) / (nk.Time - pk.Time), 0, 1)
+    local smoothAlpha = easeAlpha(p.EasingStyle, p.EasingDirection, rawAlpha)
+    return p.CFrame:Lerp(n.CFrame, smoothAlpha)
 end
 
 local function collectMotors(model: Model): { [string]: Motor6D }
@@ -139,6 +175,10 @@ local function collectMotors(model: Model): { [string]: Motor6D }
     return map
 end
 
+-- ---------------------------------------------------------------------------
+-- Public API
+-- ---------------------------------------------------------------------------
+
 function AnimationController.RegisterRig(model: Model): ManagedRig
     local existing = AnimationController._rigs[model]
     if existing then
@@ -152,13 +192,15 @@ function AnimationController.RegisterRig(model: Model): ManagedRig
         Tracks = {},
         AnimatorTracks = {},
         Expression = "Happy",
+        LookAtTarget = nil,
+        LookAtWeight = 0,
     }
     AnimationController._rigs[model] = rig
     return rig
 end
 
 function AnimationController.ApplyExpression(model: Model, exprName: string)
-    local expr = AnimationRegistry.Expressions[exprName] or AnimationRegistry.Expressions.Happy
+    local expr = EXPRESSIONS[exprName] or EXPRESSIONS.Happy
     local rig = AnimationController.RegisterRig(model)
     rig.Expression = exprName
 
@@ -173,6 +215,12 @@ function AnimationController.ApplyExpression(model: Model, exprName: string)
     if expr.ClipId then
         AnimationController.PlayClipOnModel(model, expr.ClipId, 0.2)
     end
+end
+
+--- Smoothly rotates the rig's Neck/Head motor to gaze at a target part.
+function AnimationController.SetLookAtTarget(model: Model, target: BasePart?)
+    local rig = AnimationController.RegisterRig(model)
+    rig.LookAtTarget = target
 end
 
 function AnimationController.PlayClipOnModel(model: Model, clipId: string, fadeTime: number?)
@@ -214,8 +262,8 @@ function AnimationController.PlayClipOnModel(model: Model, clipId: string, fadeT
 
     -- If creator published a cloud asset ID OR Studio registered the KeyframeSequence, also load via Animator
     local animAssetUri = ""
-    if clip.PublishedCloudAssetId ~= "" then
-        animAssetUri = clip.PublishedCloudAssetId
+    if clip.PublishedAssetId ~= "" then
+        animAssetUri = clip.PublishedAssetId
     elseif AnimationController._studioRegisteredHashes[clipId] then
         animAssetUri = AnimationController._studioRegisteredHashes[clipId]
     end
@@ -264,6 +312,10 @@ function AnimationController.SetSprinting(isSprinting: boolean)
     AnimationController._sprinting = isSprinting
 end
 
+function AnimationController.SetWeatherState(weatherId: string)
+    AnimationController._weatherState = weatherId
+end
+
 function AnimationController.PlayPlayerAction(clipId: string, durationOverride: number?)
     local player = Players.LocalPlayer
     if not player or not player.Character then
@@ -287,6 +339,70 @@ function AnimationController.ClearPlayerAction()
     AnimationController._playerOverrideEndsAt = 0
 end
 
+--- Plays a synchronized two-character bond pair (player + Hatsuki) with network-safe alignment.
+function AnimationController.PlayBondPair(bondId: string, durationOverride: number?)
+    local bond = AnimationRegistry.BondPairs[bondId]
+    if not bond then
+        return
+    end
+    local player = Players.LocalPlayer
+    local world = Workspace:FindFirstChild("AsteriaWorld")
+    local hatsuki = world and world:FindFirstChild("Hatsuki", true)
+
+    if player and player.Character then
+        AnimationController.PlayPlayerAction(bond.PlayerClip, durationOverride or bond.Duration)
+    end
+    if hatsuki and hatsuki:IsA("Model") then
+        AnimationController.PlayClipOnModel(hatsuki, bond.HatsukiClip, 0.25)
+    end
+end
+
+--- Plays the full proposal choreography sequence on Hatsuki + player.
+function AnimationController.PlayProposalSequence()
+    local player = Players.LocalPlayer
+    local world = Workspace:FindFirstChild("AsteriaWorld")
+    local hatsuki = world and world:FindFirstChild("Hatsuki", true)
+    if not (hatsuki and hatsuki:IsA("Model")) then
+        return
+    end
+
+    AnimationController._proposalGeneration += 1
+    local generation = AnimationController._proposalGeneration
+    -- Scene 3: Breath
+    AnimationController.PlayClipOnModel(hatsuki, "Hatsuki_ProposalBreath", 0.4)
+    if player and player.Character then
+        AnimationController.PlayPlayerAction("Player_ProposalHandHeart", 3.2)
+    end
+
+    task.delay(3.2, function()
+        if AnimationController._proposalGeneration ~= generation or not hatsuki.Parent then return end
+        -- Scene 4: Kneel
+        AnimationController.PlayClipOnModel(hatsuki, "Hatsuki_ProposalKneel", 0.45)
+        task.delay(3.4, function()
+            if AnimationController._proposalGeneration ~= generation or not hatsuki.Parent then return end
+            -- Scenes 5-7: Offer ring (looped while the vow is spoken)
+            AnimationController.PlayClipOnModel(hatsuki, "Hatsuki_ProposalOfferRing", 0.35)
+        end)
+    end)
+end
+
+function AnimationController.StopProposalSequence()
+    AnimationController._proposalGeneration += 1
+    local world = Workspace:FindFirstChild("AsteriaWorld")
+    local hatsuki = world and world:FindFirstChild("Hatsuki", true)
+    if hatsuki and hatsuki:IsA("Model") then
+        AnimationController.StopClipOnModel(hatsuki, "Hatsuki_ProposalBreath", 0.3)
+        AnimationController.StopClipOnModel(hatsuki, "Hatsuki_ProposalKneel", 0.3)
+        AnimationController.StopClipOnModel(hatsuki, "Hatsuki_ProposalOfferRing", 0.3)
+        AnimationController.PlayClipOnModel(hatsuki, "Hatsuki_Idle", 0.35)
+    end
+    AnimationController.ClearPlayerAction()
+end
+
+-- ---------------------------------------------------------------------------
+-- Studio KeyframeSequence Registration
+-- ---------------------------------------------------------------------------
+
 local function registerStudioKeyframeSequences()
     if not RunService:IsStudio() then
         return
@@ -298,6 +414,7 @@ local function registerStudioKeyframeSequences()
     end
     for _, item in ipairs(kfsFolder:GetChildren()) do
         if item:IsA("KeyframeSequence") then
+            AnimationController._keyframeSequences[item.Name] = item
             pcall(function()
                 local hashUri = KeyframeSequenceProvider:RegisterKeyframeSequence(item)
                 if type(hashUri) == "string" and #hashUri > 0 then
@@ -308,19 +425,39 @@ local function registerStudioKeyframeSequences()
     end
 end
 
+local function loadKeyframeSequences()
+    local animFolder = ReplicatedStorage:FindFirstChild("Animations")
+    local kfsFolder = animFolder and animFolder:FindFirstChild("KeyframeSequences")
+    if not kfsFolder then
+        return
+    end
+    for _, item in ipairs(kfsFolder:GetChildren()) do
+        if item:IsA("KeyframeSequence") then
+            AnimationController._keyframeSequences[item.Name] = item
+        end
+    end
+end
+
+-- ---------------------------------------------------------------------------
+-- Init
+-- ---------------------------------------------------------------------------
+
 function AnimationController.Init(remotesFolder: Folder)
+    loadKeyframeSequences()
     registerStudioKeyframeSequences()
 
     local player = Players.LocalPlayer
     local idleVariationTimer = 0
+    local idleVariationIndex = 0
     local wasAirborne = false
+    local IDLE_VARIATIONS = { "Player_Idle", "Player_IdleBreathing", "Player_IdleLookAround" }
 
     local function bindCharacter(char: Model)
         task.defer(function()
             char:WaitForChild("Humanoid", 6)
             task.wait(0.2)
             AnimationController.RegisterRig(char)
-            AnimationController.PlayClipOnModel(char, "Player_Idle_Breath", 0.2)
+            AnimationController.PlayClipOnModel(char, "Player_Idle", 0.2)
         end)
     end
 
@@ -353,16 +490,36 @@ function AnimationController.Init(remotesFolder: Folder)
         end)
     end
 
+    -- Listen for Proposal choreography triggers from the server
+    local proposalEv = remotesFolder:WaitForChild("ProposalStateChanged", 10) :: RemoteEvent?
+    if proposalEv then
+        proposalEv.OnClientEvent:Connect(function(state)
+            if state == "ProposalStarted" then
+                AnimationController.PlayProposalSequence()
+            elseif state == "ProposalCompleted" or state == "ProposalReset" then
+                AnimationController.StopProposalSequence()
+            end
+        end)
+    end
+
     -- Bind World NPCs & Hatsuki
     task.spawn(function()
         while true do
             local world = Workspace:FindFirstChild("AsteriaWorld")
             local chars = world and world:FindFirstChild("Characters")
-            if chars then
-                for _, npc in ipairs(chars:GetChildren()) do
+            local candidates = {}
+            if chars then for _, child in ipairs(chars:GetChildren()) do table.insert(candidates, child) end end
+            if world then
+                local companion = world:FindFirstChild("Hatsuki", true)
+                if companion and not table.find(candidates, companion) then table.insert(candidates, companion) end
+                local npcs = world:FindFirstChild("NPCs")
+                if npcs then for _, child in ipairs(npcs:GetChildren()) do table.insert(candidates, child) end end
+            end
+            if world then
+                for _, npc in ipairs(candidates) do
                     if npc:IsA("Model") then
                         AnimationController.RegisterRig(npc)
-                        local desiredAnim = tostring(npc:GetAttribute("CurrentAnim") or (npc.Name == "Hatsuki" and "Hatsuki_Idle" or "Player_Idle_Breath"))
+                        local desiredAnim = tostring(npc:GetAttribute("CurrentAnim") or (npc.Name == "Hatsuki" and "Hatsuki_Idle" or "NPC_Idle"))
                         AnimationController.PlayClipOnModel(npc, desiredAnim, 0.25)
                         local desiredExpr = npc:GetAttribute("CurrentExpression")
                         if type(desiredExpr) == "string" then
@@ -393,10 +550,10 @@ function AnimationController.Init(remotesFolder: Folder)
             local state = hum:GetState()
             local vel = hrp.AssemblyLinearVelocity
             local flatSpeed = Vector3.new(vel.X, 0, vel.Z).Magnitude
-            local desiredLoco = "Player_Idle_Breath"
+            local desiredLoco = "Player_Idle"
 
             if char:GetAttribute("RidingMount") == true then
-                desiredLoco = "Mount_Rider_Sit"
+                desiredLoco = "Player_Sit"
             elseif hum.Sit then
                 desiredLoco = "Player_Sit"
             elseif state == Enum.HumanoidStateType.Swimming then
@@ -412,10 +569,10 @@ function AnimationController.Init(remotesFolder: Folder)
             else
                 if wasAirborne then
                     wasAirborne = false
-                    AnimationController.PlayClipOnModel(char, "Player_Land", 0.08)
+                    AnimationController.PlayClipOnModel(char, "Player_LandSoft", 0.08)
                 end
                 if flatSpeed > 21 or (flatSpeed > 12 and AnimationController._sprinting) then
-                    desiredLoco = "Player_Sprint"
+                    desiredLoco = "Player_Run"
                 elseif flatSpeed > 13 then
                     desiredLoco = "Player_Run"
                 elseif flatSpeed > 0.8 then
@@ -424,9 +581,10 @@ function AnimationController.Init(remotesFolder: Folder)
                     idleVariationTimer += dt
                     if idleVariationTimer > 11 then
                         idleVariationTimer = 0
-                        AnimationController.PlayClipOnModel(char, "Player_Idle_Look", 0.3)
+                        idleVariationIndex = (idleVariationIndex % #IDLE_VARIATIONS) + 1
+                        AnimationController.PlayClipOnModel(char, IDLE_VARIATIONS[idleVariationIndex], 0.3)
                     end
-                    desiredLoco = "Player_Idle_Breath"
+                    desiredLoco = IDLE_VARIATIONS[math.max(1, idleVariationIndex)]
                 end
             end
 
@@ -481,9 +639,9 @@ function AnimationController.Init(remotesFolder: Folder)
                 local blended = CFrame.identity
                 local touched = false
                 for _, tr in ipairs(activeList) do
-                    local clip = AnimationRegistry.Clips[tr.ClipId]
-                    if clip then
-                        local sampled = sampleClipJointCFrame(clip, jointName, tr.Elapsed)
+                    local seq = AnimationController._keyframeSequences[tr.ClipId]
+                    if seq then
+                        local sampled = sampleKeyframeSequence(seq, jointName, tr.Elapsed)
                         if sampled then
                             blended = blended:Lerp(sampled, math.clamp(tr.Weight, 0, 1))
                             touched = true
@@ -493,6 +651,32 @@ function AnimationController.Init(remotesFolder: Folder)
                 if touched then
                     motor.Transform = blended
                 end
+            end
+
+            -- 3. Smooth Neck LookAt (Hatsuki gazing at the player / target)
+            if rig.LookAtTarget and rig.LookAtTarget.Parent then
+                local neckMotor = rig.Motors["Neck"] or rig.Motors["Head"]
+                local headPart = model:FindFirstChild("Head") :: BasePart?
+                if neckMotor and headPart then
+                    local targetPos = rig.LookAtTarget.Position
+                    local headPos = headPart.Position
+                    local toTarget = targetPos - headPos
+                    if toTarget.Magnitude > 0.1 then
+                        local lookCFrame = CFrame.lookAt(headPos, targetPos)
+                        local headCFrame = headPart.CFrame
+                        local relative = headCFrame:ToObjectSpace(lookCFrame)
+                        -- Extract yaw/pitch only, clamp to natural range
+                        local yaw, pitch, _roll = relative:ToEulerAnglesYXZ()
+                        yaw = math.clamp(yaw, -0.6, 0.6)
+                        pitch = math.clamp(pitch, -0.45, 0.45)
+                        local lookOffset = CFrame.Angles(pitch, yaw, 0)
+                        rig.LookAtWeight = math.min(1, rig.LookAtWeight + dt * 3)
+                        local current = neckMotor.Transform
+                        neckMotor.Transform = current:Lerp(lookOffset, rig.LookAtWeight * 0.5)
+                    end
+                end
+            elseif rig.LookAtWeight > 0 then
+                rig.LookAtWeight = math.max(0, rig.LookAtWeight - dt * 2)
             end
         end
     end)

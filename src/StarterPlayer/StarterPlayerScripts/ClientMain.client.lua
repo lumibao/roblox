@@ -26,6 +26,7 @@ local CinematicController = require(Controllers:WaitForChild("CinematicControlle
 local PhotographyController = require(Controllers:WaitForChild("PhotographyController"))
 local InteractionAndPuzzleController = require(Controllers:WaitForChild("InteractionAndPuzzleController"))
 local MasterUIController = require(UI:WaitForChild("MasterUIController"))
+local PromiseMemoriesController = require(Controllers:WaitForChild("PromiseMemoriesController"))
 
 AudioController.Init()
 AnimationController.Init(remotesFolder)
@@ -34,5 +35,6 @@ WeatherVisualController.Init(remotesFolder)
 CinematicController.Init(remotesFolder)
 
 local uiPromptCallbacks = MasterUIController.Init(remotesFolder)
+PromiseMemoriesController.Init(remotesFolder, MasterUIController.Profile, uiPromptCallbacks.ShowToast)
 PhotographyController.Init(remotesFolder, uiPromptCallbacks.ShowToast)
 InteractionAndPuzzleController.Init(remotesFolder, uiPromptCallbacks)

@@ -271,6 +271,30 @@ RF.AnniversaryAction.OnServerInvoke = function(player: Player, action: any, code
     return QuestAndStoryService.HandleAnniversaryAction(player, tostring(action or ""), codeInput)
 end
 
+RF.ProposalAction.OnServerInvoke = function(player: Player, action: any, arg: any)
+    if not DataService.CheckRateLimit(player, "ProposalAction") or type(action) ~= "string" then
+        return false, "Please wait a moment."
+    end
+    local active = HatsukiServerService._proposalState
+    if (action == "BeginProposal" or action == "ReplayProposal") and active and active.Player ~= player then
+        return false, "Hatsuki is sharing a moment with someone else. Please try again shortly."
+    end
+    local ok, message, data = QuestAndStoryService.HandleProposalAction(player, action, arg)
+    if ok and (action == "BeginProposal" or action == "ReplayProposal") then
+        HatsukiServerService.BeginProposal(player)
+    elseif ok and (action == "ChooseYes" or action == "ChooseHoldMe" or action == "CancelProposal") then
+        HatsukiServerService.EndProposal(player, action ~= "CancelProposal")
+    end
+    return ok, message, data
+end
+
+Players.PlayerRemoving:Connect(function(player)
+    QuestAndStoryService._proposalSessions[player.UserId] = nil
+    if HatsukiServerService._proposalState and HatsukiServerService._proposalState.Player == player then
+        HatsukiServerService.EndProposal(player, false)
+    end
+end)
+
 RF.ManualSave.OnServerInvoke = function(player: Player)
     if not DataService.CheckRateLimit(player, "ManualSave") then
         return false, "Recently saved—please wait a few seconds."
@@ -303,6 +327,12 @@ RE.UpdateSettings.OnServerEvent:Connect(function(player: Player, settingsPayload
     end
     if RemoteProtocol.IsFiniteNumber(settingsPayload.SFXVolume) then
         profile.Settings.SFXVolume = math.clamp(settingsPayload.SFXVolume, 0, 1)
+    end
+    if RemoteProtocol.IsFiniteNumber(settingsPayload.VoiceVolume) then
+        profile.Settings.VoiceVolume = math.clamp(settingsPayload.VoiceVolume, 0, 1)
+    end
+    if settingsPayload.GraphicsQuality == "Low" or settingsPayload.GraphicsQuality == "Medium" or settingsPayload.GraphicsQuality == "High" or settingsPayload.GraphicsQuality == "Auto" then
+        profile.Settings.GraphicsQuality = settingsPayload.GraphicsQuality
     end
     if type(settingsPayload.ParticleDensity) == "string" then
         profile.Settings.ParticleDensity = RemoteProtocol.SanitizeString(settingsPayload.ParticleDensity, 12, "High")

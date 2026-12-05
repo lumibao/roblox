@@ -113,10 +113,20 @@ function DataService.CreateDefaultProfile(): { [string]: any }
             SecretCompartmentOpened = false,
         },
 
+        Proposal = {
+            ProposalCompleted = false,
+            ProposalChoice = nil, -- "Yes" | "HoldMe"
+            RingKeepsakeUnlocked = false,
+            VisitedPostProposalMemories = {}, -- [echoId] = true
+            ProposalReplayCount = 0,
+        },
+
         Settings = {
             MusicVolume = 0.75,
             AmbienceVolume = 0.70,
             SFXVolume = 0.85,
+            VoiceVolume = 0.90,
+            GraphicsQuality = "Auto", -- "Low" | "Medium" | "High" | "Auto"
             ParticleDensity = "High",
             CameraSensitivity = 1.0,
         },

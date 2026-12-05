@@ -39,6 +39,20 @@ ambienceGroup.Name = "AsteriaAmbienceGroup"
 ambienceGroup.Volume = 0.70
 ambienceGroup.Parent = SoundService
 
+local voiceGroup = Instance.new("SoundGroup")
+voiceGroup.Name = "AsteriaVoiceGroup"
+voiceGroup.Volume = 0.9
+voiceGroup.Parent = SoundService
+
+function AudioController.SetVoiceVolume(value: number)
+    voiceGroup.Volume = math.clamp(value, 0, 1)
+end
+
+function AudioController.ResolveVoice(id: string): string?
+    local uri = AudioRegistry.ResolveVoiceAssetUri(id)
+    return uri
+end
+
 local sfxGroup = Instance.new("SoundGroup")
 sfxGroup.Name = "AsteriaSFXGroup"
 sfxGroup.Volume = 0.85
@@ -146,9 +160,9 @@ function AudioController.Init()
                 local reg = WorldData.Regions[regId]
                 if reg then
                     AudioController._currentTrackId = reg.MusicTrackId
-                    if AudioController._currentAmbienceId ~= reg.AmbienceProfile then
-                        AudioController._currentAmbienceId = reg.AmbienceProfile
-                        local prof = AudioRegistry.AmbienceProfiles[reg.AmbienceProfile]
+                    if AudioController._currentAmbienceId ~= reg.AmbienceId then
+                        AudioController._currentAmbienceId = reg.AmbienceId
+                        local prof = AudioRegistry.AmbienceProfiles[reg.AmbienceId]
                         if prof then
                             ambientWindSound.PlaybackSpeed = prof.WindPitch
                             ambientWindSound.Volume = prof.WindVol

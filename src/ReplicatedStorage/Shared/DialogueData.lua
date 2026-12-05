@@ -148,19 +148,34 @@ DialogueData.HatsukiByChapter = {
             { Label = "Read the letter together?", NextExpression = "Happy", BondAction = "ReadLetterTogether", Reply = "I'll be right here beside you whenever you turn the pages." },
         },
     },
-    [11] = { -- Post-Game Endless Exploration dialogue
+    [11] = { -- Post-Game Endless Exploration dialogue (Pre-Proposal)
         Speaker = "Hatsuki",
         Title = "Eternal Companion",
         Expression = "Happy",
         Animation = "Hatsuki_Wave",
         Lines = {
-            "The skies of Asteria are completely open to us now! Meteor showers, rare mythic fish, Starbloom harvests, and new horizon expeditions await across all eight regions.",
-            "And whenever you want quiet starlight, The Room of Us and your Starlight Cottage are only a heartbeat away.",
+            "The skies of Asteria are completely open to us now! Meteor showers, rare mythic fish, Starbloom harvests, and new horizon expeditions await across every region.",
+            "Whenever you want quiet starlight, step inside The Room of Us and read all five pages of the letter waiting on the mahogany desk... there's one more garden beyond the stars I want to show you.",
         },
         Choices = {
-            { Label = "Let's walk together!", NextExpression = "Happy", BondAction = "WalkTogether", Reply = "Anywhere you want to go—ocean, mountain, or stars!" },
-            { Label = "Share a hug!", NextExpression = "Embarrassed", BondAction = "Hug", Reply = "Best adventure partner in the universe!" },
-            { Label = "Sit and rest together.", NextExpression = "Happy", BondAction = "SitTogether", Reply = "A peaceful breeze and purple tulips... nothing beats this." },
+            { Label = "Let's walk side-by-side!", NextExpression = "Happy", BondAction = "WalkTogether", Reply = "Anywhere you want to go—ocean, mountain, or stars!" },
+            { Label = "Share your umbrella with me.", NextExpression = "Embarrassed", BondAction = "ShareUmbrella", Reply = "Come closer—there's plenty of room under the starlight canopy for both of us." },
+            { Label = "Share a warm hug!", NextExpression = "Embarrassed", BondAction = "Hug", Reply = "My favorite adventure partner in every universe." },
+        },
+    },
+    [12] = { -- Post-Proposal Eternal Promise dialogue
+        Speaker = "Hatsuki",
+        Title = "Promised Companion · 02·25·2024",
+        Expression = "Emotional",
+        Animation = "Hatsuki_TalkGesture",
+        Lines = {
+            "Every time I look at the purple amethyst glow in The Room of Us, my heart still skips a beat like it did beneath that cherry blossom tree.",
+            "As we travel back through the eight regions together now, look for the glowing Memory Echoes at our favorite spots—and remember you can replay our promise anytime from your Memory Journal.",
+        },
+        Choices = {
+            { Label = "Hold my hand, always.", NextExpression = "Emotional", BondAction = "HoldHands", Reply = "In every world, in every lifetime—I've got your hand." },
+            { Label = "Share an umbrella together.", NextExpression = "Happy", BondAction = "ShareUmbrella", Reply = "Even the rain in Asteria feels warmer when you're right beside me." },
+            { Label = "Embrace beneath the stars.", NextExpression = "Emotional", BondAction = "Hug", Reply = "Our story doesn't end here. It's only just beginning." },
         },
     },
 }
@@ -305,7 +320,17 @@ DialogueData.NPCs = {
         RegionId = "EverafterHighlands",
         Expression = "Happy",
         Lines = {
-            "Warm your hands by our chalet fires, travelers! Climb the stone trail past Mirrorfrost Lake and ignite all four Aurora Braziers at the summit temple to awaken the Frost Crest.",
+            "Warm your hands by our chalet fires, travelers! Climb the stone trail past Mirrorice Lake and ignite all four Dawn Braziers at the summit temple to awaken the Frost Crest.",
+        },
+    },
+    NPC_Pip = {
+        Name = "Gardener Pip",
+        Role = "Starlight Cottage Botanist",
+        RegionId = "ForgottenGarden",
+        Expression = "Happy",
+        Lines = {
+            "Welcome home to Starlight Cottage! The eight stone-bordered soil beds beside your porch are rich with starlight dew.",
+            "Plant any flower bulb, water it once to double its growth speed, and step inside to customize your furniture or bake at the hearth!",
         },
     },
 }
