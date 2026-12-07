@@ -22,6 +22,7 @@ local QuestAndStoryService = require(script.Parent:WaitForChild("QuestAndStorySe
 
 local HatsukiServerService = {}
 HatsukiServerService._followTarget = nil :: Player?
+HatsukiServerService._waiting = false
 HatsukiServerService._activePairState = nil :: { InteractionId: string, EndsAt: number, Player: Player }?
 HatsukiServerService._proposalState = nil :: { Player: Player, Stage: string, EndsAt: number }?
 HatsukiServerService._remotes = nil :: Folder?
@@ -266,6 +267,7 @@ function HatsukiServerService.TriggerSynchronizedInteraction(player: Player, int
         hatsuki:SetAttribute("CurrentAnim", bond.HatsukiClip)
     end
 
+    HatsukiServerService._waiting = false
     HatsukiServerService._followTarget = player
     HatsukiServerService._activePairState = {
         InteractionId = interactionId,
@@ -361,6 +363,7 @@ end
 function HatsukiServerService.HandleCommand(player: Player, command: string, arg: any)
     local hatsuki = HatsukiServerService.GetHatsukiModel()
     if command == "FollowMe" then
+        HatsukiServerService._waiting = false
         HatsukiServerService._followTarget = player
         if hatsuki and player.Character and player.Character.PrimaryPart then
             local dist = ((hatsuki.PrimaryPart and hatsuki.PrimaryPart.Position or Vector3.zero) - player.Character.PrimaryPart.Position).Magnitude
@@ -375,12 +378,14 @@ function HatsukiServerService.HandleCommand(player: Player, command: string, arg
         end
         QuestAndStoryService.Notify(player, "Hatsuki", "I'm right beside you! Let's explore together.", "Info")
     elseif command == "WaitHere" then
+        HatsukiServerService._waiting = true
         HatsukiServerService._followTarget = nil
         if hatsuki then
             hatsuki:SetAttribute("CurrentAnim", "Hatsuki_Idle")
         end
         QuestAndStoryService.Notify(player, "Hatsuki", "I'll wait right here and watch the starlight!", "Info")
     elseif command == "SummonBesideMe" then
+        HatsukiServerService._waiting = false
         HatsukiServerService._followTarget = player
         if hatsuki and player.Character and player.Character.PrimaryPart then
             local targetCF = player.Character.PrimaryPart.CFrame * CFrame.new(2.8, 0, -1.8) * CFrame.Angles(0, math.rad(155), 0)
@@ -461,6 +466,7 @@ function HatsukiServerService.Init(remotesFolder: Folder)
             end
         end
 
+        if HatsukiServerService._waiting then return end
         local targetPlayer = HatsukiServerService._followTarget or Players:GetPlayers()[1]
         if not targetPlayer or not targetPlayer.Character or not targetPlayer.Character.PrimaryPart then
             return

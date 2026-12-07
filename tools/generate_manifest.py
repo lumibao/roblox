@@ -6,7 +6,7 @@ import json
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-ROOT = Path("/home/user/roblox")
+ROOT = Path(__file__).resolve().parents[1]
 
 def catalog_dir(rel_dir: str, pattern: str = "*"):
     base = ROOT / rel_dir

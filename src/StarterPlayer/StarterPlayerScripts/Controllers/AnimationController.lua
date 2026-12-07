@@ -95,6 +95,7 @@ AnimationController._playerOverrideEndsAt = 0
 AnimationController._sprinting = false
 AnimationController._weatherState = "Clear"
 AnimationController._proposalGeneration = 0
+AnimationController._proposalActive = false
 
 -- ---------------------------------------------------------------------------
 -- KeyframeSequence Sampling (reads the real embedded pose data)
@@ -495,8 +496,10 @@ function AnimationController.Init(remotesFolder: Folder)
     if proposalEv then
         proposalEv.OnClientEvent:Connect(function(state)
             if state == "ProposalStarted" then
+                AnimationController._proposalActive = true
                 AnimationController.PlayProposalSequence()
             elseif state == "ProposalCompleted" or state == "ProposalReset" then
+                AnimationController._proposalActive = false
                 AnimationController.StopProposalSequence()
             end
         end)
@@ -520,7 +523,9 @@ function AnimationController.Init(remotesFolder: Folder)
                     if npc:IsA("Model") then
                         AnimationController.RegisterRig(npc)
                         local desiredAnim = tostring(npc:GetAttribute("CurrentAnim") or (npc.Name == "Hatsuki" and "Hatsuki_Idle" or "NPC_Idle"))
-                        AnimationController.PlayClipOnModel(npc, desiredAnim, 0.25)
+                        if not (npc.Name == "Hatsuki" and AnimationController._proposalActive) then
+                            AnimationController.PlayClipOnModel(npc, desiredAnim, 0.25)
+                        end
                         local desiredExpr = npc:GetAttribute("CurrentExpression")
                         if type(desiredExpr) == "string" then
                             local rig = AnimationController._rigs[npc]

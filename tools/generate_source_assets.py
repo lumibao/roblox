@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-ROOT = Path("/home/user/roblox")
+ROOT = Path(__file__).resolve().parents[1]
 MODELS_DIR = ROOT / "assets" / "models"
 TEX_DIR = ROOT / "assets" / "textures"
 AUDIO_DIR = ROOT / "assets" / "audio"

@@ -33,8 +33,11 @@ from rbxlx_prefabs import (
     build_waterfall_feature,
 )
 from rbxlx_world_expansion import populate_world_expansion
+from regional_discoveries import write_registry, build_sites
+from regional_expeditions import write_registry as write_expeditions, build_markers
+from stargazing import write_registry as write_stargazing, build_sites as build_stargazing
 
-ROOT = Path("/home/user/roblox")
+ROOT = Path(__file__).resolve().parents[1]
 SRC_DIR = ROOT / "src"
 ANIM_OUT_DIR = ROOT / "assets" / "animations"
 OUT_RBXLX = ROOT / "Asteria_Final.rbxlx"
@@ -208,6 +211,27 @@ def build_all_animations(df: DomFactory, rs_node: Node):
         ("Hatsuki_ProposalOfferRing", True, 3, [(0, {"LeftUpperLeg": (1.25, 0, 0), "LeftLowerLeg": (-1.1, 0, 0), "RightUpperLeg": (.9, 0, 0), "RightLowerLeg": (-1.45, 0, 0), "RightUpperArm": (1.0, 0, -.2), "LeftUpperArm": (1.0, 0, .2)}), (3.6, {"LeftUpperLeg": (1.25, 0, 0), "LeftLowerLeg": (-1.1, 0, 0), "RightUpperLeg": (.9, 0, 0), "RightLowerLeg": (-1.45, 0, 0), "RightUpperArm": (1.05, 0, -.2), "LeftUpperArm": (1.05, 0, .2)})]),
         ("Player_ProposalHandHeart", True, 3, [(0, {"RightUpperArm": (.7, 0, -.4), "LeftUpperArm": (.7, 0, .4)}), (3.2, {"RightUpperArm": (.75, 0, -.4), "LeftUpperArm": (.75, 0, .4)})]),
     ])
+    # Supplementary authored motions for everyday actions and companion interactions.
+    specs.extend([
+        ("Player_IdleBreathing", True, 0, [(0, {"UpperTorso": (.02, 0, 0)}), (1.9, {"UpperTorso": (-.04, 0, 0), "Head": (.02, 0, 0)}), (3.8, {"UpperTorso": (.02, 0, 0)})]),
+        ("Player_IdleLookAround", False, 0, [(0, {}), (1.1, {"Head": (0, .4, 0)}), (2.2, {"Head": (0, -.35, 0)}), (3.4, {})]),
+        ("Player_LandSoft", False, 2, [(0, {"LeftUpperLeg": (.65, 0, 0), "RightUpperLeg": (.65, 0, 0), "LeftLowerLeg": (-.9, 0, 0), "RightLowerLeg": (-.9, 0, 0)}), (.42, {})]),
+        ("Player_OpenDoor", False, 2, [(0, {}), (.5, {"RightUpperArm": (1.2, 0, -.15), "UpperTorso": (-.1, 0, 0)}), (.95, {})]),
+        ("Player_ReadLetter", True, 2, [(0, {"LeftUpperArm": (.85, -.15, .3), "RightUpperArm": (.85, .15, -.3), "Head": (-.25, 0, 0)}), (2.8, {"LeftUpperArm": (.9, -.12, .3), "RightUpperArm": (.9, .12, -.3), "Head": (-.2, .05, 0)})]),
+        ("Player_HoldLantern", True, 2, [(0, {"RightUpperArm": (1.05, 0, -.15), "RightLowerArm": (.4, 0, 0)}), (2, {"RightUpperArm": (1.1, 0, -.15), "RightLowerArm": (.4, 0, 0)})]),
+        ("Player_TakePhoto", False, 2, [(0, {}), (.45, {"LeftUpperArm": (1.3, -.15, .2), "RightUpperArm": (1.3, .15, -.2)}), (1.15, {})]),
+        ("Player_Celebrate", False, 2, [(0, {}), (.6, {"LeftUpperArm": (2.2, 0, -.3), "RightUpperArm": (2.2, 0, .3)}), (1.5, {})]),
+        ("Hatsuki_IdleGentleSway", True, 0, [(0, {"UpperTorso": (0, 0, -.03)}), (1.8, {"UpperTorso": (0, .03, .03), "Head": (.02, -.03, 0)}), (3.6, {"UpperTorso": (0, 0, -.03)})]),
+        ("Hatsuki_ShyRubNeck", False, 2, [(0, {}), (.7, {"Head": (-.15, .2, .12), "RightUpperArm": (2.0, .2, -.6), "RightLowerArm": (.8, 0, 0)}), (2.8, {})]),
+        ("Hatsuki_HoldUmbrellaIdle", True, 2, [(0, {"RightUpperArm": (1.55, 0, -.2), "RightLowerArm": (.65, 0, 0)}), (2.5, {"RightUpperArm": (1.6, 0, -.2), "RightLowerArm": (.65, 0, 0)})]),
+        ("Hatsuki_HoldUmbrellaWalk", True, 2, [(0, {"RightUpperArm": (1.55, 0, -.2), "RightLowerArm": (.65, 0, 0), "LeftUpperLeg": (.4, 0, 0), "RightUpperLeg": (-.4, 0, 0)}), (.4, {"RightUpperArm": (1.55, 0, -.2), "RightLowerArm": (.65, 0, 0), "LeftUpperLeg": (-.4, 0, 0), "RightUpperLeg": (.4, 0, 0)}), (.8, {"RightUpperArm": (1.55, 0, -.2), "RightLowerArm": (.65, 0, 0), "LeftUpperLeg": (.4, 0, 0), "RightUpperLeg": (-.4, 0, 0)})]),
+        ("Hatsuki_LookRainSky", False, 2, [(0, {}), (1, {"Head": (.4, .1, 0), "LeftUpperArm": (.25, 0, .3)}), (3, {})]),
+        ("Hatsuki_GiveLetter", False, 2, [(0, {}), (1, {"LeftUpperArm": (1, -.15, .2), "RightUpperArm": (1, .15, -.2), "Head": (-.1, 0, 0)}), (4.5, {})]),
+        ("Sync_ShareUmbrella_A", True, 3, [(0, {"Head": (0, .12, 0), "LeftUpperArm": (.2, 0, .2)}), (3, {"Head": (.04, .16, 0), "LeftUpperArm": (.24, 0, .2)})]),
+        ("Sync_ShareUmbrella_B", True, 3, [(0, {"RightUpperArm": (1.55, 0, -.2), "RightLowerArm": (.65, 0, 0), "Head": (0, -.15, 0)}), (3, {"RightUpperArm": (1.6, 0, -.2), "RightLowerArm": (.65, 0, 0), "Head": (.04, -.12, 0)})]),
+        ("Sync_WalkSideBySide_A", True, 3, [(0, {"LeftUpperLeg": (.4, 0, 0), "RightUpperLeg": (-.4, 0, 0), "RightUpperArm": (.35, 0, -.1)}), (.4, {"LeftUpperLeg": (-.4, 0, 0), "RightUpperLeg": (.4, 0, 0), "RightUpperArm": (.35, 0, -.1)}), (.8, {"LeftUpperLeg": (.4, 0, 0), "RightUpperLeg": (-.4, 0, 0), "RightUpperArm": (.35, 0, -.1)})]),
+        ("Sync_WalkSideBySide_B", True, 3, [(0, {"LeftUpperLeg": (.4, 0, 0), "RightUpperLeg": (-.4, 0, 0), "LeftUpperArm": (.35, 0, .1)}), (.4, {"LeftUpperLeg": (-.4, 0, 0), "RightUpperLeg": (.4, 0, 0), "LeftUpperArm": (.35, 0, .1)}), (.8, {"LeftUpperLeg": (.4, 0, 0), "RightUpperLeg": (-.4, 0, 0), "LeftUpperArm": (.35, 0, .1)})]),
+    ])
     for anim_id, looped, prio, kfs in specs:
         node = create_keyframe_sequence_node(df, kfs_folder, anim_id, looped, prio, kfs)
         export_rbxmx_file(node, ANIM_OUT_DIR / f"{anim_id}.rbxmx")
@@ -347,14 +371,14 @@ def build_starlight_cottage(df: DomFactory, world_root: Node):
     build_photo_wall(df, cottage, "CottagePhotoWall", cx, cy + 8.2, cz - 12.8, 0.0)
 
     # 8 Interactive Flower Garden Plots beside the Cottage!
-    plots_folder = df.folder(cottage, "GardenPlots")
+    plots_folder = df.folder(cottage, "CottageGardenPlots")
     for idx in range(8):
         row, col = divmod(idx, 4)
         px = cx + 26.0 + col * 6.5
         pz = cz - 6.0 + row * 8.5
-        pm = df.model(plots_folder, f"Plot_{idx+1}")
+        pm = df.model(plots_folder, f"GardenPlot_{idx+1}")
         df.part(pm, "StoneBorder", (5.4, 0.9, 5.4), cf_identity(px, cy + 0.45, pz), (168, 170, 188), "Cobblestone")
-        soil = df.part(pm, "Soil", (4.6, 0.85, 4.6), cf_identity(px, cy + 0.55, pz), (82, 54, 42), "Ground")
+        soil = df.part(pm, "SoilBed", (4.6, 0.85, 4.6), cf_identity(px, cy + 0.55, pz), (82, 54, 42), "Ground")
         df.prompt(soil, f"Tend Garden Plot #{idx+1}", "Flower Garden Bed", "GardenPlot", index_val=idx + 1)
 
 
@@ -403,6 +427,7 @@ def build_the_room_of_us(df: DomFactory, world_root: Node):
     df.part(display, "DisplayPlinth", (3.2, 2, 3.2), cf_identity(rx + 21, ry + 1, rz - 18), (91, 55, 108), "Wood")
     ring = df.part(display, "AmethystKeepsake", (.7, .7, .7), cf_identity(rx + 21, ry + 2.7, rz - 18), (168, 85, 247), "Neon", can_collide=False)
     df.special_mesh(ring, 3)
+    df.prompt(ring, "Remember the promise", "Amethyst Keepsake", "RingKeepsake", max_dist=12)
 
     # Warm Chandelier Lighting
     chandelier = df.part(room, "HeartOfStarsChandelier", (7.5, 1.8, 7.5), cf_identity(rx, ry + 25.5, rz), (255, 224, 152), "Neon", can_collide=False)
@@ -641,7 +666,7 @@ def build_all_eight_regions(df: DomFactory, world_root: Node):
         build_lantern_post(df, r2, lx + px_off, ly, lz + 26, yaw=math.pi)
 
     for i in range(10):
-        add_collectible("Lunaria", "StarlightShard", "Starlight Shard", lx - 140 + i * 30, ly, lz - 110 + (i % 2) * 190, (251, 191, 36))
+        add_collectible("Lunaria", "LanternSpark", "Starlight Shard", lx - 140 + i * 30, ly, lz - 110 + (i % 2) * 190, (251, 191, 36))
 
     # ==========================================================================
     # REGION 3: MOONVEIL FOREST (-960, 24, -420)
@@ -921,7 +946,7 @@ def build_all_eight_regions(df: DomFactory, world_root: Node):
     df.prompt(bond8, "Give Purple Tulip & Gaze at Asteria with Hatsuki", "Crown of the Stars", "BondSpot", "GivePurpleTulip")
 
     for i in range(8):
-        add_collectible("PlaceBeyondStars", "StarlightShard", "Starlight Shard", bx - 22 + (i % 2) * 44, by, bz + 95 - (i // 2) * 55, (251, 191, 36))
+        add_collectible("PlaceBeyondTheStars", "EternalMote", "Starlight Shard", bx - 22 + (i % 2) * 44, by, bz + 95 - (i // 2) * 55, (251, 191, 36))
 
 
 # ==============================================================================
@@ -945,6 +970,20 @@ def build_promise_garden(df: DomFactory, world_root: Node):
         for dz in (-1.8, 1.8):
             df.part(garden, "TableLeg", (.5, 3, .5), cf_identity(x + dx, y + 1.5, z + 24 + dz), (95, 57, 80), "Wood")
     df.part(garden, "MirrorLake", (25, .2, 32), cf_identity(x + 38, y + .15, z), (133, 194, 233), "Glass", transparency=.3, can_collide=False)
+    # A contemplative shore, two flowering paths and lanterns suspended over the lake.
+    shore = df.part(garden, "PromiseFishingShore", (9, .3, 48), cf_identity(x + 24, y + .2, z), (226, 215, 233), "Marble", can_collide=False)
+    df.prompt(shore, "Fish the mirror lake", "Mirror Lake of Promises", "FishingSpot", "PromiseBeyondStars", max_dist=12)
+    df.part(garden, "GazeboPath", (28, .3, 8), cf_identity(x - 16, y + .2, z), (226, 215, 233), "Marble", can_collide=False)
+    for dx in (-56, -48, 48, 56):
+        for dz in (-42, -30, -18, 18, 30, 42):
+            build_purple_tulip_cluster(df, garden, x + dx, y, z + dz, glow=False)
+    for dx, dz in [(28, -12), (38, -4), (48, 10), (36, 17)]:
+        lantern = df.part(garden, "FloatingWishLantern", (1.5, 2, 1.5), cf_identity(x + dx, y + 7 + (abs(dz) % 3), z + dz), (255, 215, 154), "Neon", can_collide=False)
+        df.point_light(lantern, (255, 201, 141), .7, 12)
+    bench = df.part(garden, "TreeOfPromisesBench", (10, 1, 3), cf_identity(x + 10, y + 2, z - 37), (238, 224, 234), "Marble")
+    df.part(garden, "BenchBack", (10, 3, .5), cf_identity(x + 10, y + 4, z - 38.25), (238, 224, 234), "Marble")
+    df.prompt(bench, "Sit together beneath the blossoms", "Tree of Promises", "BondSpot", "SitTogether", max_dist=12)
+
     for dx in (-38, -26):
         for dz in (-7, 7):
             df.part(garden, "GazeboColumn", (1.2, 10, 1.2), cf_identity(x + dx, y + 5, z + dz), (238, 225, 237), "Marble")
@@ -965,7 +1004,7 @@ def build_all_characters(df: DomFactory, world_root: Node):
 
     npcs_folder = df.folder(world_root, "NPCs")
     npc_roster = [
-        ("NPC_Seraphina", "Lady Seraphina", "Keeper of the Forgotten Garden", (-14, 18.0, -76), 0.0, (245, 212, 232), (82, 48, 118), (244, 114, 182)),
+        ("NPC_Seraphina", "Seraphina", "Chief Archivist", (-920, 68.0, -1425), 0.0, (245, 212, 232), (82, 48, 118), (244, 114, 182)),
         ("NPC_Pip", "Pip", "Starlight Cottage Botanist", (-118, 18.0, 56), -0.6, (186, 132, 88), (54, 118, 76), (251, 191, 36)),
         ("Bakercora", "Cora", "Mooncrust Artisan Baker", (865, 26.0, -162), 0.0, (238, 176, 128), (146, 62, 72), (255, 214, 128)),
         ("NPC_TailorMina", "Mina", "Starweave Boutique Designer", (1095, 26.0, -162), 0.0, (212, 152, 238), (76, 52, 136), (244, 114, 182)),
@@ -1113,6 +1152,9 @@ def build_complete_place_file():
     build_starlight_cottage(df, world_root)
     build_the_room_of_us(df, world_root)
     build_promise_garden(df, world_root)
+    build_sites(df, world_root)
+    build_markers(df, world_root)
+    build_stargazing(df, world_root)
     build_all_characters(df, world_root)
     add_rich_architectural_detail_pass(df, world_root)
     populate_world_expansion(df, world_root)
@@ -1194,6 +1236,9 @@ def build_complete_place_file():
     sound_svc.props.append(df.xml_str("Name", "SoundService"))
     sound_svc.props.append(df.xml_token("AmbientReverb", 6))  # ConcertHall / Cave gentle lushness
 
+    write_registry()
+    write_expeditions()
+    write_stargazing()
     build_all_animations(df, rep_storage)
     embed_luau_scripts(df, {
         "ReplicatedFirst": rep_first,

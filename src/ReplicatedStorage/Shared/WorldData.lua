@@ -672,12 +672,12 @@ WorldData.Puzzles = {
 }
 
 -- Compatibility fields consumed by map and travel systems.
-WorldData.RegionOrder = { "ForgottenGarden", "Lunaria", "MoonveilForest", "OceanOfStars", "MemoryArchive", "StarfallCoast", "EverafterHighlands", "PlaceBeyondStars", "PromiseBeyondStars", "RoomOfUs" }
+WorldData.RegionOrder = { "ForgottenGarden", "Lunaria", "MoonveilForest", "OceanOfStars", "MemoryArchive", "StarfallCoast", "EverafterHighlands", "PlaceBeyondTheStars", "PromiseBeyondStars", "RoomOfUs" }
 local mapPins = {
     ForgottenGarden = Vector2.new(.50, .56), Lunaria = Vector2.new(.76, .48),
     MoonveilForest = Vector2.new(.22, .45), OceanOfStars = Vector2.new(.56, .24),
     MemoryArchive = Vector2.new(.25, .25), StarfallCoast = Vector2.new(.79, .77),
-    EverafterHighlands = Vector2.new(.21, .78), PlaceBeyondStars = Vector2.new(.50, .09),
+    EverafterHighlands = Vector2.new(.21, .78), PlaceBeyondTheStars = Vector2.new(.50, .09),
     PromiseBeyondStars = Vector2.new(.68, .09), RoomOfUs = Vector2.new(.50, .03),
 }
 for id, region in pairs(WorldData.Regions) do

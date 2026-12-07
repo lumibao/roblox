@@ -1,3 +1,5 @@
+> **Historical document:** counts and claims below refer to an earlier build and are not proof of playability. The current [content report](PROJECT_CONTENT_REPORT.md) takes precedence.
+
 # Known Limitations, Verification Results & Roblox Studio Publishing Guide
 
 ---

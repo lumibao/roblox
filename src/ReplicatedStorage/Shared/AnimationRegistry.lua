@@ -4,9 +4,9 @@
     Complete 64-Clip Custom R15 Animation &Procedural Pose Blending Registry
     ------------------------------------------------------------------------
     ARCHITECTURAL TRANSPARENCY & HONESTY:
-    1. 64 clips are registered; 46 `KeyframeSequence` assets are currently embedded inside
+    1. All 64 registered `KeyframeSequence` assets are embedded inside
        `ReplicatedStorage.Animations.KeyframeSequences` in `Asteria_Final.rbxlx` AND exported as
-       standalone `.rbxmx` files in `assets/animations/*.rbxmx`. The remaining 18 require authoring.
+       standalone `.rbxmx` files in `assets/animations/*.rbxmx`.
     2. Because Roblox live clients only stream `AnimationTrack` assets uploaded under the place owner's
        account (`rbxassetid://...`), `PublishedAssetId` is left blank (`""`) rather than inventing
        broken IDs. When `PublishedAssetId` is populated, `AnimationController` automatically plays native
@@ -126,8 +126,8 @@ AnimationRegistry.BondPairs = {
     },
     WalkTogether = {
         DisplayName = "Walk Side by Side",
-        PlayerClip = "Sync_HoldHands_A",
-        HatsukiClip = "Sync_HoldHands_B",
+        PlayerClip = "Sync_WalkSideBySide_A",
+        HatsukiClip = "Sync_WalkSideBySide_B",
         RelativeOffset = CFrame.new(2.25, 0, 0),
         Duration = 6.0,
     },

@@ -8,7 +8,7 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-ROOT = Path("/home/user/roblox")
+ROOT = Path(__file__).resolve().parents[1]
 RBXLX = ROOT / "Asteria_Final.rbxlx"
 ANIM_DIR = ROOT / "assets" / "animations"
 
@@ -67,12 +67,12 @@ def main():
     ]:
         assert ("Folder", puz) in named_folders_models, f"Missing Puzzle folder: {puz}"
 
-    assert class_counts.get("KeyframeSequence", 0) == 46, f"Expected 46 KeyframeSequences, got {class_counts.get('KeyframeSequence')}"
+    assert class_counts.get("KeyframeSequence", 0) == 64, f"Expected 64 KeyframeSequences, got {class_counts.get('KeyframeSequence')}"
     assert len(script_names) == len(list((ROOT / "src").rglob("*.lua"))), f"Embedded script count differs: {len(script_names)}"
 
     # Verify all 42 standalone .rbxmx files
     rbxmx_files = sorted(ANIM_DIR.glob("*.rbxmx"))
-    assert len(rbxmx_files) == 46, f"Expected 46 .rbxmx files, found {len(rbxmx_files)}"
+    assert len(rbxmx_files) == 64, f"Expected 64 .rbxmx files, found {len(rbxmx_files)}"
     for rf in rbxmx_files:
         ET.parse(rf)
 
@@ -80,7 +80,7 @@ def main():
     print(f"Total Verified Unique Referents : {len(referents):,}")
     print(f"Total Verified Ref Links        : {len(ref_targets):,} (0 dangling)")
     print(f"Embedded Luau Scripts           : {len(script_names)}")
-    print(f"Authored KeyframeSequences      : {class_counts.get('KeyframeSequence', 0)} (+ 46 .rbxmx files)")
+    print(f"Authored KeyframeSequences      : {class_counts.get('KeyframeSequence', 0)} (+ 64 .rbxmx files)")
     print("Top Instance Classes:")
     for k, v in sorted(class_counts.items(), key=lambda kv: -kv[1])[:12]:
         print(f"  - {k:22s}: {v:,}")

@@ -5,6 +5,7 @@
 ]]
 
 local Lighting = game:GetService("Lighting")
+local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -75,8 +76,14 @@ local function spawnEndlessStarfallChest()
         if not chest.Parent then
             return
         end
-        chest:Destroy()
         local profile = DataService.GetProfile(player)
+        local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+        if not profile or not profile.EndlessModeUnlocked or not profile.UnlockedRegions[chosenKey] then
+            QuestAndStoryService.Notify(player, "Fallen Starlight", "This cache is reserved for unlocked endless exploration.", "Info")
+            return
+        end
+        if not root or not root:IsA("BasePart") or (root.Position - chest.Position).Magnitude > 20 then return end
+        chest:Destroy()
         if profile then
             profile.Stardust = (tonumber(profile.Stardust) or 0) + 180
             DataService.AddItem(player, "StarFragment", 2)
@@ -91,6 +98,7 @@ local function spawnEndlessStarfallChest()
         end
     end)
 
+    Debris:AddItem(chest, 100)
     if WeatherTimeService._remotes then
         local ev = WeatherTimeService._remotes:FindFirstChild("EndlessEventBroadcast") :: RemoteEvent?
         if ev then
@@ -128,8 +136,14 @@ function WeatherTimeService.Init(remotesFolder: Folder)
             end
 
             -- Spawn dynamic treasure event for explorers!
-            if #Players:GetPlayers() > 0 then
-                spawnEndlessStarfallChest()
+            if WeatherTimeService._currentWeather == "MeteorShower" then
+                for _, player in ipairs(Players:GetPlayers()) do
+                    local profile = DataService.GetProfile(player)
+                    if profile and profile.EndlessModeUnlocked then
+                        spawnEndlessStarfallChest()
+                        break
+                    end
+                end
             end
         end
     end)

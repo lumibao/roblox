@@ -9,6 +9,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ItemData = require(Shared:WaitForChild("ItemData"))
+local WorldData = require(Shared:WaitForChild("WorldData"))
 local CraftingAndActivitiesData = require(Shared:WaitForChild("CraftingAndActivitiesData"))
 local RemoteProtocol = require(Shared:WaitForChild("RemoteProtocol"))
 
@@ -16,6 +17,7 @@ local DataService = require(script.Parent:WaitForChild("DataService"))
 local QuestAndStoryService = require(script.Parent:WaitForChild("QuestAndStoryService"))
 
 local ActivityService = {}
+local cachedPhotoWalls: { SurfaceGui }? = nil
 
 local function getBuffMultiplier(profile: { [string]: any }, buffType: string): number
     local buffs = profile.ActiveBuffs
@@ -123,7 +125,7 @@ function ActivityService.HandleGardenAction(player: Player, action: string, plot
             return false, "You don't have any " .. (ItemData[chosenSeed] and ItemData[chosenSeed].Name or chosenSeed) .. " in your bag."
         end
 
-        profile.GardenPlots[idx] = {
+        profile.GardenPlots[tostring(idx)] = {
             SeedId = chosenSeed,
             PlantedAt = os.time(),
             Watered = false,
@@ -152,6 +154,8 @@ function ActivityService.HandleGardenAction(player: Player, action: string, plot
         local spec = CraftingAndActivitiesData.GardenPlants[current.SeedId]
         if not spec then
             profile.GardenPlots[idx] = nil
+            profile.GardenPlots[tostring(idx)] = nil
+            DataService.MarkDirty(player)
             return false, "Cleared plot."
         end
         local elapsed = math.max(0, os.time() - (tonumber(current.PlantedAt) or 0))
@@ -183,7 +187,8 @@ function ActivityService.HandleFishingAction(player: Player, spotRegionId: strin
         return false, "Profile unavailable.", nil
     end
 
-    local poolDef = CraftingAndActivitiesData.FishingPools[spotRegionId] or CraftingAndActivitiesData.FishingPools.ForgottenGarden
+    local poolDef = CraftingAndActivitiesData.FishingPools[spotRegionId]
+    if not poolDef then return false, "Unknown fishing spot.", nil end
     local precision = math.clamp(tonumber(timingPrecision) or 0.5, 0, 1)
     if precision < 0.22 then
         return false, "The fish slipped off the line! Release inside the golden sweet-spot bar.", nil
@@ -221,10 +226,14 @@ function ActivityService.HandleFishingAction(player: Player, spotRegionId: strin
     prev.Count = (tonumber(prev.Count) or 0) + 1
     prev.MaxKg = math.max(tonumber(prev.MaxKg) or 0, weightKg)
     profile.CaughtFishSpecies[chosen.ItemId] = prev
+    profile.CaughtFishRegions = profile.CaughtFishRegions or {}
+    local firstInRegion = (tonumber(profile.CaughtFishRegions[spotRegionId]) or 0) == 0
+    profile.CaughtFishRegions[spotRegionId] = (tonumber(profile.CaughtFishRegions[spotRegionId]) or 0) + 1
     profile.Stardust = (tonumber(profile.Stardust) or 0) + (itemDef and math.floor(itemDef.Value * 0.5) or 20)
     DataService.MarkDirty(player)
 
     QuestAndStoryService.RecordProgress(player, "CatchFish", chosen.ItemId, 1)
+    if firstInRegion then QuestAndStoryService.RecordProgress(player, "CatchFishRegion", spotRegionId, 1) end
     return true, string.format("Caught %s (%.2f kg)!", itemDef and itemDef.Name or chosen.ItemId, weightKg), {
         ItemId = chosen.ItemId,
         Name = itemDef and itemDef.Name or chosen.ItemId,
@@ -313,14 +322,22 @@ function ActivityService.CapturePhotoComposition(player: Player, payload: { [str
         return false, "Unable to frame composition."
     end
 
+    local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+    if not root or not root:IsA("BasePart") then return false, "Character not ready." end
+    local regionId = WorldData.GetRegionAtPosition(root.Position)
+    local region = WorldData.Regions[regionId]
+    if not region or not profile.UnlockedRegions[regionId] or (root.Position - region.Center).Magnitude > region.Radius then
+        return false, "Explore an unlocked region before saving a composition."
+    end
+    local fov = if RemoteProtocol.IsFiniteNumber(payload.FOV) then math.clamp(payload.FOV, 25, 90) else 55
     local entry = {
         Id = "Photo_" .. tostring(os.time()) .. "_" .. tostring(#profile.PhotoAlbum + 1),
-        RegionId = RemoteProtocol.SanitizeString(payload.RegionId, 32, "ForgottenGarden"),
-        RegionName = RemoteProtocol.SanitizeString(payload.RegionName, 48, "The Forgotten Garden"),
+        RegionId = regionId,
+        RegionName = region.Name,
         Subject = RemoteProtocol.SanitizeString(payload.Subject, 48, "Scenic Vista"),
         Filter = RemoteProtocol.SanitizeString(payload.Filter, 24, "TwilightBloom"),
         Caption = RemoteProtocol.SanitizeString(payload.Caption, 64, "A quiet moment in Asteria"),
-        FOV = math.clamp(tonumber(payload.FOV) or 55, 25, 90),
+        FOV = fov,
         WithHatsuki = payload.WithHatsuki == true,
         Timestamp = os.date("!%Y-%m-%d %H:%M UTC"),
     }
@@ -329,26 +346,37 @@ function ActivityService.CapturePhotoComposition(player: Player, payload: { [str
     while #profile.PhotoAlbum > 24 do
         table.remove(profile.PhotoAlbum)
     end
-    profile.Stardust = (tonumber(profile.Stardust) or 0) + 25
+    profile.PhotoRewardedRegions = profile.PhotoRewardedRegions or {}
+    if not profile.PhotoRewardedRegions[regionId] then
+        profile.PhotoRewardedRegions[regionId] = true
+        profile.Stardust = (tonumber(profile.Stardust) or 0) + 25
+    end
     DataService.MarkDirty(player)
 
-    -- Update physical Photo Wall frames in both Starlight Cottage and The Room of Us!
+    -- Shared walls must not display unfiltered player-supplied caption or subject text.
+    -- The detailed composition remains visible only to its owner in their album.
     local world = Workspace:FindFirstChild("AsteriaWorld")
     if world then
-        for _, gui in ipairs(world:GetDescendants()) do
-            if gui:IsA("SurfaceGui") and string.sub(gui.Name, 1, 10) == "PhotoWall_" then
-                local slotNum = tonumber(string.match(gui.Name, "%d+")) or 1
-                local photo = profile.PhotoAlbum[slotNum]
-                local lbl = gui:FindFirstChild("CaptionLabel") :: TextLabel?
-                if lbl and photo then
-                    lbl.Text = "✦ " .. photo.RegionName .. "\n" .. photo.Subject .. "\n\"" .. photo.Caption .. "\""
+        if not cachedPhotoWalls then
+            local walls = {}
+            for _, object in ipairs(world:GetDescendants()) do
+                if object:IsA("SurfaceGui") and string.sub(object.Name, 1, 10) == "PhotoWall_" then
+                    table.insert(walls, object)
                 end
+            end
+            cachedPhotoWalls = walls
+        end
+        for _, gui in ipairs(cachedPhotoWalls :: { SurfaceGui }) do
+            local slotNum = tonumber(string.match(gui.Name, "%d+")) or 1
+            local lbl = gui:FindFirstChild("CaptionLabel")
+            if gui.Parent and lbl and lbl:IsA("TextLabel") and profile.PhotoAlbum[slotNum] then
+                lbl.Text = "✦ A captured memory\nOpen your own album to revisit it."
             end
         end
     end
 
     QuestAndStoryService.RecordProgress(player, "TakePhoto", entry.Subject, 1)
-    return true, "Saved composition \"" .. entry.Subject .. "\" to your Photo Album & Photo Wall!"
+    return true, "Saved composition \"" .. entry.Subject .. "\" to your personal album."
 end
 
 -- 5. SHARE UMBRELLA BOND ACHIEVEMENT TRACKER

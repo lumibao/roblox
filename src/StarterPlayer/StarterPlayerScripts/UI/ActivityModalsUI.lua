@@ -6,6 +6,7 @@
 ]]
 
 local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -13,6 +14,8 @@ local ThemeConfig = require(Shared:WaitForChild("ThemeConfig"))
 local ItemData = require(Shared:WaitForChild("ItemData"))
 local CraftingAndActivitiesData = require(Shared:WaitForChild("CraftingAndActivitiesData"))
 local AnimationRegistry = require(Shared:WaitForChild("AnimationRegistry"))
+local StargazingData = require(Shared:WaitForChild("StargazingData"))
+local FishingRules = require(Shared:WaitForChild("FishingRules"))
 
 local AudioController = require(script.Parent.Parent:WaitForChild("Controllers"):WaitForChild("AudioController"))
 
@@ -98,6 +101,54 @@ local function createModalShell(parentGui: ScreenGui, modalName: string, titleTe
     return overlay, content
 end
 
+function ActivityModalsUI.OpenStargazing(parentGui: ScreenGui, remotes: Folder, siteId: string, onToast: (string) -> ())
+    local site = nil
+    for _, candidate in ipairs(StargazingData) do
+        if candidate.Id == siteId then site = candidate; break end
+    end
+    if not site then onToast("Unknown star chart."); return end
+    local rf = remotes:FindFirstChild("StargazingAction") :: RemoteFunction?
+    if not rf then onToast("Stargazing is unavailable."); return end
+    local overlay, content = createModalShell(parentGui, "AsteriaStargazing", site.Title, 510, 350)
+    local clue = Instance.new("TextLabel")
+    clue.Size = UDim2.new(1, 0, 0, 70)
+    clue.BackgroundTransparency = 1
+    clue.Font = ThemeConfig.Fonts.Body
+    clue.TextWrapped = true
+    clue.TextSize = 15
+    clue.TextColor3 = ThemeConfig.Colors.StarlightWhite
+    clue.Text = site.Clue .. "\nStudy the sky after dusk and choose a pattern."
+    clue.ZIndex = 73
+    clue.Parent = content
+    local pending = false
+    for index, option in ipairs(site.Options) do
+        local button = Instance.new("TextButton")
+        button.Position = UDim2.fromOffset(0, 78 + (index - 1) * 56)
+        button.Size = UDim2.new(1, 0, 0, 48)
+        button.BackgroundColor3 = ThemeConfig.Colors.TwilightPurple
+        button.TextColor3 = ThemeConfig.Colors.StarlightWhite
+        button.Font = ThemeConfig.Fonts.Heading
+        button.TextSize = 14
+        button.Text = option
+        button.ZIndex = 73
+        button.Parent = content
+        Instance.new("UICorner", button).CornerRadius = ThemeConfig.Dimensions.CornerRadiusSmall
+        button.Activated:Connect(function()
+            if pending then return end
+            pending = true
+            local called, ok, message, result = pcall(function() return rf:InvokeServer(site.Id, index) end)
+            pending = false
+            if not called then onToast("Could not study the chart. Please try again."); return end
+            if type(message) == "string" then onToast(message) end
+            if ok and type(result) == "table" then
+                AudioController.PlayChimeChord({0, 4, 7, 12})
+                overlay:Destroy()
+                ActivityModalsUI.OpenLoreBookModal(parentGui, site.Title, result.Story .. (if result.Reward > 0 then "\n\n✦ " .. tostring(result.Reward) .. " Stardust" else ""))
+            end
+        end)
+    end
+end
+
 -- 1. INTERACTIVE FISHING SWEET-SPOT TIMING MINIGAME
 function ActivityModalsUI.OpenFishingMinigame(
     parentGui: ScreenGui,
@@ -127,7 +178,7 @@ function ActivityModalsUI.OpenFishingMinigame(
     trackBg.Parent = content
     Instance.new("UICorner", trackBg).CornerRadius = ThemeConfig.Dimensions.CornerRadiusPill
 
-    local sweetCenter = 0.52
+    local sweetCenter = FishingRules.Center
     local sweetWidth = poolDef.SweetSpotWidth or 0.24
     local sweetZone = Instance.new("Frame")
     sweetZone.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -161,41 +212,56 @@ function ActivityModalsUI.OpenFishingMinigame(
     reelBtn.Parent = content
     Instance.new("UICorner", reelBtn).CornerRadius = ThemeConfig.Dimensions.CornerRadiusMedium
 
-    local cursorPos = 0.08
-    local dir = 1
+    local rf = remotesFolder:FindFirstChild("FishingAction") :: RemoteFunction?
+    if not rf then overlay:Destroy(); onToast("Fishing is unavailable."); return end
     local active = true
+    local session = nil
+    local finished = false
+    reelBtn.Text = "Casting..."
+    overlay.Destroying:Connect(function()
+        active = false
+        if session and not finished then
+            local id = session.Id
+            task.spawn(function() pcall(function() rf:InvokeServer("Cancel", id) end) end)
+        end
+    end)
+    local called, ok, msg, result = pcall(function() return rf:InvokeServer("Begin", spotRegionId) end)
+    if not called or not ok or type(result) ~= "table" then
+        if overlay.Parent then overlay:Destroy() end
+        onToast(if called and type(msg) == "string" then msg else "Could not cast; please try again.")
+        return
+    end
+    session = result
+    if not overlay.Parent then
+        task.spawn(function() pcall(function() rf:InvokeServer("Cancel", result.Id) end) end)
+        return
+    end
+    reelBtn.Text = "✦ REEL IN!"
     local conn: RBXScriptConnection? = nil
-    conn = RunService.RenderStepped:Connect(function(dt)
+    conn = RunService.RenderStepped:Connect(function()
         if not overlay.Parent or not active then
             if conn then conn:Disconnect() end
             return
         end
-        cursorPos += dir * dt * 1.15
-        if cursorPos >= 0.95 then cursorPos = 0.95; dir = -1 end
-        if cursorPos <= 0.05 then cursorPos = 0.05; dir = 1 end
-        cursor.Position = UDim2.fromScale(cursorPos, 0.5)
+        local now = Workspace:GetServerTimeNow()
+        cursor.Position = UDim2.fromScale(FishingRules.Position(now, result.StartsAt, result.Phase), 0.5)
+        if now > result.StartsAt + result.Duration then
+            finished = true
+            overlay:Destroy()
+            onToast("The fish swam away. Cast again.")
+        end
     end)
-
     reelBtn.Activated:Connect(function()
         if not active then return end
         active = false
-        local distFromCenter = math.abs(cursorPos - sweetCenter)
-        local halfSpan = sweetWidth * 0.5
-        local precision = if distFromCenter <= halfSpan
-            then math.clamp(1.0 - (distFromCenter / halfSpan) * 0.45, 0.55, 1.0)
-            else math.clamp(0.35 - (distFromCenter - halfSpan), 0.05, 0.30)
-
-        local rf = remotesFolder:FindFirstChild("FishingAction") :: RemoteFunction?
-        if rf then
-            local ok, msg = rf:InvokeServer(spotRegionId, precision)
-            if ok then
-                AudioController.PlayChimeChord({ 0, 4, 7, 12 })
-            else
-                AudioController.PlayUIClick()
-            end
-            if type(msg) == "string" then onToast(msg) end
-        end
-        overlay:Destroy()
+        finished = true
+        local invoked, caught, message = pcall(function() return rf:InvokeServer("Reel", result.Id) end)
+        if not invoked then task.spawn(function() pcall(function() rf:InvokeServer("Cancel", result.Id) end) end) end
+        if invoked and caught then AudioController.PlayChimeChord({ 0, 4, 7, 12 })
+        else AudioController.PlayUIClick() end
+        if type(message) == "string" then onToast(message)
+        elseif not invoked then onToast("The cast could not be completed.") end
+        if overlay.Parent then overlay:Destroy() end
     end)
 end
 

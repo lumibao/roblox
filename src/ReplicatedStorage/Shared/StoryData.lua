@@ -8,7 +8,7 @@
 export type QuestObjective = {
     Id: string,
     Description: string,
-    Type: "TalkNPC" | "VisitRegion" | "VisitLandmark" | "CollectItem" | "SolvePuzzle" | "PlantSeed" | "CatchFish" | "CookDish" | "TakePhoto" | "BondAction" | "ReadBook" | "OpenAnniversaryRoom" | "ReadAnniversaryLetter" | "ExperienceProposal",
+    Type: "TalkNPC" | "VisitRegion" | "VisitLandmark" | "CollectItem" | "SolvePuzzle" | "PlantSeed" | "CatchFish" | "CookDish" | "TakePhoto" | "BondAction" | "ReadBook" | "OpenAnniversaryRoom" | "ReadAnniversaryLetter" | "ExperienceProposal" | "DiscoverStory",
     TargetId: string,
     RequiredCount: number,
     Waypoint: Vector3?,
@@ -244,6 +244,27 @@ StoryData.MainChapters = {
 
 -- 18 SIDE, EXPLORATION, COLLECTIBLE, HIDDEN, & PROPOSAL QUESTS
 StoryData.SideQuests = {
+    {
+        Id = "SQ_SevenWaters", Category = "Exploration", Title = "The Angler's Atlas",
+        GiverNPC = "Hatsuki", RegionId = "ForgottenGarden",
+        Description = "Catch a fish in six different regions and record each water in the collection journal.",
+        Objective = { Id = "Obj_SixWaters", Description = "Fish in six different regions", Type = "CatchFishRegion", TargetId = "Any", RequiredCount = 6 },
+        RewardStardust = 400, RewardItems = { { ItemId = "EternalMote", Count = 1 } },
+    },
+    {
+        Id = "SQ_ConstellationAtlas", Category = "Exploration", Title = "An Atlas of Eight Skies",
+        GiverNPC = "Hatsuki", RegionId = "ForgottenGarden",
+        Description = "Study the constellation charts at night across the eight regions.",
+        Objective = { Id = "Obj_ConstellationAtlas", Description = "Record eight constellations", Type = "StudyConstellation", TargetId = "Any", RequiredCount = 8 },
+        RewardStardust = 450, RewardItems = { { ItemId = "EternalMote", Count = 1 } },
+    },
+    {
+        Id = "SQ_RegionalStories", Category = "Exploration", Title = "Eight Stories Beneath the Sky",
+        GiverNPC = "Hatsuki", RegionId = "ForgottenGarden",
+        Description = "Find the personal traces left by travelers in all eight regions and preserve them in your discovery journal.",
+        Objective = { Id = "Obj_RegionalStories", Description = "Discover eight regional stories", Type = "DiscoverStory", TargetId = "Any", RequiredCount = 8 },
+        RewardStardust = 600, RewardItems = { { ItemId = "EternalMote", Count = 2 } },
+    },
     {
         Id = "SQ_PromiseBeyondStars",
         Category = "Hidden",

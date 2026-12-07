@@ -110,6 +110,14 @@ function QuestAndStoryService.EvaluateAchievements(player: Player)
     if profile.Anniversary.LetterRead then QuestAndStoryService.UnlockAchievement(player, "Ach_Feb25_Letter") end
     if profile.Anniversary.SecretCompartmentOpened then QuestAndStoryService.UnlockAchievement(player, "Ach_Feb25_Compartment") end
 
+    local storyCount = 0
+    for _ in pairs(profile.DiscoveredStories or {}) do storyCount += 1 end
+    if storyCount >= 8 then QuestAndStoryService.UnlockAchievement(player, "Ach_RegionalStories") end
+
+    local constellationCount = 0
+    for _ in pairs(profile.Constellations or {}) do constellationCount += 1 end
+    if constellationCount >= 8 then QuestAndStoryService.UnlockAchievement(player, "Ach_ConstellationAtlas") end
+
     local collectedCount = 0
     for _ in pairs(profile.CollectedWorldNodes) do collectedCount += 1 end
     if collectedCount >= 20 then QuestAndStoryService.UnlockAchievement(player, "Ach_Collector20") end
@@ -135,6 +143,9 @@ function QuestAndStoryService.EvaluateAchievements(player: Player)
     end
     if totalFish >= 1 then QuestAndStoryService.UnlockAchievement(player, "Ach_FirstCatch") end
     if totalFish >= 12 then QuestAndStoryService.UnlockAchievement(player, "Ach_MasterAngler") end
+    local waters = 0
+    for _, count in pairs(profile.CaughtFishRegions or {}) do if type(count) == "number" and count > 0 then waters += 1 end end
+    if waters >= 7 then QuestAndStoryService.UnlockAchievement(player, "Ach_SevenWaters") end
 
     local totalCooked = 0
     for recId, cnt in pairs(profile.CookedRecipeCounts) do
@@ -373,6 +384,31 @@ local function animateWorldPuzzleVisuals(puzzleId: string)
     end
 end
 
+-- World folder names are distinct from puzzle IDs; resolve only the relevant
+-- small subtree rather than scanning the entire generated world per request.
+local puzzleFolders = {
+    SundialConstellation = "ForgottenGardenRuins", LunariaLanternSequence = "LunariaLanternSequence",
+    MoonveilChimes = "MoonveilBlossomHarmony", ObservatoryStarBeam = "OceanAstrolabeAlignment",
+    ArchiveSlidingWall = "ArchiveSlidingBookcase", StarfallTideRunes = "StarfallLighthousePrism",
+    EverafterAuroraBraziers = "HighlandsIceBrazier",
+}
+local function isNearPuzzleNode(player: Player, puzzleId: string, nodeIndex: any): boolean
+    if type(nodeIndex) ~= "number" or nodeIndex ~= nodeIndex or nodeIndex % 1 ~= 0 then return false end
+    local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+    local world = Workspace:FindFirstChild("AsteriaWorld")
+    local puzzles = world and world:FindFirstChild("Puzzles")
+    local group = puzzles and puzzles:FindFirstChild(puzzleFolders[puzzleId] or "")
+    if not root or not root:IsA("BasePart") or not group then return false end
+    for _, object in ipairs(group:GetDescendants()) do
+        if object:IsA("ProximityPrompt") and object:GetAttribute("AsteriaTargetId") == puzzleId
+            and object:GetAttribute("AsteriaIndex") == nodeIndex then
+            local part = object.Parent
+            if part and part:IsA("BasePart") and (part.Position - root.Position).Magnitude <= 24 then return true end
+        end
+    end
+    return false
+end
+
 -- Server-Authoritative Environmental Puzzle Handler
 function QuestAndStoryService.HandlePuzzleAction(
     player: Player,
@@ -383,6 +419,11 @@ function QuestAndStoryService.HandlePuzzleAction(
     local puz = WorldData.Puzzles[puzzleId]
     if not profile or not puz then
         return false, "Unknown puzzle."
+    end
+
+    if not profile.UnlockedRegions[puz.RegionId] then return false, "Unlock this region first." end
+    if puzzleFolders[puzzleId] and not isNearPuzzleNode(player, puzzleId, nodeIndexOrCode) then
+        return false, "Move closer to the puzzle node."
     end
 
     if profile.SolvedPuzzles[puzzleId] then
