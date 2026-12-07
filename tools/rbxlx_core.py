@@ -614,6 +614,13 @@ def create_keyframe_sequence_node(
     kfs.props.append(df.xml_token("Priority", priority_token))
     kfs.props.append(df.xml_float("AuthoredHipHeight", 2.0))
     for t_sec, pose_map in keyframes:
+        # Legacy authoring used knee joint labels rather than R15 child-part names.
+        aliases = {"LeftKnee": "LeftLowerLeg", "RightKnee": "RightLowerLeg"}
+        pose_map = {aliases.get(name, name): angles for name, angles in pose_map.items()}
+        valid_parts = {"HumanoidRootPart", "LowerTorso", "UpperTorso", "Head", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm", "RightLowerArm", "RightHand", "LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot"}
+        unknown = set(pose_map) - valid_parts
+        if unknown:
+            raise ValueError(f"{anim_id}: unknown R15 pose names: {sorted(unknown)}")
         kf = Node("Keyframe", df.next_ref())
         kf.props.append(df.xml_str("Name", f"KF_{t_sec:.2f}s"))
         kf.props.append(df.xml_float("Time", t_sec))

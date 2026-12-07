@@ -1,0 +1,12 @@
+--!strict
+-- Generated from tools/regional_discoveries.json; do not edit by hand.
+return {
+    { Id = "Garden_SeedLedger", RegionId = "ForgottenGarden", Title = "The Gardener's Ledger", Position = Vector3.new(-95, 18, 28), Body = "A weathered ledger records the first bulbs planted around the cottage. The final line is blank, leaving space for a gardener who has only just arrived.", Reward = 80 },
+    { Id = "Lunaria_WishPress", RegionId = "Lunaria", Title = "The Lanternwright's Wish Press", Position = Vector3.new(875, 26, -80), Body = "Beside the lantern press lie folded slips of paper. One reads: May every traveler find a light waiting for them on the way home.", Reward = 100 },
+    { Id = "Moonveil_ChimeStone", RegionId = "MoonveilForest", Title = "The Listening Stone", Position = Vector3.new(-900, 24, -450), Body = "A hollow stone holds the forest's softest echo. Four worn notches suggest someone once used it to remember a song without writing a single note.", Reward = 100 },
+    { Id = "Ocean_StarChart", RegionId = "OceanOfStars", Title = "The Unfinished Star Chart", Position = Vector3.new(150, 220, -1250), Body = "A brass chart leaves one constellation unmarked. In the margin, a note asks the next astronomer to name the stars for a journey worth remembering.", Reward = 120 },
+    { Id = "Archive_QuietDesk", RegionId = "MemoryArchive", Title = "The Unfinished Page", Position = Vector3.new(-900, 68, -1500), Body = "An open manuscript ends in the middle of a sentence. A bookmark reads: Some stories are meant to be continued by the people who find them.", Reward = 120 },
+    { Id = "Coast_TideMessage", RegionId = "StarfallCoast", Title = "The Tidekeeper's Bottle", Position = Vector3.new(1110, 14, 960), Body = "Inside a sea-glass bottle is a careful sketch of the lighthouse and a promise to leave its lamp lit for anyone returning after dark.", Reward = 110 },
+    { Id = "Highland_HearthMarker", RegionId = "EverafterHighlands", Title = "The Snowbound Hearth", Position = Vector3.new(-1050, 140, 900), Body = "A small shelter protects a cold brazier from the wind. Travelers have tucked kindling beneath the bench for the next person climbing the mountain.", Reward = 120 },
+    { Id = "Beyond_TravelerStone", RegionId = "PlaceBeyondTheStars", Title = "The Traveler's Constellation", Position = Vector3.new(0, 360, -2520), Body = "Eight tiny stars are carved into the stone, one for each horizon below. A ninth space has been left open for a future journey.", Reward = 150 },
+}

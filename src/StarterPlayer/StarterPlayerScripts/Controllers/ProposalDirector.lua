@@ -112,6 +112,41 @@ function Director.Play(remotes: Folder, replay: boolean?)
         local tween = TweenService:Create(camera, TweenInfo.new(4, Enum.EasingStyle.Sine), { CFrame = target, FieldOfView = 43 })
         tween:Play(); waitSafely(4)
         voice("ProposalMonologue", "Voice_ProposalMonologue")
+        -- A local 3D close-up keeps the keepsake visible even when custom meshes
+        -- or audio have not been uploaded by the creator.
+        local viewport = Instance.new("ViewportFrame")
+        viewport.AnchorPoint = Vector2.new(.5, .5)
+        viewport.Position = UDim2.fromScale(.5, .38)
+        viewport.Size = UDim2.fromScale(.34, .38)
+        viewport.BackgroundTransparency = 1
+        viewport.Ambient = Color3.fromRGB(180, 160, 210)
+        viewport.LightColor = Color3.fromRGB(255, 233, 186)
+        viewport.Parent = gui
+        local ringModel = Instance.new("WorldModel")
+        ringModel.Parent = viewport
+        for i = 1, 24 do
+            local a = 2 * math.pi * (i - 1) / 24
+            local segment = Instance.new("Part")
+            segment.Size = Vector3.new(.18, .3, .3)
+            segment.Material = Enum.Material.Metal
+            segment.Color = Color3.fromRGB(245, 199, 88)
+            segment.Anchored = true
+            segment.CFrame = CFrame.new(math.cos(a), math.sin(a), 0) * CFrame.Angles(0, 0, a + math.pi / 2)
+            segment.Parent = ringModel
+        end
+        local gem = Instance.new("Part")
+        gem.Shape = Enum.PartType.Ball
+        gem.Size = Vector3.new(.75, .75, .55)
+        gem.Color = Color3.fromRGB(172, 103, 225)
+        gem.Material = Enum.Material.Neon
+        gem.Anchored = true
+        gem.CFrame = CFrame.new(0, 1.18, 0)
+        gem.Parent = ringModel
+        local ringCamera = Instance.new("Camera")
+        ringCamera.CFrame = CFrame.lookAt(Vector3.new(0, .3, 7), Vector3.new(0, .3, 0))
+        ringCamera.FieldOfView = 38
+        ringCamera.Parent = viewport
+        viewport.CurrentCamera = ringCamera
         voice("ProposalQuestion", "Voice_WillYouMarryMe")
         caption.Text = "Will you marry me?"
         caption.Position = UDim2.fromScale(0.5, 0.72)
@@ -135,6 +170,7 @@ function Director.Play(remotes: Folder, replay: boolean?)
         local acceptedChoice, reason = remote:InvokeServer(if choice == "YesAlways" then "ChooseYes" else "ChooseHoldMe", nil)
         if not acceptedChoice then error(tostring(reason)) end
         committed = true
+        viewport:Destroy()
         caption.Position = UDim2.fromScale(0.5, 0.84)
         if choice == "YesAlways" then voice("ResponseYes", "Voice_ProposalResponse_Yes") else voice("ResponseHoldMe", "Voice_ProposalResponse_HoldMe") end
         caption.Text = ProposalData.EndingCards.ContinuationLine .. "\n" .. ProposalData.EndingCards.FinalDate

@@ -28,6 +28,11 @@ local StoryData = require(Shared:WaitForChild("StoryData"))
 local DialogueData = require(Shared:WaitForChild("DialogueData"))
 local ItemData = require(Shared:WaitForChild("ItemData"))
 local AchievementData = require(Shared:WaitForChild("AchievementData"))
+local DiscoveryData = require(Shared:WaitForChild("DiscoveryData"))
+local ExpeditionData = require(Shared:WaitForChild("ExpeditionData"))
+local ExpeditionJournal = require(Shared:WaitForChild("ExpeditionJournal"))
+local AbilityData = require(Shared:WaitForChild("AbilityData"))
+local StargazingData = require(Shared:WaitForChild("StargazingData"))
 local CinematicData = require(Shared:WaitForChild("CinematicData"))
 
 local Controllers = script.Parent.Parent:WaitForChild("Controllers")
@@ -614,12 +619,109 @@ function MasterUIController.OpenQuestJournalWindow()
         end
     end
 
+    local function renderExpeditions()
+        clearScroll()
+        -- Use the latest server state each time this tab is selected.
+        local current = MasterUIController.Profile or profile
+        for _, route in ipairs(ExpeditionData) do
+            local view = ExpeditionJournal.Describe(route, current)
+            local region = WorldData.Regions[route.RegionId]
+            local card = Instance.new("Frame")
+            card.Size = UDim2.new(1, -8, 0, 180)
+            card.BackgroundColor3 = ThemeConfig.Colors.MidnightIndigo
+            card.ZIndex = 53
+            card.Parent = scroll
+            Instance.new("UICorner", card).CornerRadius = ThemeConfig.Dimensions.CornerRadiusSmall
+
+            local heading = Instance.new("TextLabel")
+            heading.Position = UDim2.fromOffset(14, 6)
+            heading.Size = UDim2.new(1, -28, 0, 24)
+            heading.BackgroundTransparency = 1
+            heading.Font = ThemeConfig.Fonts.Heading
+            heading.TextXAlignment = Enum.TextXAlignment.Left
+            heading.TextSize = 14
+            heading.TextColor3 = if view.Completed then ThemeConfig.Colors.EmeraldBloom else ThemeConfig.Colors.StardustGold
+            heading.Text = route.Title .. " · " .. (if region then region.Name else route.RegionId)
+            heading.ZIndex = 54
+            heading.Parent = card
+
+            local summary = Instance.new("TextLabel")
+            summary.Position = UDim2.fromOffset(14, 30)
+            summary.Size = UDim2.new(1, -28, 0, 35)
+            summary.BackgroundTransparency = 1
+            summary.TextWrapped = true
+            summary.Font = ThemeConfig.Fonts.Body
+            summary.TextXAlignment = Enum.TextXAlignment.Left
+            summary.TextSize = 12
+            summary.TextColor3 = ThemeConfig.Colors.MistSilver
+            summary.Text = if view.Unlocked then route.Summary .. "  (" .. tostring(view.Visited) .. "/" .. tostring(#route.Steps) .. ")"
+                else "Unlock this region to follow its trail."
+            summary.ZIndex = 54
+            summary.Parent = card
+
+            for index, step in ipairs(view.Steps) do
+                local button = Instance.new("TextButton")
+                button.Position = UDim2.fromOffset(14, 66 + (index - 1) * 35)
+                button.Size = UDim2.new(1, -28, 0, 31)
+                button.BackgroundColor3 = ThemeConfig.Colors.TwilightPurple
+                button.Font = ThemeConfig.Fonts.Body
+                button.TextXAlignment = Enum.TextXAlignment.Left
+                button.TextSize = 13
+                button.TextColor3 = if step.State == "Visited" then ThemeConfig.Colors.StarlightWhite else ThemeConfig.Colors.MistSilver
+                button.Text = "   " .. tostring(index) .. ". " .. step.Title .. "  ·  " .. step.State .. (if step.Text then "  [Read]" else "")
+                button.ZIndex = 54
+                button.Parent = card
+                Instance.new("UICorner", button).CornerRadius = ThemeConfig.Dimensions.CornerRadiusSmall
+                if step.Text then
+                    button.Activated:Connect(function()
+                        local gui = MasterUIController._screenGui
+                        if gui then
+                            closeActiveWindow()
+                            ActivityModalsUI.OpenLoreBookModal(gui, route.Title .. " · " .. step.Title, step.Text)
+                        end
+                    end)
+                end
+            end
+        end
+    end
+
+    local function renderConstellations()
+        clearScroll()
+        local current = MasterUIController.Profile or profile
+        for _, site in ipairs(StargazingData) do
+            local visited = current.Constellations and current.Constellations[site.Id] == true
+            local region = WorldData.Regions[site.RegionId]
+            local card = Instance.new("Frame")
+            card.Size = UDim2.new(1, -8, 0, if visited then 112 else 58)
+            card.BackgroundColor3 = ThemeConfig.Colors.MidnightIndigo
+            card.ZIndex = 53
+            card.Parent = scroll
+            Instance.new("UICorner", card).CornerRadius = ThemeConfig.Dimensions.CornerRadiusSmall
+            local label = Instance.new("TextLabel")
+            label.Position = UDim2.fromOffset(14, 8)
+            label.Size = UDim2.new(1, -28, 1, -16)
+            label.BackgroundTransparency = 1
+            label.TextWrapped = true
+            label.TextXAlignment = Enum.TextXAlignment.Left
+            label.TextYAlignment = Enum.TextYAlignment.Top
+            label.Font = ThemeConfig.Fonts.Body
+            label.TextSize = 14
+            label.TextColor3 = if visited then ThemeConfig.Colors.StarlightWhite else ThemeConfig.Colors.MistSilver
+            label.Text = if visited then "✦ " .. site.Title .. "\n" .. site.Story
+                else "○ Unrecorded constellation · " .. (if region then region.Name else site.RegionId)
+            label.ZIndex = 54
+            label.Parent = card
+        end
+    end
+
     for _, tabInfo in ipairs({
-        { Label = "Main Story (Chapters I–X)", Fn = renderMainStory },
-        { Label = "Side, Hidden & Endless Quests", Fn = renderSideQuests },
+        { Label = "Main Story", Fn = renderMainStory },
+        { Label = "Side Quests", Fn = renderSideQuests },
+        { Label = "Regional Trails", Fn = renderExpeditions },
+        { Label = "Star Atlas", Fn = renderConstellations },
     }) do
         local tb = Instance.new("TextButton")
-        tb.Size = UDim2.fromOffset(250, 34)
+        tb.Size = UDim2.fromOffset(132, 34)
         tb.BackgroundColor3 = ThemeConfig.Colors.TwilightPurple
         tb.Font = ThemeConfig.Fonts.Heading
         tb.TextSize = 13
@@ -636,7 +738,7 @@ function MasterUIController.OpenQuestJournalWindow()
 
     if profile.Proposal and profile.Proposal.ProposalCompleted then
         local replay = Instance.new("TextButton")
-        replay.Size = UDim2.fromOffset(160, 34)
+        replay.Size = UDim2.fromOffset(130, 34)
         replay.BackgroundColor3 = ThemeConfig.Colors.NebulaViolet
         replay.TextColor3 = ThemeConfig.Colors.StarlightWhite
         replay.Text = "✦ Replay Proposal"
@@ -651,6 +753,72 @@ function MasterUIController.OpenQuestJournalWindow()
         end)
     end
     renderMainStory()
+end
+
+-- A compact spellbook uses the same touch-friendly window and server gateway.
+function MasterUIController.OpenAbilityWindow()
+    local profile = MasterUIController.Profile
+    local remotes = MasterUIController._remotes
+    if not profile or not remotes then return end
+    local cast = remotes:FindFirstChild("CastAbility") :: RemoteFunction?
+    if not cast then MasterUIController.ShowToast("Magic is unavailable."); return end
+    local body = createWindowFrame("Celestial Spellbook", 560, 350)
+    local list = Instance.new("UIListLayout")
+    list.Padding = UDim.new(0, 10)
+    list.Parent = body
+    for _, ability in ipairs(AbilityData) do
+        local card = Instance.new("Frame")
+        card.Size = UDim2.new(1, 0, 0, 100)
+        card.BackgroundColor3 = ThemeConfig.Colors.MidnightIndigo
+        card.ZIndex = 53
+        card.Parent = body
+        Instance.new("UICorner", card).CornerRadius = ThemeConfig.Dimensions.CornerRadiusSmall
+        local label = Instance.new("TextLabel")
+        label.Position = UDim2.fromOffset(12, 8)
+        label.Size = UDim2.new(1, -130, 1, -16)
+        label.BackgroundTransparency = 1
+        label.TextWrapped = true
+        label.TextXAlignment = Enum.TextXAlignment.Left
+        label.TextYAlignment = Enum.TextYAlignment.Top
+        label.Font = ThemeConfig.Fonts.Body
+        label.TextSize = 14
+        label.TextColor3 = ThemeConfig.Colors.StarlightWhite
+        label.Text = ability.Name .. "\n" .. ability.Description .. "\nCooldown: " .. tostring(ability.Cooldown) .. "s"
+        label.ZIndex = 54
+        label.Parent = card
+        local button = Instance.new("TextButton")
+        button.AnchorPoint = Vector2.new(1, 0.5)
+        button.Position = UDim2.new(1, -12, 0.5, 0)
+        button.Size = UDim2.fromOffset(102, 44)
+        button.BackgroundColor3 = ThemeConfig.Colors.NebulaViolet
+        button.TextColor3 = ThemeConfig.Colors.StarlightWhite
+        button.Font = ThemeConfig.Fonts.Heading
+        button.TextSize = 13
+        button.Text = if (tonumber(profile.CurrentChapter) or 1) >= ability.Chapter then "Cast" else "Chapter " .. tostring(ability.Chapter)
+        button.ZIndex = 54
+        button.Parent = card
+        Instance.new("UICorner", button).CornerRadius = ThemeConfig.Dimensions.CornerRadiusSmall
+        local pending = false
+        button.Activated:Connect(function()
+            if pending then return end
+            pending = true
+            local success, ok, message, seconds = pcall(function() return cast:InvokeServer(ability.Id) end)
+            pending = false
+            if not success then MasterUIController.ShowToast("Unable to cast; please try again."); return end
+            if type(message) == "string" then MasterUIController.ShowToast(message) end
+            if ok then AudioController.PlayChimeChord({0, 7, 12}) end
+            if type(seconds) == "number" and seconds > 0 then
+                local deadline = os.clock() + seconds
+                task.spawn(function()
+                    while button.Parent and os.clock() < deadline do
+                        button.Text = tostring(math.ceil(deadline - os.clock())) .. "s"
+                        task.wait(0.25)
+                    end
+                    if button.Parent then button.Text = "Cast" end
+                end)
+            end
+        end)
+    end
 end
 
 -- ============================================================================
@@ -865,9 +1033,25 @@ function MasterUIController.OpenCodexAndAchievementsWindow()
 
     local function showFishAndLore()
         resetScroll()
+        local current = MasterUIController.Profile or profile
+        for _, regionId in ipairs({ "ForgottenGarden", "Lunaria", "MoonveilForest", "OceanOfStars", "StarfallCoast", "EverafterHighlands", "PromiseBeyondStars" }) do
+            local region = WorldData.Regions[regionId]
+            local count = tonumber(current.CaughtFishRegions and current.CaughtFishRegions[regionId]) or 0
+            local regionRow = Instance.new("TextLabel")
+            regionRow.Size = UDim2.new(1, -8, 0, 32)
+            regionRow.BackgroundColor3 = ThemeConfig.Colors.TwilightPurple
+            regionRow.Font = ThemeConfig.Fonts.Body
+            regionRow.TextXAlignment = Enum.TextXAlignment.Left
+            regionRow.TextSize = 13
+            regionRow.TextColor3 = ThemeConfig.Colors.StarlightWhite
+            regionRow.Text = "  " .. (if region then region.Name else regionId) .. " · " .. tostring(count) .. " catches"
+            regionRow.ZIndex = 53
+            regionRow.Parent = scroll
+            Instance.new("UICorner", regionRow).CornerRadius = ThemeConfig.Dimensions.CornerRadiusSmall
+        end
         for itemId, def in pairs(ItemData) do
             if def.Category == "Fish" then
-                local st = profile.CaughtFishSpecies and profile.CaughtFishSpecies[itemId]
+                local st = current.CaughtFishSpecies and current.CaughtFishSpecies[itemId]
                 local row = Instance.new("Frame")
                 row.Size = UDim2.new(1, -8, 0, 44)
                 row.BackgroundColor3 = ThemeConfig.Colors.MidnightIndigo
@@ -892,13 +1076,42 @@ function MasterUIController.OpenCodexAndAchievementsWindow()
         end
     end
 
+    local function showDiscoveries()
+        resetScroll()
+        for _, entry in ipairs(DiscoveryData) do
+            local visited = profile.DiscoveredStories and profile.DiscoveredStories[entry.Id]
+            local row = Instance.new("Frame")
+            row.Size = UDim2.new(1, -8, 0, if visited then 105 else 55)
+            row.BackgroundColor3 = ThemeConfig.Colors.MidnightIndigo
+            row.ZIndex = 53
+            row.Parent = scroll
+            Instance.new("UICorner", row).CornerRadius = ThemeConfig.Dimensions.CornerRadiusSmall
+            local text = Instance.new("TextLabel")
+            text.Position = UDim2.fromOffset(14, 8)
+            text.Size = UDim2.new(1, -28, 1, -16)
+            text.BackgroundTransparency = 1
+            text.Font = ThemeConfig.Fonts.Body
+            text.TextXAlignment = Enum.TextXAlignment.Left
+            text.TextYAlignment = Enum.TextYAlignment.Top
+            text.TextWrapped = true
+            text.TextSize = 14
+            text.TextColor3 = if visited then ThemeConfig.Colors.StarlightWhite else ThemeConfig.Colors.MutedSlate
+            local region = WorldData.Regions[entry.RegionId]
+            text.Text = if visited then "✦ " .. entry.Title .. "\n" .. entry.Body
+                else "○ Undiscovered story · " .. (if region then region.Name else entry.RegionId)
+            text.ZIndex = 54
+            text.Parent = row
+        end
+    end
+
     for _, tab in ipairs({
-        { Label = "Achievements (28)", Fn = showAchievements },
+        { Label = "Achievements", Fn = showAchievements },
         { Label = "Photo Album (" .. tostring(#(profile.PhotoAlbum or {})) .. ")", Fn = showPhotos },
-        { Label = "Fish & Encyclopedia", Fn = showFishAndLore },
+        { Label = "Fish", Fn = showFishAndLore },
+        { Label = "Discoveries", Fn = showDiscoveries },
     }) do
         local b = Instance.new("TextButton")
-        b.Size = UDim2.fromOffset(215, 32)
+        b.Size = UDim2.fromOffset(165, 32)
         b.BackgroundColor3 = ThemeConfig.Colors.TwilightPurple
         b.Font = ThemeConfig.Fonts.Heading
         b.TextSize = 13
@@ -1396,7 +1609,17 @@ function MasterUIController.ShowAnimatedMainMenu()
         enterWorld(if hasSave then "Continue" else "NewGame")
     end)
 
+    local resetConfirmationUntil = 0
     newGameBtn.Activated:Connect(function()
+        if hasSave and os.clock() > resetConfirmationUntil then
+            resetConfirmationUntil = os.clock() + 8
+            newGameBtn.Text = "⚠ Tap again to replace saved journey"
+            MasterUIController.ShowToast("Starting a new story replaces this player's existing progress. Tap again within 8 seconds to confirm.")
+            task.delay(8, function()
+                if newGameBtn.Parent and os.clock() >= resetConfirmationUntil then newGameBtn.Text = "✧  New Story Journey" end
+            end)
+            return
+        end
         enterWorld("NewGame")
     end)
 
@@ -1545,7 +1768,7 @@ function MasterUIController.BuildHUD()
     local dock = Instance.new("Frame")
     dock.AnchorPoint = Vector2.new(1, 0)
     dock.Position = UDim2.new(1, -18, 0, 76)
-    dock.Size = UDim2.fromOffset(540, 38)
+    dock.Size = UDim2.fromOffset(650, 38)
     dock.BackgroundTransparency = 1
     dock.Parent = hud
     local dl = Instance.new("UIListLayout")
@@ -1560,6 +1783,7 @@ function MasterUIController.BuildHUD()
         { Label = "Map [M]", Fn = function() MasterUIController.OpenWorldMapWindow() end },
         { Label = "Quests [J]", Fn = function() MasterUIController.OpenQuestJournalWindow() end },
         { Label = "Bag [I]", Fn = function() MasterUIController.OpenInventoryWindow() end },
+        { Label = "Magic", Fn = function() MasterUIController.OpenAbilityWindow() end },
         { Label = "Hatsuki [H]", Fn = function()
             if MasterUIController._remotes then
                 ActivityModalsUI.OpenHatsukiBondModal(gui, MasterUIController._remotes)
@@ -1606,7 +1830,7 @@ function MasterUIController.BuildHUD()
             dock.Position = if small then UDim2.new(0.5, 0, 0, 100) else UDim2.new(1, -18, 0, 76)
             dock.AnchorPoint = if small then Vector2.new(0.5, 0) else Vector2.new(1, 0)
             local scale = dock:FindFirstChildOfClass("UIScale")
-            if scale then scale.Scale = if small then math.min(1, (camera.ViewportSize.X - 30) / 570) else 1 end
+            if scale then scale.Scale = if small then math.min(1, (camera.ViewportSize.X - 30) / 650) else 1 end
         end
         Instance.new("UIScale", dock)
         if camera then camera:GetPropertyChangedSignal("ViewportSize"):Connect(layoutTouch) end
@@ -1775,6 +1999,9 @@ function MasterUIController.Init(remotesFolder: Folder)
             if MasterUIController.Profile then
                 ActivityModalsUI.OpenGardenModal(sg, plotIdx, MasterUIController.Profile, remotesFolder, MasterUIController.ShowToast)
             end
+        end,
+        OpenStargazing = function(siteId: string)
+            ActivityModalsUI.OpenStargazing(sg, remotesFolder, siteId, MasterUIController.ShowToast)
         end,
         OpenFishingMinigame = function(spotRegionId: string)
             ActivityModalsUI.OpenFishingMinigame(sg, spotRegionId, remotesFolder, MasterUIController.ShowToast)

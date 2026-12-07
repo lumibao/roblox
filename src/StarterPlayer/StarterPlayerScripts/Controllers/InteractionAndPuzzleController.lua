@@ -19,6 +19,7 @@ export type PromptCallbacks = {
     OpenDialogue: (npcId: string) -> (),
     OpenGardenPanel: (plotIdx: number) -> (),
     OpenFishingMinigame: (spotRegionId: string) -> (),
+    OpenStargazing: (siteId: string) -> (),
     OpenCookingPanel: () -> (),
     OpenHomePanel: () -> (),
     OpenAppearanceStudio: () -> (),
@@ -30,6 +31,9 @@ export type PromptCallbacks = {
 
 function InteractionAndPuzzleController.Init(remotesFolder: Folder, callbacks: PromptCallbacks)
     local rfInteract = remotesFolder:WaitForChild("InteractAction", 10) :: RemoteFunction?
+    local rfProposal = remotesFolder:WaitForChild("ProposalAction", 10) :: RemoteFunction?
+    local rfExpedition = remotesFolder:WaitForChild("ExpeditionAction", 10) :: RemoteFunction?
+    local rfDiscovery = remotesFolder:WaitForChild("DiscoveryAction", 10) :: RemoteFunction?
     local rfPuzzle = remotesFolder:WaitForChild("PuzzleAction", 10) :: RemoteFunction?
     local rfAnniversary = remotesFolder:WaitForChild("AnniversaryAction", 10) :: RemoteFunction?
     local reHatsuki = remotesFolder:WaitForChild("HatsukiCommand", 10) :: RemoteEvent?
@@ -59,6 +63,40 @@ function InteractionAndPuzzleController.Init(remotesFolder: Folder, callbacks: P
                     end
                 end
                 if type(msg) == "string" then callbacks.ShowToast(msg) end
+            end
+
+        elseif kind == "RingKeepsake" then
+            if rfProposal then
+                local success, ok, message = pcall(function() return rfProposal:InvokeServer("UnlockRingShowcase", nil) end)
+                if success and ok then
+                    callbacks.OpenLoreBookModal("The Promise Beyond the Stars", "A golden keepsake set with amethyst rests here in remembrance of the promise shared beneath the cherry blossoms. Return to the Chronicle Journal whenever you wish to revisit that moment.")
+                elseif success and type(message) == "string" then callbacks.ShowToast(message)
+                else callbacks.ShowToast("The keepsake could not be opened.") end
+            end
+
+        elseif kind == "Stargazing" then
+            callbacks.OpenStargazing(targetId)
+
+        elseif kind == "Expedition" then
+            if rfExpedition then
+                local success, ok, result = pcall(function() return rfExpedition:InvokeServer(targetId, indexAttr) end)
+                if success and ok and type(result) == "table" then
+                    local suffix = if result.Reward > 0 then "\n\n✦ Trail complete · " .. tostring(result.Reward) .. " Stardust"
+                        elseif result.NextTitle then "\n\nNext stop: " .. result.NextTitle else "\n\nTrail complete."
+                    callbacks.OpenLoreBookModal(result.Title, result.Body .. suffix)
+                    AudioController.PlayChimeChord({ 0, 4, 7, 12 })
+                elseif success and type(result) == "string" then callbacks.ShowToast(result)
+                else callbacks.ShowToast("The trail marker could not be opened. Please try again.") end
+            end
+
+        elseif kind == "Discovery" then
+            if rfDiscovery then
+                local success, ok, result = pcall(function() return rfDiscovery:InvokeServer(targetId) end)
+                if success and ok and type(result) == "table" then
+                    callbacks.OpenLoreBookModal(result.Title, result.Body .. (if result.FirstVisit then "\n\n✦ " .. tostring(result.Reward) .. " Stardust · Added to your discovery journal" else ""))
+                    AudioController.PlayChimeChord({ 0, 4, 7, 12 })
+                elseif success and type(result) == "string" then callbacks.ShowToast(result)
+                else callbacks.ShowToast("Could not open this discovery. Please try again.") end
             end
 
         elseif kind == "PuzzleNode" then
@@ -143,10 +181,23 @@ function InteractionAndPuzzleController.Init(remotesFolder: Folder, callbacks: P
         end
     end)
 
+    -- Re-check location when the active chapter changes: objectives may be
+    -- introduced while the player is already standing at their destination.
+    local lastRegion = ""
+    local visitedLandmarks: { [string]: boolean } = {}
+    local lastChapter: number? = nil
+    local stateEvent = remotesFolder:FindFirstChild("StateDelta")
+    if stateEvent and stateEvent:IsA("RemoteEvent") then
+        stateEvent.OnClientEvent:Connect(function(profile)
+            if type(profile) == "table" and type(profile.CurrentChapter) == "number" and profile.CurrentChapter ~= lastChapter then
+                lastChapter = profile.CurrentChapter
+                lastRegion = ""
+                table.clear(visitedLandmarks)
+            end
+        end)
+    end
     -- Automatic Region & Landmark Discovery Tracker as Player Explores the Open World
     task.spawn(function()
-        local lastRegion = ""
-        local visitedLandmarks: { [string]: boolean } = {}
         while true do
             local player = Players.LocalPlayer
             local hrp = player and player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?

@@ -3,8 +3,8 @@
   "anniversary_date": "2024-02-25",
   "place_file": {
     "path": "Asteria_Final.rbxlx",
-    "bytes": 50589953,
-    "total_instances": 85580
+    "bytes": 52104132,
+    "total_instances": 88433
   },
   "luau_scripts": [
     {
@@ -18,14 +18,24 @@
       "sha256_short": "c57a461ca318c4d3"
     },
     {
+      "path": "src/ReplicatedStorage/Shared/AbilityData.lua",
+      "bytes": 442,
+      "sha256_short": "437a727c33e70d46"
+    },
+    {
+      "path": "src/ReplicatedStorage/Shared/AbilityRules.lua",
+      "bytes": 599,
+      "sha256_short": "2c188a62f8bdc093"
+    },
+    {
       "path": "src/ReplicatedStorage/Shared/AchievementData.lua",
-      "bytes": 6238,
-      "sha256_short": "c8022a8ec545aec0"
+      "bytes": 6771,
+      "sha256_short": "df691c3a01c770cd"
     },
     {
       "path": "src/ReplicatedStorage/Shared/AnimationRegistry.lua",
-      "bytes": 26629,
-      "sha256_short": "d8ce4d00aa532d89"
+      "bytes": 26583,
+      "sha256_short": "15f4facb594a5d9c"
     },
     {
       "path": "src/ReplicatedStorage/Shared/AudioRegistry.lua",
@@ -48,6 +58,31 @@
       "sha256_short": "f88f4c52efbac37d"
     },
     {
+      "path": "src/ReplicatedStorage/Shared/DiscoveryData.lua",
+      "bytes": 2510,
+      "sha256_short": "96c75b1ab592406b"
+    },
+    {
+      "path": "src/ReplicatedStorage/Shared/ExpeditionData.lua",
+      "bytes": 5857,
+      "sha256_short": "8894abb848865af2"
+    },
+    {
+      "path": "src/ReplicatedStorage/Shared/ExpeditionJournal.lua",
+      "bytes": 1320,
+      "sha256_short": "971839b62bcba5a4"
+    },
+    {
+      "path": "src/ReplicatedStorage/Shared/ExpeditionRules.lua",
+      "bytes": 922,
+      "sha256_short": "ff3e1b93aecbd578"
+    },
+    {
+      "path": "src/ReplicatedStorage/Shared/FishingRules.lua",
+      "bytes": 988,
+      "sha256_short": "c0d4277282ab3a53"
+    },
+    {
       "path": "src/ReplicatedStorage/Shared/ItemData.lua",
       "bytes": 16704,
       "sha256_short": "529374c6b6ae3a13"
@@ -59,13 +94,23 @@
     },
     {
       "path": "src/ReplicatedStorage/Shared/RemoteProtocol.lua",
-      "bytes": 2742,
-      "sha256_short": "2fc3300d79411395"
+      "bytes": 2991,
+      "sha256_short": "530288dea3b0b6ea"
+    },
+    {
+      "path": "src/ReplicatedStorage/Shared/StargazingData.lua",
+      "bytes": 3380,
+      "sha256_short": "45c6ecb53d3fba01"
+    },
+    {
+      "path": "src/ReplicatedStorage/Shared/StargazingRules.lua",
+      "bytes": 405,
+      "sha256_short": "e04777b6a047b900"
     },
     {
       "path": "src/ReplicatedStorage/Shared/StoryData.lua",
-      "bytes": 26892,
-      "sha256_short": "7b94412c5830107c"
+      "bytes": 28499,
+      "sha256_short": "f7538457600ad79a"
     },
     {
       "path": "src/ReplicatedStorage/Shared/ThemeConfig.lua",
@@ -74,28 +119,43 @@
     },
     {
       "path": "src/ReplicatedStorage/Shared/WorldData.lua",
-      "bytes": 28372,
-      "sha256_short": "408c02251b8c0a36"
+      "bytes": 28378,
+      "sha256_short": "57113d4d80008f65"
     },
     {
       "path": "src/ServerScriptService/MainServer.server.lua",
-      "bytes": 15710,
-      "sha256_short": "824d65dd4c75c4be"
+      "bytes": 20762,
+      "sha256_short": "a20708c2af1a02f2"
+    },
+    {
+      "path": "src/ServerScriptService/Services/AbilityService.lua",
+      "bytes": 3507,
+      "sha256_short": "7701dd02e05f36ee"
     },
     {
       "path": "src/ServerScriptService/Services/ActivityService.lua",
-      "bytes": 15786,
-      "sha256_short": "b4cbb14c61c4f990"
+      "bytes": 17296,
+      "sha256_short": "23f2e60ef2cc288f"
     },
     {
       "path": "src/ServerScriptService/Services/DataService.lua",
-      "bytes": 11445,
-      "sha256_short": "5d77784789a56a50"
+      "bytes": 13669,
+      "sha256_short": "52e5afb565bb1d4c"
+    },
+    {
+      "path": "src/ServerScriptService/Services/ExpeditionService.lua",
+      "bytes": 2935,
+      "sha256_short": "098f8895977e09d8"
+    },
+    {
+      "path": "src/ServerScriptService/Services/FishingSessionService.lua",
+      "bytes": 4438,
+      "sha256_short": "9c5ae28cb68df7b1"
     },
     {
       "path": "src/ServerScriptService/Services/HatsukiServerService.lua",
-      "bytes": 21534,
-      "sha256_short": "9c889c114603169b"
+      "bytes": 21808,
+      "sha256_short": "dcfcc6747d54080d"
     },
     {
       "path": "src/ServerScriptService/Services/HomeAndMountService.lua",
@@ -109,13 +169,18 @@
     },
     {
       "path": "src/ServerScriptService/Services/QuestAndStoryService.lua",
-      "bytes": 30941,
-      "sha256_short": "6534737922674401"
+      "bytes": 33396,
+      "sha256_short": "a50a3e770af57c31"
+    },
+    {
+      "path": "src/ServerScriptService/Services/StargazingService.lua",
+      "bytes": 2483,
+      "sha256_short": "a1d7da777504b819"
     },
     {
       "path": "src/ServerScriptService/Services/WeatherTimeService.lua",
-      "bytes": 4769,
-      "sha256_short": "0b696151c1ac84a4"
+      "bytes": 5631,
+      "sha256_short": "0e5900f11a18c729"
     },
     {
       "path": "src/StarterPlayer/StarterCharacterScripts/CharacterRigInit.client.lua",
@@ -129,8 +194,8 @@
     },
     {
       "path": "src/StarterPlayer/StarterPlayerScripts/Controllers/AnimationController.lua",
-      "bytes": 27341,
-      "sha256_short": "0c1b9d08480e28d5"
+      "bytes": 29207,
+      "sha256_short": "56f1801ee13ef739"
     },
     {
       "path": "src/StarterPlayer/StarterPlayerScripts/Controllers/AudioController.lua",
@@ -144,8 +209,8 @@
     },
     {
       "path": "src/StarterPlayer/StarterPlayerScripts/Controllers/InteractionAndPuzzleController.lua",
-      "bytes": 7369,
-      "sha256_short": "382a5808114195da"
+      "bytes": 10749,
+      "sha256_short": "3ea33631a67dab7c"
     },
     {
       "path": "src/StarterPlayer/StarterPlayerScripts/Controllers/LandmarkEffectsController.lua",
@@ -169,8 +234,8 @@
     },
     {
       "path": "src/StarterPlayer/StarterPlayerScripts/Controllers/ProposalDirector.lua",
-      "bytes": 8125,
-      "sha256_short": "2ea396dfcd1d4caf"
+      "bytes": 9836,
+      "sha256_short": "f7657453679a4cc8"
     },
     {
       "path": "src/StarterPlayer/StarterPlayerScripts/Controllers/WeatherVisualController.lua",
@@ -179,8 +244,8 @@
     },
     {
       "path": "src/StarterPlayer/StarterPlayerScripts/UI/ActivityModalsUI.lua",
-      "bytes": 28123,
-      "sha256_short": "ce088eda4a94fa8f"
+      "bytes": 31625,
+      "sha256_short": "4120c52e4ad8598a"
     },
     {
       "path": "src/StarterPlayer/StarterPlayerScripts/UI/AnniversaryUI.lua",
@@ -189,8 +254,8 @@
     },
     {
       "path": "src/StarterPlayer/StarterPlayerScripts/UI/MasterUIController.lua",
-      "bytes": 78745,
-      "sha256_short": "a690e347f86e7e77"
+      "bytes": 90899,
+      "sha256_short": "7f4db91170f5c6ca"
     }
   ],
   "models_3d": [
@@ -319,232 +384,322 @@
     {
       "path": "assets/animations/Hatsuki_BowWarmly.rbxmx",
       "bytes": 23735,
-      "sha256_short": "b43182149936b982"
+      "sha256_short": "684d9f0da439a53d"
+    },
+    {
+      "path": "assets/animations/Hatsuki_GiveLetter.rbxmx",
+      "bytes": 23736,
+      "sha256_short": "a0ccc443dfaac180"
     },
     {
       "path": "assets/animations/Hatsuki_HappyClap.rbxmx",
       "bytes": 31489,
-      "sha256_short": "7b38eda5ef91ae77"
+      "sha256_short": "8b8180d343ffbecd"
+    },
+    {
+      "path": "assets/animations/Hatsuki_HoldUmbrellaIdle.rbxmx",
+      "bytes": 15992,
+      "sha256_short": "640eaaa1d5190e64"
+    },
+    {
+      "path": "assets/animations/Hatsuki_HoldUmbrellaWalk.rbxmx",
+      "bytes": 23744,
+      "sha256_short": "24ef84cef016eed5"
     },
     {
       "path": "assets/animations/Hatsuki_Idle.rbxmx",
       "bytes": 23735,
-      "sha256_short": "de0b066847a0eb76"
+      "sha256_short": "b6af14e615db41dc"
+    },
+    {
+      "path": "assets/animations/Hatsuki_IdleGentleSway.rbxmx",
+      "bytes": 23741,
+      "sha256_short": "bc6b484aededb3bb"
     },
     {
       "path": "assets/animations/Hatsuki_LanternHold.rbxmx",
       "bytes": 15986,
-      "sha256_short": "e65fd3a2bd226b8b"
+      "sha256_short": "7480227929ff56e2"
+    },
+    {
+      "path": "assets/animations/Hatsuki_LookRainSky.rbxmx",
+      "bytes": 23735,
+      "sha256_short": "e59693cc22ef74a3"
     },
     {
       "path": "assets/animations/Hatsuki_LookStars.rbxmx",
       "bytes": 15987,
-      "sha256_short": "c7c139e3e4ad83f0"
+      "sha256_short": "1d5336aa735e6e77"
     },
     {
       "path": "assets/animations/Hatsuki_PointHorizon.rbxmx",
       "bytes": 23745,
-      "sha256_short": "cc0c028e67e4f456"
+      "sha256_short": "73178736be8c29b6"
     },
     {
       "path": "assets/animations/Hatsuki_ProposalBreath.rbxmx",
       "bytes": 23740,
-      "sha256_short": "16194ac7154a2a32"
+      "sha256_short": "3a01dfb89b492085"
     },
     {
       "path": "assets/animations/Hatsuki_ProposalKneel.rbxmx",
       "bytes": 23740,
-      "sha256_short": "e6b1e55738ab4df2"
+      "sha256_short": "3a98fa580587ba18"
     },
     {
       "path": "assets/animations/Hatsuki_ProposalOfferRing.rbxmx",
       "bytes": 15996,
-      "sha256_short": "76e80b5dede40f4b"
+      "sha256_short": "a57a63cc962f9f80"
     },
     {
       "path": "assets/animations/Hatsuki_Run.rbxmx",
-      "bytes": 23733,
-      "sha256_short": "00600d05f2a79b30"
+      "bytes": 70276,
+      "sha256_short": "37aecc82d89c2da2"
+    },
+    {
+      "path": "assets/animations/Hatsuki_ShyRubNeck.rbxmx",
+      "bytes": 23736,
+      "sha256_short": "aab7569d0f70b85c"
     },
     {
       "path": "assets/animations/Hatsuki_SitRelax.rbxmx",
       "bytes": 15987,
-      "sha256_short": "116c2db415f63f37"
+      "sha256_short": "1d1f9a09b183a2a7"
     },
     {
       "path": "assets/animations/Hatsuki_SurpriseHeart.rbxmx",
       "bytes": 15990,
-      "sha256_short": "55e08d3a32c50632"
+      "sha256_short": "1e655e252390415b"
     },
     {
       "path": "assets/animations/Hatsuki_TalkGesture.rbxmx",
       "bytes": 23743,
-      "sha256_short": "cf8747869866a904"
+      "sha256_short": "8d80eaaf65ec8f69"
     },
     {
       "path": "assets/animations/Hatsuki_Walk.rbxmx",
-      "bytes": 23731,
-      "sha256_short": "28d2212b6211e498"
+      "bytes": 70277,
+      "sha256_short": "fedb02d7e6650e51"
     },
     {
       "path": "assets/animations/Hatsuki_Wave.rbxmx",
       "bytes": 31485,
-      "sha256_short": "10442dd9ae955c64"
+      "sha256_short": "dd36239ca338a113"
     },
     {
       "path": "assets/animations/NPC_Greet.rbxmx",
       "bytes": 23729,
-      "sha256_short": "d39f25dbc75e7138"
+      "sha256_short": "820607e16989aecc"
     },
     {
       "path": "assets/animations/NPC_Idle.rbxmx",
       "bytes": 23724,
-      "sha256_short": "aa7df56131e94b08"
+      "sha256_short": "1c8cd5ac0d9ae023"
     },
     {
       "path": "assets/animations/NPC_LanternWatch.rbxmx",
       "bytes": 15984,
-      "sha256_short": "e3b0e0f68668df26"
+      "sha256_short": "c951a926baab1568"
     },
     {
       "path": "assets/animations/NPC_MerchantTend.rbxmx",
       "bytes": 15984,
-      "sha256_short": "c631d89eaafc75f7"
+      "sha256_short": "3334b03a475978d0"
     },
     {
       "path": "assets/animations/NPC_PlayMusic.rbxmx",
       "bytes": 15980,
-      "sha256_short": "530d346fbf561853"
+      "sha256_short": "f560c0d06328a07a"
     },
     {
       "path": "assets/animations/NPC_ReadBook.rbxmx",
       "bytes": 15984,
-      "sha256_short": "6b0d5cd63d91e639"
+      "sha256_short": "921e60033272608a"
+    },
+    {
+      "path": "assets/animations/Player_Celebrate.rbxmx",
+      "bytes": 23736,
+      "sha256_short": "37a282e5074cc6aa"
     },
     {
       "path": "assets/animations/Player_Climb.rbxmx",
       "bytes": 23726,
-      "sha256_short": "88e236fcfd0b64f1"
+      "sha256_short": "1052a07fe96d8b95"
     },
     {
       "path": "assets/animations/Player_CookStir.rbxmx",
       "bytes": 23734,
-      "sha256_short": "252729f6422ab2af"
+      "sha256_short": "cbaeb84183f21c93"
     },
     {
       "path": "assets/animations/Player_Fall.rbxmx",
       "bytes": 15980,
-      "sha256_short": "bb3bf9057e4917ac"
+      "sha256_short": "e04fe83168730921"
     },
     {
       "path": "assets/animations/Player_FishCast.rbxmx",
       "bytes": 23732,
-      "sha256_short": "1c339ae6489f40bf"
+      "sha256_short": "83d23efd6a553726"
     },
     {
       "path": "assets/animations/Player_FishReel.rbxmx",
       "bytes": 23730,
-      "sha256_short": "846eb485e39342b4"
+      "sha256_short": "200c2851d745020c"
     },
     {
       "path": "assets/animations/Player_GardenWater.rbxmx",
       "bytes": 23738,
-      "sha256_short": "68f4801312cbd4b6"
+      "sha256_short": "bc2a4e413dbc1294"
+    },
+    {
+      "path": "assets/animations/Player_HoldLantern.rbxmx",
+      "bytes": 15985,
+      "sha256_short": "67262fe1070532c3"
     },
     {
       "path": "assets/animations/Player_Idle.rbxmx",
       "bytes": 23732,
-      "sha256_short": "b7af8cddf54cc8e3"
+      "sha256_short": "88416879970c6c36"
+    },
+    {
+      "path": "assets/animations/Player_IdleBreathing.rbxmx",
+      "bytes": 23735,
+      "sha256_short": "3c7653e04bab646b"
+    },
+    {
+      "path": "assets/animations/Player_IdleLookAround.rbxmx",
+      "bytes": 31487,
+      "sha256_short": "f05fdb3214ca5700"
     },
     {
       "path": "assets/animations/Player_Interact.rbxmx",
       "bytes": 23732,
-      "sha256_short": "10fdc282a10a91e1"
+      "sha256_short": "e4dd5f0443a46a40"
     },
     {
       "path": "assets/animations/Player_Jump.rbxmx",
-      "bytes": 15980,
-      "sha256_short": "04661caa436bcbf6"
+      "bytes": 15982,
+      "sha256_short": "e0a7bba5122a9ff0"
+    },
+    {
+      "path": "assets/animations/Player_LandSoft.rbxmx",
+      "bytes": 15983,
+      "sha256_short": "2cda506876f92761"
+    },
+    {
+      "path": "assets/animations/Player_OpenDoor.rbxmx",
+      "bytes": 23732,
+      "sha256_short": "0a0da89251e3969a"
     },
     {
       "path": "assets/animations/Player_PickFlower.rbxmx",
-      "bytes": 23734,
-      "sha256_short": "0059048870903f90"
+      "bytes": 23735,
+      "sha256_short": "c6084e9106a5b7a2"
     },
     {
       "path": "assets/animations/Player_ProposalHandHeart.rbxmx",
       "bytes": 15991,
-      "sha256_short": "2c4e56974c53b189"
+      "sha256_short": "a167f82ec66dc748"
+    },
+    {
+      "path": "assets/animations/Player_ReadLetter.rbxmx",
+      "bytes": 15989,
+      "sha256_short": "94bef95c0b707feb"
     },
     {
       "path": "assets/animations/Player_Run.rbxmx",
-      "bytes": 23732,
-      "sha256_short": "1e02ba9c8d059fad"
+      "bytes": 70275,
+      "sha256_short": "27d5a5376b51ba3f"
     },
     {
       "path": "assets/animations/Player_Sit.rbxmx",
       "bytes": 15980,
-      "sha256_short": "56bbd21ed8b827a3"
+      "sha256_short": "d2318509f0e24f16"
     },
     {
       "path": "assets/animations/Player_Swim.rbxmx",
       "bytes": 23732,
-      "sha256_short": "87b00d2807b9f034"
+      "sha256_short": "130404298987abfe"
+    },
+    {
+      "path": "assets/animations/Player_TakePhoto.rbxmx",
+      "bytes": 23733,
+      "sha256_short": "3ae9aa70c636b134"
     },
     {
       "path": "assets/animations/Player_Walk.rbxmx",
-      "bytes": 23730,
-      "sha256_short": "5f5f3144ddbb5669"
+      "bytes": 70276,
+      "sha256_short": "c49628d9eb32cdc0"
     },
     {
       "path": "assets/animations/Sync_Embrace_A.rbxmx",
       "bytes": 15986,
-      "sha256_short": "449850b0524618b0"
+      "sha256_short": "aeeebb2337c3b059"
     },
     {
       "path": "assets/animations/Sync_Embrace_B.rbxmx",
       "bytes": 15987,
-      "sha256_short": "39abe8e939fb2029"
+      "sha256_short": "2ef94f6b2683a6b5"
     },
     {
       "path": "assets/animations/Sync_GiveTulip_A.rbxmx",
       "bytes": 15985,
-      "sha256_short": "9fda28f2a88f2bbd"
+      "sha256_short": "ca86992eec0f182b"
     },
     {
       "path": "assets/animations/Sync_GiveTulip_B.rbxmx",
       "bytes": 15987,
-      "sha256_short": "8da3b8680ad22083"
+      "sha256_short": "e46a13b45b40753a"
     },
     {
       "path": "assets/animations/Sync_HoldHands_A.rbxmx",
       "bytes": 15984,
-      "sha256_short": "0fad89d2eb491a54"
+      "sha256_short": "d1546e91678d3a3a"
     },
     {
       "path": "assets/animations/Sync_HoldHands_B.rbxmx",
       "bytes": 15985,
-      "sha256_short": "d3c91432a242b727"
+      "sha256_short": "82af8ddd7632f781"
+    },
+    {
+      "path": "assets/animations/Sync_ShareUmbrella_A.rbxmx",
+      "bytes": 15987,
+      "sha256_short": "d774a0172c8c7d32"
+    },
+    {
+      "path": "assets/animations/Sync_ShareUmbrella_B.rbxmx",
+      "bytes": 15991,
+      "sha256_short": "49dc0dda5aca32fb"
     },
     {
       "path": "assets/animations/Sync_SitTogether_A.rbxmx",
       "bytes": 15991,
-      "sha256_short": "f4e80056e78f88fd"
+      "sha256_short": "113e268260d0fee5"
     },
     {
       "path": "assets/animations/Sync_SitTogether_B.rbxmx",
       "bytes": 15989,
-      "sha256_short": "d6cf2af044be63bf"
+      "sha256_short": "c17000558430d68e"
     },
     {
       "path": "assets/animations/Sync_Stargaze_A.rbxmx",
       "bytes": 15983,
-      "sha256_short": "014deb33956182b3"
+      "sha256_short": "e55348da69e83bdb"
     },
     {
       "path": "assets/animations/Sync_Stargaze_B.rbxmx",
       "bytes": 15984,
-      "sha256_short": "c4367cdb12284e2c"
+      "sha256_short": "3accd3e33e70c2e2"
+    },
+    {
+      "path": "assets/animations/Sync_WalkSideBySide_A.rbxmx",
+      "bytes": 23741,
+      "sha256_short": "41b4561d4d82f186"
+    },
+    {
+      "path": "assets/animations/Sync_WalkSideBySide_B.rbxmx",
+      "bytes": 23738,
+      "sha256_short": "d46e46ea964b40a3"
     }
   ],
   "textures_png": [

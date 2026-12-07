@@ -20,6 +20,10 @@ local MAX_RETRIES = 4
 local DataService = {}
 DataService._profiles = {} :: { [number]: { [string]: any } }
 DataService._dirty = {} :: { [number]: boolean }
+DataService._revision = {} :: { [number]: number }
+DataService._loading = {} :: { [number]: boolean }
+DataService._saving = {} :: { [number]: boolean }
+DataService._loadFailed = {} :: { [number]: boolean }
 DataService._rateBuckets = {} :: { [number]: { [string]: { Count: number, ResetAt: number } } }
 DataService._studioMemoryStore = {} :: { [string]: any }
 DataService._useFallbackMemory = false
@@ -71,10 +75,13 @@ function DataService.CreateDefaultProfile(): { [string]: any }
             Dish_SakuraHoneyTea = 1,
         },
 
+        Expeditions = {}, -- [trailId] = { NextStep, CompletedAt }
+        DiscoveredStories = {}, -- region-specific discoveries, keyed by stable ID
         CollectedWorldNodes = {}, -- [collectibleId] = true (anti-duplicate!)
         SolvedPuzzles = {}, -- [puzzleId] = true
         ReadLoreBooks = {}, -- [bookId] = true
         CaughtFishSpecies = {}, -- [itemId] = { Count = n, MaxKg = w }
+        CaughtFishRegions = {}, -- [regionId] = number of catches since regional tracking began
         CookedRecipeCounts = {}, -- [recipeId] = n
         TotalHarvestedFlowers = 0,
         TotalBondMoments = 0,
@@ -83,6 +90,8 @@ function DataService.CreateDefaultProfile(): { [string]: any }
             ForgottenGarden = true,
         },
         LastRegion = "ForgottenGarden",
+        FountainWishMade = false,
+        Constellations = {}, -- completed stargazing sites
 
         UnlockedCinematics = {
             Cine_Ch01_Awakening = true,
@@ -92,8 +101,7 @@ function DataService.CreateDefaultProfile(): { [string]: any }
 
         GardenPlots = {
             -- 8 plots outside Starlight Cottage
-            [1] = { SeedId = "Seed_PurpleTulip", PlantedAt = 0, Watered = true, Ready = true },
-            [2] = nil, [3] = nil, [4] = nil, [5] = nil, [6] = nil, [7] = nil, [8] = nil,
+            ["1"] = { SeedId = "Seed_PurpleTulip", PlantedAt = 0, Watered = true, Ready = true },
         },
 
         HomeState = {
@@ -106,6 +114,7 @@ function DataService.CreateDefaultProfile(): { [string]: any }
         MountUnlocked = false,
 
         PhotoAlbum = {}, -- up to 24 saved compositions
+        PhotoRewardedRegions = {}, -- one discovery bonus per region
 
         Anniversary = {
             RoomUnlocked = false,
@@ -155,6 +164,13 @@ function DataService.MigrateProfile(raw: any): { [string]: any }
     end
 
     reconcile(raw, defaults)
+    -- Sparse plots are a string-keyed dictionary, not a sparse DataStore array.
+    for i = 1, 8 do
+        if raw.GardenPlots[i] ~= nil then
+            if raw.GardenPlots[tostring(i)] == nil then raw.GardenPlots[tostring(i)] = raw.GardenPlots[i] end
+            raw.GardenPlots[i] = nil
+        end
+    end
     if (tonumber(raw.SaveVersion) or 1) < CURRENT_SCHEMA_VERSION then
         -- v1 -> v2 migration ensures ForgottenGarden & Ch1 cinematic are unlocked
         raw.UnlockedRegions = raw.UnlockedRegions or {}
@@ -222,6 +238,12 @@ function DataService.CheckRateLimit(player: Player, endpointName: string): boole
 end
 
 function DataService.LoadPlayer(player: Player): ({ [string]: any }, boolean)
+    local uid = player.UserId
+    while DataService._loading[uid] do task.wait() end
+    if DataService._profiles[uid] then
+        return DataService._profiles[uid], not DataService._loadFailed[uid] and not DataService._useFallbackMemory
+    end
+    DataService._loading[uid] = true
     local key = "Player_" .. tostring(player.UserId)
     local loadedData: any = nil
     local usedCloud = false
@@ -236,9 +258,8 @@ function DataService.LoadPlayer(player: Player): ({ [string]: any }, boolean)
                 usedCloud = true
                 break
             else
-                if string.find(tostring(res), "StudioAccessToApisNotAllowed", 1, true)
-                    or string.find(tostring(res), "403", 1, true)
-                    or string.find(tostring(res), "502", 1, true) then
+                if RunService:IsStudio() and (string.find(tostring(res), "StudioAccessToApisNotAllowed", 1, true)
+                    or string.find(tostring(res), "403", 1, true)) then
                     DataService._useFallbackMemory = true
                     loadedData = DataService._studioMemoryStore[key]
                     break
@@ -250,9 +271,16 @@ function DataService.LoadPlayer(player: Player): ({ [string]: any }, boolean)
         loadedData = DataService._studioMemoryStore[key]
     end
 
+    if not usedCloud and not DataService._useFallbackMemory then
+        -- Never overwrite an existing cloud save after a failed read.
+        DataService._loadFailed[uid] = true
+        warn("[Asteria DataService] Read failed; cloud writes disabled for this session:", player.Name)
+    end
     local profile = DataService.MigrateProfile(loadedData)
-    DataService._profiles[player.UserId] = profile
-    DataService._dirty[player.UserId] = false
+    DataService._profiles[uid] = profile
+    DataService._dirty[uid] = false
+    DataService._revision[uid] = 0
+    DataService._loading[uid] = nil
     return profile, usedCloud
 end
 
@@ -263,6 +291,7 @@ end
 function DataService.MarkDirty(player: Player)
     if DataService._profiles[player.UserId] then
         DataService._dirty[player.UserId] = true
+        DataService._revision[player.UserId] = (DataService._revision[player.UserId] or 0) + 1
     end
 end
 
@@ -272,6 +301,11 @@ function DataService.SavePlayer(player: Player): boolean
         return false
     end
 
+    local uid = player.UserId
+    if DataService._loadFailed[uid] then return false end
+    while DataService._saving[uid] do task.wait() end
+    DataService._saving[uid] = true
+    local revision = DataService._revision[uid] or 0
     profile.UpdatedAt = os.time()
     local snapshot = deepCopy(profile)
     -- Strip transient runtime buffs before persisting
@@ -288,30 +322,36 @@ function DataService.SavePlayer(player: Player): boolean
                 end)
             end)
             if ok then
-                DataService._dirty[player.UserId] = false
+                if DataService._revision[uid] == revision then DataService._dirty[uid] = false end
+                DataService._saving[uid] = nil
                 return true
             else
-                if string.find(tostring(err), "StudioAccessToApisNotAllowed", 1, true)
-                    or string.find(tostring(err), "403", 1, true) then
+                if RunService:IsStudio() and (string.find(tostring(err), "StudioAccessToApisNotAllowed", 1, true)
+                    or string.find(tostring(err), "403", 1, true)) then
                     DataService._useFallbackMemory = true
-                    DataService._dirty[player.UserId] = false
-                    return true
+                    if DataService._revision[uid] == revision then DataService._dirty[uid] = false end
+                    DataService._saving[uid] = nil
+                    return false
                 end
                 task.wait(0.75 * (2 ^ (attempt - 1)))
             end
         end
         warn("[Asteria DataService] Cloud save retries exhausted for", player.Name)
+        DataService._saving[uid] = nil
         return false
     end
 
-    DataService._dirty[player.UserId] = false
-    return true
+    if DataService._revision[uid] == revision then DataService._dirty[uid] = false end
+    DataService._saving[uid] = nil
+    return false -- session memory is not durable cloud persistence
 end
 
 function DataService.CleanupPlayer(player: Player)
     DataService.SavePlayer(player)
     DataService._profiles[player.UserId] = nil
     DataService._dirty[player.UserId] = nil
+    DataService._revision[player.UserId] = nil
+    DataService._loadFailed[player.UserId] = nil
     DataService._rateBuckets[player.UserId] = nil
 end
 

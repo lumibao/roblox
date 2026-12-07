@@ -12,6 +12,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local RemoteProtocol = require(Shared:WaitForChild("RemoteProtocol"))
 local WorldData = require(Shared:WaitForChild("WorldData"))
 local DialogueData = require(Shared:WaitForChild("DialogueData"))
+local DiscoveryData = require(Shared:WaitForChild("DiscoveryData"))
 
 local Services = script.Parent:WaitForChild("Services")
 local DataService = require(Services:WaitForChild("DataService"))
@@ -21,6 +22,10 @@ local HatsukiServerService = require(Services:WaitForChild("HatsukiServerService
 local ActivityService = require(Services:WaitForChild("ActivityService"))
 local HomeAndMountService = require(Services:WaitForChild("HomeAndMountService"))
 local WeatherTimeService = require(Services:WaitForChild("WeatherTimeService"))
+local ExpeditionService = require(Services:WaitForChild("ExpeditionService"))
+local AbilityService = require(Services:WaitForChild("AbilityService"))
+local StargazingService = require(Services:WaitForChild("StargazingService"))
+local FishingSessionService = require(Services:WaitForChild("FishingSessionService"))
 
 -- 1. Create or bind Remotes Folder in ReplicatedStorage
 local remotesFolder = ReplicatedStorage:FindFirstChild(RemoteProtocol.FolderName) :: Folder?
@@ -116,6 +121,11 @@ RF.StartOrContinueGame.OnServerInvoke = function(player: Player, mode: any, cust
     ActivityService.RefreshWorldGardenPlots(profile)
     HomeAndMountService.ApplyHomeToWorkspace(profile)
     QuestAndStoryService.PushState(player)
+    if DataService._loadFailed[player.UserId] then
+        QuestAndStoryService.Notify(player, "Save unavailable", "Your cloud save could not be loaded. This session will not overwrite it; progress cannot be saved now.", "Warning")
+    elseif DataService._useFallbackMemory then
+        QuestAndStoryService.Notify(player, "Session-only progress", "Cloud saving is unavailable in Studio. Progress will not persist after this session.", "Warning")
+    end
 
     if isFirstStart or mode == "NewGame" then
         task.delay(0.5, function()
@@ -159,12 +169,25 @@ RF.InteractAction.OnServerInvoke = function(player: Player, kind: any, targetId:
     if not DataService.CheckRateLimit(player, "InteractAction") then
         return false, "Slow down a little!"
     end
-    local k = tostring(kind or "")
-    local tid = tostring(targetId or "")
+    if type(kind) ~= "string" or type(targetId) ~= "string" or #kind > 40 or #targetId > 80 then
+        return false, "Invalid interaction."
+    end
+    local k = kind
+    local tid = targetId
+    local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+    local position = if root and root:IsA("BasePart") then root.Position else nil
 
     if k == "TalkNPC" then
+        local world = Workspace:FindFirstChild("AsteriaWorld")
+        local npc = if tid == "Hatsuki" then HatsukiServerService.GetHatsukiModel() else world and world:FindFirstChild("NPCs") and world.NPCs:FindFirstChild(tid)
+        local npcRoot = npc and npc:FindFirstChild("HumanoidRootPart")
+        if not position or not npcRoot or not npcRoot:IsA("BasePart") or (position - npcRoot.Position).Magnitude > 30 then
+            return false, "Move closer to this character."
+        end
         QuestAndStoryService.RecordProgress(player, "TalkNPC", tid, 1)
-        if extra == "TriggerFinale" then
+        local profile = DataService.GetProfile(player)
+        if extra == "TriggerFinale" and tid == "Hatsuki" and profile and profile.CurrentChapter == 10
+            and (position - Vector3.new(0, 362, -2645)).Magnitude <= 100 then
             QuestAndStoryService.TriggerCinematic(player, "Cine_Ch10_GrandFinale")
         end
         return true, "Spoke with " .. tid
@@ -183,12 +206,22 @@ RF.InteractAction.OnServerInvoke = function(player: Player, kind: any, targetId:
         QuestAndStoryService.RecordProgress(player, "ReadBook", tid, 1)
         return true, book
     elseif k == "VisitLandmark" then
-        QuestAndStoryService.RecordProgress(player, "VisitLandmark", tid, 1)
-        return true, "Discovered " .. tid
+        local profile = DataService.GetProfile(player)
+        if not profile or not position then return false, "Character not ready." end
+        for regionId, region in pairs(WorldData.Regions) do
+            for _, landmark in ipairs(region.Landmarks) do
+                if landmark.Id == tid and profile.UnlockedRegions[regionId] and (position - landmark.Position).Magnitude <= 80 then
+                    QuestAndStoryService.RecordProgress(player, "VisitLandmark", tid, 1)
+                    return true, "Discovered " .. tid
+                end
+            end
+        end
+        return false, "Move closer to an unlocked landmark."
     elseif k == "VisitRegion" then
         if WorldData.Regions[tid] then
             local profile = DataService.GetProfile(player)
-            if profile and profile.UnlockedRegions[tid] then
+            if profile and position and profile.UnlockedRegions[tid] and WorldData.GetRegionAtPosition(position) == tid
+                and (position - WorldData.Regions[tid].Center).Magnitude <= WorldData.Regions[tid].Radius then
                 profile.LastRegion = tid
                 DataService.MarkDirty(player)
                 QuestAndStoryService.RecordProgress(player, "VisitRegion", tid, 1)
@@ -198,14 +231,60 @@ RF.InteractAction.OnServerInvoke = function(player: Player, kind: any, targetId:
         return false, "Region locked."
     elseif k == "WishingFountain" then
         local profile = DataService.GetProfile(player)
-        if profile then
-            profile.Stardust = (tonumber(profile.Stardust) or 0) + 15
-            DataService.MarkDirty(player)
-            QuestAndStoryService.PushState(player)
+        local fountain = Vector3.new(980, 27, -120)
+        if not profile or not position or not profile.UnlockedRegions.Lunaria or (position - fountain).Magnitude > 35 then
+            return false, "Move closer to Lunaria's fountain."
         end
+        if profile.FountainWishMade then return true, "Your wish still shimmers in the fountain." end
+        profile.FountainWishMade = true
+        profile.Stardust = (tonumber(profile.Stardust) or 0) + 15
+        DataService.MarkDirty(player)
+        QuestAndStoryService.PushState(player)
         return true, "You cast a starlight wish into Lunaria's fountain! (+15 Stardust)"
     end
     return false, "Unknown interaction."
+end
+
+RF.DiscoveryAction.OnServerInvoke = function(player: Player, discoveryId: any)
+    if not DataService.CheckRateLimit(player, "DiscoveryAction") or type(discoveryId) ~= "string" then
+        return false, "Please wait before inspecting another story."
+    end
+    local profile = DataService.GetProfile(player)
+    if not profile then return false, "Profile unavailable." end
+    local found = nil
+    for _, entry in ipairs(DiscoveryData) do
+        if entry.Id == discoveryId then found = entry; break end
+    end
+    if not found then return false, "Unknown discovery." end
+    local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+    if not root or not root:IsA("BasePart") or (root.Position - found.Position).Magnitude > 20 then
+        return false, "Move closer to inspect this story."
+    end
+    if not profile.UnlockedRegions[found.RegionId] then return false, "This region has not yet been unlocked." end
+    profile.DiscoveredStories = profile.DiscoveredStories or {}
+    local first = not profile.DiscoveredStories[found.Id]
+    if first then
+        profile.DiscoveredStories[found.Id] = true
+        profile.Stardust = (tonumber(profile.Stardust) or 0) + found.Reward
+        DataService.MarkDirty(player)
+        QuestAndStoryService.RecordProgress(player, "DiscoverStory", found.Id, 1)
+    end
+    return true, { Title = found.Title, Body = found.Body, FirstVisit = first, Reward = if first then found.Reward else 0 }
+end
+
+RF.ExpeditionAction.OnServerInvoke = function(player: Player, routeId: any, step: any)
+    if not DataService.CheckRateLimit(player, "ExpeditionAction") then return false, "Please wait a moment." end
+    return ExpeditionService.Inspect(player, routeId, step)
+end
+
+RF.StargazingAction.OnServerInvoke = function(player: Player, siteId: any, choice: any)
+    if not DataService.CheckRateLimit(player, "StargazingAction") then return false, "Please wait a moment." end
+    return StargazingService.Solve(player, siteId, choice)
+end
+
+RF.CastAbility.OnServerInvoke = function(player: Player, abilityId: any)
+    if not DataService.CheckRateLimit(player, "CastAbility") then return false, "Please wait a moment." end
+    return AbilityService.Cast(player, abilityId)
 end
 
 RF.GardenAction.OnServerInvoke = function(player: Player, action: any, plotIndex: any, seedId: any)
@@ -215,11 +294,11 @@ RF.GardenAction.OnServerInvoke = function(player: Player, action: any, plotIndex
     return ActivityService.HandleGardenAction(player, tostring(action or ""), tonumber(plotIndex) or 1, if seedId then tostring(seedId) else nil)
 end
 
-RF.FishingAction.OnServerInvoke = function(player: Player, spotRegionId: any, precision: any)
+RF.FishingAction.OnServerInvoke = function(player: Player, action: any, argument: any)
     if not DataService.CheckRateLimit(player, "FishingAction") then
         return false, "Please wait before casting again.", nil
     end
-    return ActivityService.HandleFishingAction(player, tostring(spotRegionId or "ForgottenGarden"), tonumber(precision) or 0.5)
+    return FishingSessionService.Handle(player, action, argument)
 end
 
 RF.CookingAction.OnServerInvoke = function(player: Player, recipeId: any)
@@ -300,7 +379,7 @@ RF.ManualSave.OnServerInvoke = function(player: Player)
         return false, "Recently saved—please wait a few seconds."
     end
     local ok = DataService.SavePlayer(player)
-    return ok, if ok then "Progress saved!" else "Saved locally to session."
+    return ok, if ok then "Progress saved!" else "Cloud save unavailable; progress may be lost when this session ends."
 end
 
 -- 4. Bind RemoteEvents
@@ -344,11 +423,10 @@ RE.CinematicCompleted.OnServerEvent:Connect(function(player: Player, cinematicId
     if not DataService.CheckRateLimit(player, "CinematicCompleted") then
         return
     end
+    -- Completion is informational only. Unlocks are granted by server progression,
+    -- never by a client claiming to have watched an arbitrary cinematic.
     local profile = DataService.GetProfile(player)
-    if profile and type(cinematicId) == "string" then
-        profile.UnlockedCinematics[cinematicId] = true
-        DataService.MarkDirty(player)
-    end
+    if not profile or type(cinematicId) ~= "string" or not profile.UnlockedCinematics[cinematicId] then return end
 end)
 
 -- 5. Player Join / Character Spawn / Departure Lifecycle
@@ -382,11 +460,9 @@ Players.PlayerAdded:Connect(onPlayerAdded)
 
 Players.PlayerRemoving:Connect(function(player)
     HomeAndMountService.CleanupPlayer(player)
+    QuestAndStoryService._puzzleInputs[player.UserId] = nil
+    QuestAndStoryService._puzzleToggles[player.UserId] = nil
     DataService.CleanupPlayer(player)
 end)
 
--- Connect World ProximityPrompts placed during Studio .rbxlx build for seamless server-side backup triggers
-local worldFolder = Workspace:FindFirstChild("AsteriaWorld")
-if worldFolder then
-    worldFolder.DescendantAdded:Connect(function() end)
-end
+

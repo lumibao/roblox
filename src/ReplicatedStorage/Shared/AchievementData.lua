@@ -40,6 +40,10 @@ local AchievementData = {
     { Id = "Ach_HandInHand", Title = "Never Walking Alone", Description = "Share a synchronized moment (hold hands, hug, or stargaze) with Hatsuki.", Stardust = 150, Category = "Bond" },
     { Id = "Ach_Inseparable", Title = "Heartbeats in Harmony", Description = "Experience 6 synchronized moments with Hatsuki across Asteria.", Stardust = 280, Category = "Bond" },
 
+    { Id = "Ach_SevenWaters", Title = "Across Seven Waters", Description = "Catch a fish in every fishing region, including the Promise Garden.", Stardust = 300, Category = "Exploration" },
+    { Id = "Ach_ConstellationAtlas", Title = "An Atlas of Eight Skies", Description = "Record all eight regional constellations.", Stardust = 250, Category = "Exploration" },
+    { Id = "Ach_RegionalStories", Title = "Keeper of Small Stories", Description = "Discover all eight regional stories.", Stardust = 300, Category = "Exploration" },
+
     -- EXPLORATION & COLLECTIBLES
     { Id = "Ach_PuzzleMaster", Title = "Architect of Constellations", Description = "Solve all 6 regional environmental puzzles.", Stardust = 350, Category = "Exploration" },
     { Id = "Ach_Collector20", Title = "Seeker of Starlight", Description = "Discover 20 world collectibles across the eight regions.", Stardust = 200, Category = "Exploration" },
