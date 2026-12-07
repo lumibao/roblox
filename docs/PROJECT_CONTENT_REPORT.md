@@ -9,6 +9,7 @@
 - Eight night-time stargazing stations, server-validated one-time rewards and a Star Atlas journal, plus two initial server-cooldown spells: Celestial Shield and Moonlight Dash. These additions require Studio playtesting; see the debugging report for precise scope.
 - A five-page editable anniversary letter, initial proposal presentation with choice, subtitle timeline, a 3D ring viewport, memory echoes and a keepsake interaction. The garden has blossom trees, tulips, a lake, gazebo, paths, lanterns and a bench interaction.
 - Source modules for dialogue, story and side quests, puzzles, collection, gardening, cooking, fishing, photography metadata, achievements, travel, companion interactions, weather, regional music definitions, UI and saving. These are existing systems plus targeted integration repairs; their full behavior still needs Studio testing.
+- Four updated multi-joint player/Hatsuki walk and run studies, with knee/ankle motion, a cached sequence sampler and locomotion state cleanup. They are not motion capture and visual quality remains untested in Studio.
 - 64 embedded keyframe sequences with matching standalone `.rbxmx` files. The 18 added in this update are authored simplified pose sequences; visual quality and playback are not Studio-verified.
 - Custom audio source files, including six generated voice recordings. These are not uploaded to Roblox and will not play as custom narration until the owner uploads them and configures IDs. The photo album stores composition metadata, not captured image files.
 

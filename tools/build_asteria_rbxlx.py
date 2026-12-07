@@ -36,6 +36,7 @@ from rbxlx_world_expansion import populate_world_expansion
 from regional_discoveries import write_registry, build_sites
 from regional_expeditions import write_registry as write_expeditions, build_markers
 from stargazing import write_registry as write_stargazing, build_sites as build_stargazing
+from locomotion_animations import locomotion_specs
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC_DIR = ROOT / "src"
@@ -232,6 +233,9 @@ def build_all_animations(df: DomFactory, rs_node: Node):
         ("Sync_WalkSideBySide_A", True, 3, [(0, {"LeftUpperLeg": (.4, 0, 0), "RightUpperLeg": (-.4, 0, 0), "RightUpperArm": (.35, 0, -.1)}), (.4, {"LeftUpperLeg": (-.4, 0, 0), "RightUpperLeg": (.4, 0, 0), "RightUpperArm": (.35, 0, -.1)}), (.8, {"LeftUpperLeg": (.4, 0, 0), "RightUpperLeg": (-.4, 0, 0), "RightUpperArm": (.35, 0, -.1)})]),
         ("Sync_WalkSideBySide_B", True, 3, [(0, {"LeftUpperLeg": (.4, 0, 0), "RightUpperLeg": (-.4, 0, 0), "LeftUpperArm": (.35, 0, .1)}), (.4, {"LeftUpperLeg": (-.4, 0, 0), "RightUpperLeg": (.4, 0, 0), "LeftUpperArm": (.35, 0, .1)}), (.8, {"LeftUpperLeg": (.4, 0, 0), "RightUpperLeg": (-.4, 0, 0), "LeftUpperArm": (.35, 0, .1)})]),
     ])
+    # Replace the four basic gait studies with multi-joint cycles.
+    gaits = locomotion_specs()
+    specs = [gaits.get(spec[0], spec) for spec in specs]
     for anim_id, looped, prio, kfs in specs:
         node = create_keyframe_sequence_node(df, kfs_folder, anim_id, looped, prio, kfs)
         export_rbxmx_file(node, ANIM_OUT_DIR / f"{anim_id}.rbxmx")

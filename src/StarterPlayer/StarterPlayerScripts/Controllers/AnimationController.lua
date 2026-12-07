@@ -3,13 +3,12 @@
     ASTERIA: THE WORLD I BUILT FOR YOU — THE PROMISE BEYOND THE STARS
     Complete Dual-Mode Character, Companion (Hatsuki), NPC, Expression, & Synchronized Pair Animation Controller
     ------------------------------------------------------------------------------------------------------------
-    - Registers real embedded `KeyframeSequence` assets via `KeyframeSequenceProvider` in Roblox Studio
-      AND runs a real-time `RunService.Stepped` hierarchical `Motor6D.Transform` Pose Evaluator that samples
-      the embedded `KeyframeSequence` instances directly, with smooth priority & weight crossfading so all 64
-      custom animations animate cleanly on R15 rigs in EVERY environment!
+    - Attempts Studio KeyframeSequence registration and can use published animation IDs.
+      A client-side Motor6D pose evaluator also samples embedded sequences with crossfades.
+      Playback quality and interaction with Roblox Animator require Studio testing.
     - Smooth Neck `LookAt` so Hatsuki naturally gazes at the player during dialogue and proposal scenes.
     - Synchronized paired/proposal choreography playback (ShareUmbrella, ProposalKneel, ProposalEmbrace...)
-      with network-safe alignment and zero teleport snapping.
+      with existing shared companion choreography (alignment requires playtesting).
     - Weather-reactive umbrella holding: Hatsuki raises his starlight umbrella when it rains.
 ]]
 
@@ -101,66 +100,60 @@ AnimationController._proposalActive = false
 -- KeyframeSequence Sampling (reads the real embedded pose data)
 -- ---------------------------------------------------------------------------
 
-local function easeAlpha(style: Enum.EasingStyle, direction: Enum.EasingDirection, alpha: number): number
-    local ok, result = pcall(function()
-        return TweenService:GetValue(alpha, style, direction)
-    end)
-    if ok and type(result) == "number" then
-        return result
-    end
-    -- Fallback: smoothstep
-    return alpha * alpha * (3 - 2 * alpha)
-end
+-- Cache pose timelines once per sequence. The previous evaluator recursively
+-- searched every keyframe for every motor on every frame.
+type PoseSample = { Time: number, Transform: CFrame, Style: any, Direction: any }
+type SequenceCache = { Duration: number, Joints: { [string]: { PoseSample } } }
+local sequenceCache: { [KeyframeSequence]: SequenceCache } = {}
 
-local function sampleKeyframeSequence(seq: KeyframeSequence, jointName: string, t: number): CFrame?
-    local keyframes = seq:GetChildren()
-    if #keyframes == 0 then
-        return nil
-    end
-
-    local prevKf: Keyframe? = nil
-    local nextKf: Keyframe? = nil
-    local prevPose: Pose? = nil
-    local nextPose: Pose? = nil
-
-    for _, child in ipairs(keyframes) do
-        if child:IsA("Keyframe") then
-            local kf = child :: Keyframe
-            local pose = kf:FindFirstChild(jointName, true)
-            if pose and pose:IsA("Pose") then
-                if kf.Time <= t and (not prevKf or kf.Time > prevKf.Time) then
-                    prevKf = kf
-                    prevPose = pose :: Pose
-                end
-                if kf.Time >= t and (not nextKf or kf.Time < nextKf.Time) then
-                    nextKf = kf
-                    nextPose = pose :: Pose
+local function getSequenceCache(seq: KeyframeSequence): SequenceCache
+    local cached = sequenceCache[seq]
+    if cached then return cached end
+    local created: SequenceCache = { Duration = 0, Joints = {} }
+    for _, item in ipairs(seq:GetChildren()) do
+        if item:IsA("Keyframe") then
+            created.Duration = math.max(created.Duration, item.Time)
+            for _, pose in ipairs(item:GetDescendants()) do
+                if pose:IsA("Pose") then
+                    local timeline = created.Joints[pose.Name]
+                    if not timeline then timeline = {}; created.Joints[pose.Name] = timeline end
+                    table.insert(timeline, { Time = item.Time, Transform = pose.CFrame, Style = pose.EasingStyle, Direction = pose.EasingDirection })
                 end
             end
         end
     end
+    for _, timeline in pairs(created.Joints) do table.sort(timeline, function(a, b) return a.Time < b.Time end) end
+    sequenceCache[seq] = created
+    return created
+end
 
-    if not prevPose and not nextPose then
+local function easeAlpha(style: any, direction: any, alpha: number): number
+    -- Pose easing enums differ from TweenService enums; map compatible names.
+    local ok, result = pcall(function()
+        local tweenStyle = Enum.EasingStyle[style.Name]
+        local tweenDirection = Enum.EasingDirection[direction.Name]
+        if tweenStyle and tweenDirection then return TweenService:GetValue(alpha, tweenStyle, tweenDirection) end
         return nil
-    end
-    if prevPose and not nextPose then
-        return (prevPose :: Pose).CFrame
-    end
-    if nextPose and not prevPose then
-        return (nextPose :: Pose).CFrame
-    end
+    end)
+    if ok and type(result) == "number" then return result end
+    return alpha * alpha * (3 - 2 * alpha)
+end
 
-    local p = prevPose :: Pose
-    local n = nextPose :: Pose
-    local pk = prevKf :: Keyframe
-    local nk = nextKf :: Keyframe
-    if math.abs(nk.Time - pk.Time) < 1e-4 then
-        return p.CFrame
+local function sampleKeyframeSequence(seq: KeyframeSequence, jointName: string, t: number): CFrame?
+    local timeline = getSequenceCache(seq).Joints[jointName]
+    if not timeline or #timeline == 0 then return nil end
+    if t <= timeline[1].Time then return timeline[1].Transform end
+    for index = 2, #timeline do
+        local nextPose = timeline[index]
+        if t <= nextPose.Time then
+            local prev = timeline[index - 1]
+            local span = nextPose.Time - prev.Time
+            if span <= 0 then return nextPose.Transform end
+            local alpha = math.clamp((t - prev.Time) / span, 0, 1)
+            return prev.Transform:Lerp(nextPose.Transform, easeAlpha(prev.Style, prev.Direction, alpha))
+        end
     end
-
-    local rawAlpha = math.clamp((t - pk.Time) / (nk.Time - pk.Time), 0, 1)
-    local smoothAlpha = easeAlpha(p.EasingStyle, p.EasingDirection, rawAlpha)
-    return p.CFrame:Lerp(n.CFrame, smoothAlpha)
+    return timeline[#timeline].Transform
 end
 
 local function collectMotors(model: Model): { [string]: Motor6D }
@@ -257,7 +250,8 @@ function AnimationController.PlayClipOnModel(model: Model, clipId: string, fadeT
             FadeRate = 1 / fade,
             PriorityOrder = rank,
             Looped = clip.Looped,
-            Duration = clip.Duration,
+            Duration = if AnimationController._keyframeSequences[clipId] and getSequenceCache(AnimationController._keyframeSequences[clipId]).Duration > 0
+                then getSequenceCache(AnimationController._keyframeSequences[clipId]).Duration else clip.Duration,
         }
     end
 
@@ -584,6 +578,12 @@ function AnimationController.Init(remotesFolder: Folder)
                     desiredLoco = "Player_Walk"
                 else
                     idleVariationTimer += dt
+                    -- The look-around is a one-shot, not an idle loop. Restore the
+                    -- base idle when it finishes instead of leaving the rig frozen.
+                    if idleVariationIndex == 3 and idleVariationTimer >= AnimationRegistry.Clips.Player_IdleLookAround.Duration then
+                        idleVariationIndex = 1
+                        idleVariationTimer = 0
+                    end
                     if idleVariationTimer > 11 then
                         idleVariationTimer = 0
                         idleVariationIndex = (idleVariationIndex % #IDLE_VARIATIONS) + 1
@@ -594,6 +594,9 @@ function AnimationController.Init(remotesFolder: Folder)
             end
 
             if desiredLoco ~= AnimationController._playerLocomotionState then
+                -- Locomotion clips span Idle, Movement and Action priorities;
+                -- fading only same-priority tracks leaves the old walk/run active.
+                AnimationController.StopClipOnModel(char, AnimationController._playerLocomotionState, 0.18)
                 AnimationController._playerLocomotionState = desiredLoco
                 AnimationController.PlayClipOnModel(char, desiredLoco, 0.18)
             end

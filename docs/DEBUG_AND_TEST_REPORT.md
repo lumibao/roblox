@@ -1,6 +1,14 @@
 # Expansion, debugging and test report
 
-## Latest update: fishing and regional atlas
+## Latest update: animation studies
+
+- Replaced the player and Hatsuki walk/run cycles with four nine-keyframe, multi-joint R15 studies, including knees, ankles, torso and arm counter-swing. These are procedural/stylized authored poses, not motion capture; realistic appearance, foot contact and suitability require Studio review.
+- Fixed legacy knee pose names so jump and flower-pick knee motions are exported, ended previous locomotion tracks on state changes across animation priorities, restored idle after a one-shot look-around, cached sampled pose timelines and used authored keyframe durations. The cache fixture checks interpolation and reuse without the Roblox engine.
+- `python3 tools/test_animation_assets.py` runs five offline gait/export/contract checks. `node tools/test_animation_sampling.mjs` exercises cached sampling with mock poses. These do not test actual R15 playback or visual realism.
+- The existing controller can attempt both native Animator playback and procedural transforms; conflicts, crossfades, performance, multiplayer replication and camera/cinematic alignment still require Studio testing. Published animation IDs remain blank until uploaded; no IDs were invented.
+- The request for 100,000 additional lines is not reached; no filler was generated. See `SOURCE_METRICS.md` for the reproducible actual count.
+
+## Fishing and regional atlas
 
 - Fishing now uses server-created, one-use cast sessions. The server checks a living player, unlocked region and distance to the named fishing spot both when casting and reeling; it determines timing from the server clock instead of accepting a client-supplied precision score. Sessions expire, can be cancelled and are cleared when the player leaves. The UI draws the same timing curve using Roblox's synchronized server time. Network latency can affect perceived timing and needs real-device tuning; predictable timing does not prevent automated play or make the whole game exploit-proof.
 - The Promise Garden now has a shore fishing prompt, connecting its previously unreachable fish pool. Seven fishing regions have saved catch counts in the collection journal, a six-region side quest and a seven-region achievement. Existing catches cannot be attributed retrospectively, so regional counts start when this update is used.
@@ -38,6 +46,6 @@ These checks were executed in a sandbox without Roblox Studio. There was **no St
 - The companion is one shared server model. Follow movement uses pivots and terrain raycasts, not obstacle-aware pathfinding; multiple players can still contend for control. Companion behavior, animation, proposal blocking and respawns require Studio testing.
 - User-facing layouts use some fixed offsets, scaling and custom touch changes. Small-screen readability, portrait, safe areas and control overlap are not verified. Quality settings principally control local weather particle density, not comprehensive graphics presets.
 - Lore book, photo and other action flows still need further proximity and argument audits; fishing session checks do not prevent automated play. Do not consider the game exploit-secure. DataStore has failed-load write protection and local save serialization, but lacks cross-server session locking and conflict recovery. Test with backups in a private published experience.
-- Weather event placement is not terrain/navigation tested; it is shared and can spawn in an inaccessible spot. 88,025 instances, including 54,041 Parts and 26,546 SpecialMeshes, may perform poorly. Static counts are not a profiler; geometry reduction and mobile profiling remain priorities.
+- Weather event placement is not terrain/navigation tested; it is shared and can spawn in an inaccessible spot. 88,433 instances, including 54,041 Parts and 26,546 SpecialMeshes, may perform poorly. Static counts are not a profiler; geometry reduction and mobile profiling remain priorities.
 - Custom animation and audio sources exist, but published IDs/ownership, upload permissions, visual quality and synchronized playback are not established. No new asset IDs were invented. The proposal remains an initial cinematic rather than a verified complete requested sequence.
 - All eight new stargazing station coordinates, prompt access, gameplay and reward behavior require end-to-end Studio validation. The two spell effects need real physics, combat, touch and animation testing. The existing saving, dialogue, quests, inventories, world puzzles, photography, proposals and economy still need the same treatment.
