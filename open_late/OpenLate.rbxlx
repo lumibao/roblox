@@ -1778,6 +1778,7 @@ UiKit.Theme = {
 	Amber = rgb("#FFC46B"),
 	Purple = rgb("#A66BDD"),
 	Silver = rgb("#AAB4C3"),
+	Fog = rgb("#AAB4C3"),   -- the palette's Fog Silver, used for quiet captions
 	White = Color3.fromRGB(245, 248, 252),
 	Danger = Color3.fromRGB(255, 107, 107),
 	Good = Color3.fromRGB(122, 229, 160),
@@ -1787,6 +1788,9 @@ UiKit.Theme = {
 	FontMedium = Enum.Font.GothamMedium,
 	FontBold = Enum.Font.GothamBold,
 	FontMono = Enum.Font.Code,
+	-- Named roles from the type scale: display (heavy), numbers (monospaced).
+	FontBlack = Enum.Font.GothamBlack,
+	FontCode = Enum.Font.Code,
 
 	Small = 12,
 	Body = 14,
@@ -2612,6 +2616,15 @@ Config.Audio = {
 	{ id = "sfx_powerdown", soundId = 0, group = "sfx", label = "Power cutting out" },
 	{ id = "sfx_step", soundId = 0, group = "sfx", label = "Footsteps" },
 	{ id = "sfx_reward", soundId = 0, group = "sfx", label = "Reward chime" },
+	-- Cues the game already calls. Each one is silent until the Owner uploads a
+	-- sound and pastes its id; the call sites and volume groups are already wired.
+	{ id = "sfx_mystery", soundId = 0, group = "sfx", label = "Mystery beat" },
+	{ id = "sfx_bag", soundId = 0, group = "sfx", label = "Bagging product" },
+	{ id = "sfx_cook", soundId = 0, group = "sfx", label = "Food preparation" },
+	{ id = "sfx_coffee", soundId = 0, group = "sfx", label = "Coffee pouring" },
+	{ id = "sfx_fridge", soundId = 0, group = "sfx", label = "Fridge door and hum" },
+	{ id = "sfx_mop", soundId = 0, group = "sfx", label = "Mop on tile" },
+	{ id = "sfx_cctv", soundId = 0, group = "sfx", label = "CCTV static" },
 }
 
 Config.AudioById = {}
@@ -6050,6 +6063,8 @@ local order = {
 	"Props",
 	"Animation",
 	"Menu",
+	"Haunting",
+	"Inventory",
 	"Interact",
 	"Customers",
 	"Jobs",
@@ -6598,9 +6613,95 @@ local function labelFor(model)
 	return billboard
 end
 
+--[[
+	Per-NPC variation.
+
+	Identical customers reading identical labels is the fastest way to look
+	generated. Every rig gets a deterministic phase from its own name, so two
+	customers standing side by side sway on different beats and nobody has to be
+	randomly redesigned. Mysterious customers get a slower, deeper motion and,
+	every so often, turn to look at the player for a few seconds — the only time
+	this file moves an NPC on the client.
+]]
+local motion = {}
+
+local function profileFor(model)
+	local entry = motion[model]
+	if entry then
+		return entry
+	end
+	local seed = 0
+	for index = 1, #model.Name do
+		seed = (seed * 31 + string.byte(model.Name, index)) % 971
+	end
+	local head = model:FindFirstChild("Head")
+	entry = {
+		head = head and head:IsA("BasePart") and head or nil,
+		base = head and head:IsA("BasePart") and head.CFrame or nil,
+		phase = (seed % 100) / 100 * math.pi * 2,
+		speed = 0.55 + (seed % 7) / 20,
+		depth = 1 + (seed % 5) / 10,
+		mysterious = model:GetAttribute("MoMysterious") == true,
+		nextStare = os.clock() + 8 + (seed % 11),
+		staringUntil = 0,
+	}
+	if entry.mysterious then
+		entry.speed = entry.speed * 0.45
+		entry.depth = entry.depth * 1.4
+	end
+	motion[model] = entry
+	return entry
+end
+
+local function animateCustomers(delta)
+	if UiKit.ReducedMotion then
+		return
+	end
+	local root = Workspace:FindFirstChild("OpenLate")
+	local folder = root and root:FindFirstChild("StoreLayout")
+	local customers = folder and folder:FindFirstChild("Customers")
+	if not customers then
+		return
+	end
+	local character = player.Character
+	local mine = character and character:FindFirstChild("HumanoidRootPart")
+	local now = os.clock()
+	for _, model in ipairs(customers:GetChildren()) do
+		if model:IsA("Model") and model:GetAttribute("MoCustomer") then
+			local entry = profileFor(model)
+			local head = entry.head
+			if head and head.Parent and entry.base then
+				entry.phase = entry.phase + delta * entry.speed
+				local yaw = math.sin(entry.phase) * math.rad(9) * entry.depth
+				local pitch = math.sin(entry.phase * 1.7) * math.rad(3)
+				head.CFrame = entry.base * CFrame.Angles(pitch, yaw, 0)
+			end
+
+			-- Mysterious customers sometimes stop and face whoever is nearest.
+			if entry.mysterious and mine and model.PrimaryPart then
+				if now > entry.nextStare and now > entry.staringUntil then
+					local position = model.PrimaryPart.Position
+					if (position - mine.Position).Magnitude < 40 then
+						entry.staringUntil = now + 4
+						entry.nextStare = now + 16 + (entry.phase % 7)
+						model:PivotTo(CFrame.lookAt(position,
+							Vector3.new(mine.Position.X, position.Y, mine.Position.Z)))
+					end
+				end
+			end
+		end
+	end
+	for model in pairs(motion) do
+		if not model.Parent then
+			motion[model] = nil
+		end
+	end
+end
+
 function Customers.Init()
 	local accumulator = 0
 	RunService.Heartbeat:Connect(function(delta)
+		animateCustomers(delta)
 		accumulator = accumulator + delta
 		if accumulator < 0.5 then
 			return
@@ -6758,7 +6859,305 @@ end
 
 return Emotes
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBXAST0000441"><Properties><string name="Name">Hud</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="ModuleScript" referent="RBXAST0000441"><Properties><string name="Name">Haunting</string><ProtectedString name="Source"><![CDATA[--[[
+	Haunting.lua
+	The part of the night that watches you back.
+
+	The brief asks for atmosphere rather than jumpscares, so this controller is
+	deliberately slow: a beat arrives, the frame narrows, one line of text appears,
+	and it is gone before you can decide whether you read it correctly. Nothing
+	here screams, shakes the camera or spawns a monster.
+
+	Events are the server's (`EventChanged`); this file only dresses them. The one
+	world-space action, a customer turning to look at the player, moves a server
+	NPC and is cosmetic — the NPC's behaviour is still the server's.
+]]
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
+
+local UiKit = require(ReplicatedStorage.Modules.UiKit)
+local Net = require(ReplicatedStorage.Shared.Net)
+local Audio = require(script.Parent.Audio)
+
+local Haunting = {}
+
+local player = Players.LocalPlayer
+
+local state = {
+	gui = nil,
+	vignette = {},
+	beam = nil,
+	title = nil,
+	sub = nil,
+	dot = nil,
+	static = nil,
+	token = 0,
+	busy = false,
+}
+
+local BEATS = {
+	power_outage = { title = "the store holds its breath", sub = "somewhere behind you, a fridge stops humming" },
+	cctv_anomaly = { title = "camera three is showing an aisle nobody stocked", sub = "the timestamp reads tomorrow", cctv = true },
+	phone_call = { title = "the phone is ringing", sub = "the line was cut in 2009", ring = true },
+	strange_customer = { title = "somebody by the door has not blinked", sub = "", stare = true },
+	inspection = { title = "a clipboard appears at the glass", sub = "nobody is holding it" },
+	missing_delivery = { title = "the crates never arrived", sub = "the loading bay door is still locked" },
+	fridge_failure = { title = "something is dripping in aisle two", sub = "the light inside is still on" },
+}
+
+local function buildVignette(parent)
+	local function edge(name, size, position, rotation)
+		local frame = UiKit.frame(parent, {
+			name = name,
+			size = size,
+			position = position,
+			transparency = 1,
+			corner = false,
+			zindex = 2,
+		})
+		local gradient = Instance.new("UIGradient")
+		gradient.Rotation = rotation
+		gradient.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		gradient.Color = ColorSequence.new(Color3.fromRGB(6, 9, 16))
+		gradient.Parent = frame
+		return frame
+	end
+	return {
+		top = edge("VignetteTop", UDim2.new(1, 0, 0, 120), UDim2.new(0, 0, 0, 0), 90),
+		bottom = edge("VignetteBottom", UDim2.new(1, 0, 0, 160), UDim2.new(0, 0, 1, -160), 270),
+		left = edge("VignetteLeft", UDim2.new(0, 120, 1, 0), UDim2.new(0, 0, 0, 0), 0),
+		right = edge("VignetteRight", UDim2.new(0, 120, 1, 0), UDim2.new(1, -120, 0, 0), 180),
+	}
+end
+
+local function build()
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "MoHaunting"
+	gui.DisplayOrder = 32
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	UiKit.ApplyScreenGui(gui)
+	gui.Enabled = false
+
+	state.vignette = buildVignette(gui)
+
+	-- The letterbox: text sits just above a thin rule, low enough to never cover
+	-- the counter, high enough to read on a phone in landscape.
+	local beam = UiKit.frame(gui, {
+		name = "Beam",
+		size = UDim2.new(1, 0, 0, 96),
+		position = UDim2.new(0, 0, 1, -110),
+		transparency = 1,
+		corner = false,
+		zindex = 4,
+	})
+	local rule = UiKit.frame(beam, {
+		name = "Rule",
+		size = UDim2.new(0, 2, 1, -10),
+		position = UDim2.new(0, 32, 0, 5),
+		colour = UiKit.Theme.Cyan,
+		transparency = 0.2,
+		corner = false,
+		zindex = 5,
+	})
+	rule.Size = UDim2.new(0, 2, 1, -10)
+	state.title = UiKit.label(beam, {
+		name = "Title",
+		text = "",
+		size = UDim2.new(1, -80, 0, 24),
+		position = UDim2.new(0, 46, 0, 14),
+		textSize = 14,
+		font = UiKit.Theme.FontMedium,
+		colour = UiKit.Theme.White,
+		textWrapped = true,
+		zindex = 5,
+	})
+	state.sub = UiKit.label(beam, {
+		name = "Sub",
+		text = "",
+		size = UDim2.new(1, -80, 0, 20),
+		position = UDim2.new(0, 46, 0, 38),
+		textSize = 12,
+		colour = UiKit.Theme.Silver,
+		textWrapped = true,
+		zindex = 5,
+	})
+	state.dot = UiKit.frame(beam, {
+		name = "Ring",
+		size = UDim2.fromOffset(10, 10),
+		position = UDim2.new(0, 44, 0, 66),
+		colour = UiKit.Theme.Amber,
+		transparency = 1,
+		radius = UDim.new(1, 0),
+		zindex = 5,
+	})
+	state.beam = beam
+
+	local static = UiKit.frame(gui, {
+		name = "Static",
+		size = UDim2.fromScale(1, 1),
+		transparency = 1,
+		corner = false,
+		zindex = 3,
+	})
+	local gradient = Instance.new("UIGradient")
+	gradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(20, 26, 36)),
+		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(120, 140, 165)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(20, 26, 36)),
+	})
+	gradient.Rotation = 12
+	gradient.Parent = static
+	static.BackgroundColor3 = Color3.fromRGB(30, 38, 50)
+	static.Visible = false
+	state.static = static
+
+	state.gui = gui
+end
+
+local function setVisible(visible)
+	if not state.gui then
+		return
+	end
+	state.gui.Enabled = visible
+end
+
+local function stare()
+	local root = Workspace:FindFirstChild("OpenLate")
+	local folder = root and root:FindFirstChild("StoreLayout")
+	local customers = folder and folder:FindFirstChild("Customers")
+	if not customers then
+		return
+	end
+	local character = player.Character
+	local rootPart = character and character:FindFirstChild("HumanoidRootPart")
+	if not rootPart then
+		return
+	end
+	for _, model in ipairs(customers:GetChildren()) do
+		if model:IsA("Model") and model:GetAttribute("MoMysterious") and model.PrimaryPart then
+			local position = model.PrimaryPart.Position
+			if (position - rootPart.Position).Magnitude < 45 then
+				model:PivotTo(CFrame.lookAt(position, Vector3.new(rootPart.Position.X, position.Y, rootPart.Position.Z)))
+				task.delay(6, function()
+					if model.Parent then
+						local original = model:GetAttribute("MoFacing")
+						if original then
+							model:PivotTo(CFrame.lookAt(position, position + original))
+						end
+					end
+				end)
+				return
+			end
+		end
+	end
+end
+
+local function flickerStatic(duration, token)
+	if UiKit.ReducedMotion then
+		state.static.BackgroundTransparency = 0.82
+		task.delay(duration, function()
+			if state.token == token then
+				state.static.Visible = false
+			end
+		end)
+		return
+	end
+	state.static.Visible = true
+	local until_ = os.clock() + duration
+	task.spawn(function()
+		while os.clock() < until_ and state.token == token do
+			state.static.BackgroundTransparency = 0.72 + math.random() * 0.2
+			state.static.Rotation = 0
+			state.static.Position = UDim2.fromScale((math.random() - 0.5) * 0.01, (math.random() - 0.5) * 0.01)
+			task.wait(0.08 + math.random() * 0.12)
+		end
+		state.static.Visible = false
+	end)
+end
+
+-- One beat: narrow the frame, speak once, wait, let go.
+function Haunting.Beat(id, duration)
+	local beat = BEATS[id]
+	if not beat or not state.gui then
+		return
+	end
+	state.token = state.token + 1
+	local token = state.token
+	local hold = math.min(duration or 6, 9)
+
+	setVisible(true)
+	state.beam.BackgroundTransparency = 0.35
+	state.title.Text = beat.title
+	state.sub.Text = beat.sub or ""
+	state.dot.BackgroundTransparency = beat.ring and 0.1 or 1
+
+	TweenService:Create(state.beam, TweenInfo.new(0.4), { BackgroundTransparency = 0.15 }):Play()
+	if not UiKit.ReducedMotion then
+		for _, edge in pairs(state.vignette) do
+			TweenService:Create(edge, TweenInfo.new(0.6), { BackgroundTransparency = 0.25 }):Play()
+		end
+	end
+	if beat.cctv then
+		flickerStatic(math.min(4, hold), token)
+	end
+	if beat.stare then
+		stare()
+	end
+	Audio.Play(beat.ring and "sfx_phone" or "sfx_mystery")
+
+	if beat.ring and not UiKit.ReducedMotion then
+		local pulse = 0
+		task.spawn(function()
+			while state.token == token and pulse < 6 do
+				pulse = pulse + 1
+				state.dot.BackgroundTransparency = 0.1
+				TweenService:Create(state.dot, TweenInfo.new(0.5), { BackgroundTransparency = 0.85 }):Play()
+				task.wait(0.55)
+			end
+		end)
+	end
+
+	task.delay(hold, function()
+		if state.token ~= token then
+			return
+		end
+		TweenService:Create(state.beam, TweenInfo.new(0.8), { BackgroundTransparency = 1 }):Play()
+		for _, edge in pairs(state.vignette) do
+			TweenService:Create(edge, TweenInfo.new(0.8), { BackgroundTransparency = 1 }):Play()
+		end
+		task.delay(0.9, function()
+			if state.token == token then
+				state.static.Visible = false
+				setVisible(false)
+			end
+		end)
+	end)
+end
+
+function Haunting.Init()
+	build()
+	Net.OnClientEvent("EventChanged", function(id, active, payload)
+		if type(id) ~= "string" then
+			return
+		end
+		if active then
+			local duration = type(payload) == "table" and payload.duration or 6
+			Haunting.Beat(id, duration)
+		end
+	end)
+	return Haunting
+end
+
+return Haunting
+]]></ProtectedString></Properties></Item>
+<Item class="ModuleScript" referent="RBXAST0000442"><Properties><string name="Name">Hud</string><ProtectedString name="Source"><![CDATA[--[[
 	Hud.lua
 	The screen the player actually plays the game through: shift state, money,
 	level, reputation, job, toasts, announcements, and the buttons that open the
@@ -7335,7 +7734,7 @@ end
 
 return Hud
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBXAST0000442"><Properties><string name="Name">Interact</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="ModuleScript" referent="RBXAST0000443"><Properties><string name="Name">Interact</string><ProtectedString name="Source"><![CDATA[--[[
 	Interact.lua
 	Every station in the store is a ProximityPrompt. This controller is the only
 	thing that reads them, and all it does is send the prompt's station name:
@@ -7402,7 +7801,313 @@ end
 
 return Interact
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBXAST0000443"><Properties><string name="Name">Jobs</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="ModuleScript" referent="RBXAST0000444"><Properties><string name="Name">Inventory</string><ProtectedString name="Source"><![CDATA[--[[
+	Inventory.lua
+	What you are carrying, what you have bought, and nothing you have not.
+
+	The panel is a read-only view of the server snapshot that arrives in
+	`HudUpdate` — cash, level, upgrades, cosmetics and verified passes. It never
+	changes anything: buying an upgrade goes through the shop, and a pass only
+	appears as OWNED when the server's MarketplaceService check said so.
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local InputMap = require(ReplicatedStorage.Modules.InputMap)
+local UiKit = require(ReplicatedStorage.Modules.UiKit)
+
+local Hud = require(script.Parent.Hud)
+
+local Inventory = {}
+
+local state = {
+	gui = nil,
+	body = nil,
+	profile = nil,
+	open = false,
+}
+
+local render = function() end
+
+local function section(title, subtitle)
+	local m = UiKit.Metrics()
+	local head = UiKit.frame(state.body, {
+		name = "Section_" .. title,
+		size = UDim2.new(1, 0, 0, 30),
+		transparency = 1,
+		corner = false,
+		zindex = 6,
+	})
+	UiKit.label(head, {
+		text = title,
+		size = UDim2.new(1, 0, 0, 16),
+		textSize = UiKit.Theme.Small,
+		font = UiKit.Theme.FontBold,
+		colour = UiKit.Theme.Cyan,
+	})
+	if subtitle then
+		UiKit.label(head, {
+			text = subtitle,
+			position = UDim2.new(0, 0, 0, 16),
+			size = UDim2.new(1, 0, 0, 14),
+			textSize = 11,
+			colour = UiKit.Theme.Silver,
+		})
+	end
+	return head
+end
+
+local function row(name, value, colour, note)
+	local m = UiKit.Metrics()
+	local card = UiKit.card(state.body, {
+		name = "Row_" .. name,
+		size = UDim2.new(1, 0, 0, note and (m.compact and 56 or 50) or 40),
+		stroke = colour or UiKit.Theme.Rain,
+		strokeTransparency = 0.75,
+	})
+	UiKit.label(card, {
+		text = name:upper(),
+		size = UDim2.new(0.62, 0, 0, 18),
+		textSize = 12,
+		font = UiKit.Theme.FontMedium,
+		colour = UiKit.Theme.White,
+	})
+	UiKit.label(card, {
+		text = value,
+		position = UDim2.new(0.62, 0, 0, 0),
+		size = UDim2.new(0.38, 0, 0, 18),
+		textSize = 12,
+		font = UiKit.Theme.FontCode,
+		colour = colour or UiKit.Theme.Silver,
+		align = Enum.TextXAlignment.Right,
+	})
+	if note then
+		UiKit.label(card, {
+			text = note,
+			position = UDim2.new(0, 0, 0, 22),
+			size = UDim2.new(1, 0, 0, 14),
+			textSize = 11,
+			colour = UiKit.Theme.Silver,
+		})
+	end
+	return card
+end
+
+render = function()
+	if not state.body then
+		return
+	end
+	UiKit.clearLayoutChildren(state.body)
+	local profile = state.profile or {}
+	local m = UiKit.Metrics()
+
+	local header = UiKit.card(state.body, {
+		name = "Header",
+		size = UDim2.new(1, 0, 0, m.compact and 92 or 84),
+		stroke = UiKit.Theme.Cyan,
+		strokeTransparency = 0.5,
+	})
+	UiKit.label(header, {
+		text = ("$%s"):format(UiKit.formatNumber(profile.cash or 0)),
+		size = UDim2.new(0.5, 0, 0, 30),
+		textSize = m.compact and 24 or 26,
+		font = UiKit.Theme.FontBlack,
+		colour = UiKit.Theme.Amber,
+	})
+	UiKit.label(header, {
+		text = ("LEVEL %d  ·  %d XP  ·  %d SHIFTS"):format(profile.level or 1, profile.xp or 0, profile.shifts or 0),
+		position = UDim2.new(0.5, 0, 0, 4),
+		size = UDim2.new(0.5, 0, 0, 26),
+		textSize = 11,
+		colour = UiKit.Theme.Silver,
+		align = Enum.TextXAlignment.Right,
+	})
+	UiKit.label(header, {
+		text = ("Reputation %d  ·  %d items scanned  ·  %d sales"):format(
+			profile.reputation or 0, profile.itemsScanned or 0, profile.sales or 0),
+		position = UDim2.new(0, 0, 0, 38),
+		size = UDim2.new(1, 0, 0, 16),
+		textSize = 11,
+		colour = UiKit.Theme.Fog or UiKit.Theme.Silver,
+	})
+
+	section("STORE UPGRADES", "Bought from the shop with store cash. Permanent, per player.")
+	for _, upgrade in ipairs(Config.Economy.Upgrades) do
+		local owned = profile.upgrades and profile.upgrades[upgrade.id] == true
+		row(upgrade.label, owned and "INSTALLED" or "—", owned and UiKit.Theme.Good or UiKit.Theme.Silver,
+			owned and upgrade.blurb or ("$%s · %s"):format(UiKit.formatNumber(upgrade.cost), upgrade.blurb))
+	end
+
+	section("UNIFORM & COSMETICS", "Cosmetic only. Nothing here changes how much you earn.")
+	local cosmetics = profile.cosmetics or {}
+	local anyCosmetic = false
+	for _, key in ipairs({ "uniform", "tag", "frame", "title" }) do
+		local value = cosmetics[key]
+		if type(value) == "string" and value ~= "" then
+			anyCosmetic = true
+			row(key, value:upper(), UiKit.Theme.Purple)
+		end
+	end
+	if not anyCosmetic then
+		row("No cosmetics equipped", "—", UiKit.Theme.Silver,
+			"Cosmetics come from Game Passes once the passes are published.")
+	end
+
+	section("PASSES", "Verified on the server through MarketplaceService, not by this screen.")
+	for _, pass in ipairs(Config.Passes) do
+		local configured = pass.passId ~= 0
+		local owned = configured and (profile.passes or {})[pass.id] == true
+		local value
+		local colour
+		if owned then
+			value, colour = "OWNED", UiKit.Theme.Amber
+		elseif configured then
+			value, colour = ("%d R$"):format(pass.suggestedPrice), UiKit.Theme.Silver
+		else
+			value, colour = "NOT PUBLISHED", UiKit.Theme.Silver
+		end
+		row(pass.name, value, colour, pass.blurb)
+	end
+
+	local close = UiKit.button(state.body, {
+		name = "Close",
+		text = "CLOSE",
+		size = UDim2.new(1, 0, 0, m.targetSize),
+		colour = UiKit.Theme.Rain,
+		order = 99,
+		onClick = function()
+			Inventory.Close()
+		end,
+	})
+	close.Selectable = true
+end
+
+local function build()
+	local m = UiKit.Metrics()
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "MoInventory"
+	gui.DisplayOrder = 36
+	gui.ResetOnSpawn = false
+	UiKit.ApplyScreenGui(gui)
+
+	local scrim = UiKit.frame(gui, {
+		name = "Scrim",
+		size = UDim2.fromScale(1, 1),
+		colour = UiKit.Theme.Navy,
+		transparency = 0.3,
+		corner = false,
+	})
+	scrim.Active = false
+
+	local panel = UiKit.frame(gui, {
+		name = "Panel",
+		size = m.compact and UDim2.new(1, -m.margin * 2, 1, -m.margin * 2) or UDim2.new(0, 560, 1, -m.margin * 2),
+		position = UDim2.fromScale(0.5, 0.5),
+		anchor = Vector2.new(0.5, 0.5),
+		colour = UiKit.Theme.Navy,
+		stroke = UiKit.Theme.Cyan,
+		strokeTransparency = 0.6,
+		padding = { top = 16, right = 16, bottom = 16, left = 16 },
+	})
+
+	UiKit.label(panel, {
+		text = "YOUR BAG",
+		size = UDim2.new(1, 0, 0, 24),
+		textSize = m.compact and 18 or 20,
+		font = UiKit.Theme.FontBlack,
+		colour = UiKit.Theme.White,
+	})
+	UiKit.label(panel, {
+		text = "Carried items, upgrades, cosmetics and passes.",
+		position = UDim2.new(0, 0, 0, 24),
+		size = UDim2.new(1, 0, 0, 16),
+		textSize = 11,
+		colour = UiKit.Theme.Silver,
+	})
+
+	local scroll = UiKit.scroll(panel, {
+		name = "Scroll",
+		size = UDim2.new(1, 0, 1, -56),
+		position = UDim2.new(0, 0, 0, 46),
+	})
+	-- UiKit.scroll already installs a vertical UIListLayout and automatic canvas size.
+	scroll.ScrollBarThickness = m.touch and 10 or 6
+
+	state.gui = gui
+	state.body = scroll
+	UiKit.FocusGroup(scroll)
+	render()
+end
+
+function Inventory.Layout()
+	if state.gui then
+		render()
+	end
+end
+
+function Inventory.Open()
+	if not state.gui then
+		build()
+	end
+	state.open = true
+	state.gui.Enabled = true
+	render()
+end
+
+function Inventory.Close()
+	state.open = false
+	if state.gui then
+		state.gui.Enabled = false
+	end
+end
+
+function Inventory.Toggle()
+	if state.open then
+		Inventory.Close()
+	else
+		Inventory.Open()
+	end
+end
+
+function Inventory.Init()
+	build()
+	state.gui.Enabled = false
+
+	Hud.OnProfile(function(profile)
+		if type(profile) == "table" then
+			state.profile = profile
+			if state.open then
+				render()
+			end
+		end
+	end)
+
+	InputMap.OnAction("inventory", function()
+		if Hud.IsModalOpen() and not state.open then
+			return
+		end
+		Inventory.Toggle()
+	end)
+	InputMap.OnAction("back", function()
+		if state.open then
+			Inventory.Close()
+		end
+	end)
+
+	Hud.AddAction({
+		id = "Inventory",
+		text = "Bag",
+		actionId = "inventory",
+		order = 14,
+		onClick = Inventory.Open,
+	})
+	return Inventory
+end
+
+return Inventory
+]]></ProtectedString></Properties></Item>
+<Item class="ModuleScript" referent="RBXAST0000445"><Properties><string name="Name">Jobs</string><ProtectedString name="Source"><![CDATA[--[[
 	Jobs.lua
 	Clock in as one of five jobs. The job only decides where you start and what
 	the HUD calls you — everyone can work every station — but it is what makes a
@@ -7486,7 +8191,7 @@ end
 
 return Jobs
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBXAST0000444"><Properties><string name="Name">Journal</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="ModuleScript" referent="RBXAST0000446"><Properties><string name="Name">Journal</string><ProtectedString name="Source"><![CDATA[--[[
 	Journal.lua
 	THE LAST EMPLOYEE, as the player has seen it so far.
 
@@ -7602,7 +8307,7 @@ end
 
 return Journal
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBXAST0000445"><Properties><string name="Name">Menu</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="ModuleScript" referent="RBXAST0000447"><Properties><string name="Name">Menu</string><ProtectedString name="Source"><![CDATA[--[[
 	Menu.lua
 	The front door and the end of the night.
 
@@ -7946,7 +8651,7 @@ end
 
 return Menu
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBXAST0000446"><Properties><string name="Name">Missions</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="ModuleScript" referent="RBXAST0000448"><Properties><string name="Name">Missions</string><ProtectedString name="Source"><![CDATA[--[[
 	Missions.lua
 	The daily and weekly board.
 
@@ -8102,7 +8807,7 @@ end
 
 return Missions
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBXAST0000447"><Properties><string name="Name">Props</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="ModuleScript" referent="RBXAST0000449"><Properties><string name="Name">Props</string><ProtectedString name="Source"><![CDATA[--[[
 	Props.lua
 	The store keeps moving when nobody is playing with it.
 
@@ -8349,7 +9054,7 @@ end
 
 return Props
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBXAST0000448"><Properties><string name="Name">Settings</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="ModuleScript" referent="RBXAST0000450"><Properties><string name="Name">Settings</string><ProtectedString name="Source"><![CDATA[--[[
 	Settings.lua
 	Comfort and audio, per player, saved on the server profile.
 
@@ -8576,7 +9281,7 @@ end
 
 return Settings
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBXAST0000449"><Properties><string name="Name">ShopPanel</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="ModuleScript" referent="RBXAST0000451"><Properties><string name="Name">ShopPanel</string><ProtectedString name="Source"><![CDATA[--[[
 	ShopPanel.lua
 	Game Passes and store upgrades.
 

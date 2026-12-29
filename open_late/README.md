@@ -16,8 +16,11 @@ open_late/
   tools/verify_place.py    checks the built place against what the code expects
   tools/tests/             syntax check, client audit, server rule tests + mock
   tools/check.sh           runs every check that can run outside Studio
-  docs/                    architecture, cross-platform, admin guide, passes,
-                           testing, publishing, expansion
+  docs/                    PROJECT_PLAN · GAME_DESIGN · ART_DIRECTION ·
+                           ARCHITECTURE · CROSS_PLATFORM · ANIMATION_MANIFEST ·
+                           AUDIO_MANIFEST · ASSET_MANIFEST ·
+                           OWNER/STAFF/GAMEPASS configuration · ADMIN_GUIDE ·
+                           TESTING · BUILD_STATUS · PUBLISHING · EXPANSION
   OpenLate.rbxlx           the build artefact (open this in Roblox Studio)
 ```
 

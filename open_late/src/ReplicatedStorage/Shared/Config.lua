@@ -177,6 +177,15 @@ Config.Audio = {
 	{ id = "sfx_powerdown", soundId = 0, group = "sfx", label = "Power cutting out" },
 	{ id = "sfx_step", soundId = 0, group = "sfx", label = "Footsteps" },
 	{ id = "sfx_reward", soundId = 0, group = "sfx", label = "Reward chime" },
+	-- Cues the game already calls. Each one is silent until the Owner uploads a
+	-- sound and pastes its id; the call sites and volume groups are already wired.
+	{ id = "sfx_mystery", soundId = 0, group = "sfx", label = "Mystery beat" },
+	{ id = "sfx_bag", soundId = 0, group = "sfx", label = "Bagging product" },
+	{ id = "sfx_cook", soundId = 0, group = "sfx", label = "Food preparation" },
+	{ id = "sfx_coffee", soundId = 0, group = "sfx", label = "Coffee pouring" },
+	{ id = "sfx_fridge", soundId = 0, group = "sfx", label = "Fridge door and hum" },
+	{ id = "sfx_mop", soundId = 0, group = "sfx", label = "Mop on tile" },
+	{ id = "sfx_cctv", soundId = 0, group = "sfx", label = "CCTV static" },
 }
 
 Config.AudioById = {}

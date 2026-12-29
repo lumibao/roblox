@@ -20,6 +20,8 @@ local order = {
 	"Props",
 	"Animation",
 	"Menu",
+	"Haunting",
+	"Inventory",
 	"Interact",
 	"Customers",
 	"Jobs",

@@ -43,9 +43,10 @@ ServerStorage
 StarterPlayer
   StarterPlayerScripts            real class (not a Folder)
     Client.client.lua             boot
-    Controllers/                  Atmosphere, Hud, Props, Animation, Menu, Interact,
-                                  Customers, Jobs, ShopPanel, Emotes, Journal,
-                                  Missions, Settings, Audio, AdminClient
+    Controllers/                  Atmosphere, Hud, Props, Animation, Menu, Haunting,
+                                  Inventory, Interact, Customers, Jobs, ShopPanel,
+                                  Emotes, Journal, Missions, Settings, Audio,
+                                  AdminClient
 StarterGui                        (empty: every screen is built from code)
 Lighting                          night palette, Atmosphere, Bloom, ColorCorrection
 ```
