@@ -1,0 +1,230 @@
+--[[
+	Config.lua
+	The safe half of the configuration: everything a client is allowed to know.
+
+	There is deliberately no owner UserId and no staff roster in this file. Those
+	live in ServerScriptService/ServerConfig.lua and the staff DataStore, because
+	anything in ReplicatedStorage is readable — and editable — by every client.
+]]
+
+local Config = {}
+
+Config.Title = "OPEN LATE: AFTER HOURS"
+Config.Subtitle = "The last employee locked up at 11:40. The lights are still on."
+Config.MaxPlayers = 6
+
+-- Palette, from the brief. Used by the UI and by the map builder.
+Config.Palette = {
+	MidnightNavy = Color3.fromRGB(16, 24, 39),     -- #101827
+	RainBlue = Color3.fromRGB(36, 59, 83),         -- #243B53
+	NeonCyan = Color3.fromRGB(77, 208, 225),       -- #4DD0E1
+	WarmAmber = Color3.fromRGB(255, 196, 107),     -- #FFC46B
+	MysteryPurple = Color3.fromRGB(166, 107, 221), -- #A66BDD
+	FogSilver = Color3.fromRGB(170, 180, 195),     -- #AAB4C3
+	White = Color3.fromRGB(248, 250, 252),
+	Ink = Color3.fromRGB(8, 12, 20),
+}
+
+Config.PaletteHex = {
+	MidnightNavy = "#101827",
+	RainBlue = "#243B53",
+	NeonCyan = "#4DD0E1",
+	WarmAmber = "#FFC46B",
+	MysteryPurple = "#A66BDD",
+	FogSilver = "#AAB4C3",
+}
+
+-- Jobs a player can take at the start of a shift. Everyone can do everything;
+-- the job only decides which station they start at and what the HUD calls them.
+Config.Jobs = {
+	{ id = "cashier", label = "Cashier", station = "register", blurb = "Scan, bag, thank them." },
+	{ id = "stocker", label = "Stocker", station = "shelf", blurb = "Fill the shelves before they empty." },
+	{ id = "cleaner", label = "Cleaner", station = "mop", blurb = "Spills cost reputation." },
+	{ id = "food", label = "Food Attendant", station = "cook", blurb = "The coffee machine is older than you." },
+	{ id = "security", label = "Security", station = "cctv", blurb = "Watch the cameras. Notice what changes." },
+}
+
+Config.Shift = {
+	Stages = {
+		{ id = "preparation", label = "Preparation", seconds = 60,
+			blurb = "Open the shutters, count the till, ignore the phone." },
+		{ id = "normal", label = "Normal Hours", seconds = 240,
+			blurb = "The ordinary part of the night." },
+		{ id = "strange", label = "Strange Hours", seconds = 220,
+			blurb = "The customers are quieter than they should be." },
+		{ id = "finale", label = "The Last Customer", seconds = 150,
+			blurb = "Someone is still in aisle four." },
+		{ id = "results", label = "Shift Results", seconds = 45,
+			blurb = "Count it up and go home." },
+	},
+	MinDurationScale = 0.6,
+	MaxDurationScale = 1.4,
+	InGameStartHour = 22.0,      -- 10pm
+	InGameEndHour = 6.0,         -- 6am
+}
+
+-- Difficulty scales with how many people are actually working, so a solo owner
+-- is not buried and a full server is not idle.
+Config.Difficulty = {
+	PlayerScaling = { 1.0, 0.72, 0.58, 0.48, 0.42, 0.38 },  -- index = player count
+	BaseCustomerInterval = 9.0,
+	MinCustomerInterval = 3.2,
+	CustomerPatience = 26.0,
+}
+
+Config.Economy = {
+	StartCash = 120,
+	SaleBase = 8,
+	SalePerItem = 3,
+	BagBonus = 2,
+	CleanReward = 12,
+	StockReward = 9,
+	FoodReward = 14,
+	CctvCheckReward = 6,
+	AbandonPenalty = 10,
+	XpPerSale = 6,
+	XpPerTask = 4,
+	XpPerShiftComplete = 40,
+	LevelCurve = function(level)
+		return 120 + (level - 1) * 90
+	end,
+	Upgrades = {
+		{ id = "shelves", label = "Wider Shelves", cost = 400, blurb = "Stock lasts 25% longer." },
+		{ id = "till", label = "Faster Till", cost = 650, blurb = "Scanning takes less time." },
+		{ id = "fridge", label = "New Fridges", cost = 800, blurb = "Fewer breakdowns." },
+		{ id = "sign", label = "Bigger Sign", cost = 1200, blurb = "More customers, more money." },
+		{ id = "coffee", label = "Better Coffee", cost = 900, blurb = "Food customers pay more." },
+	},
+}
+
+--[[
+	Game Passes.
+
+	The ids are ZERO on purpose: they do not exist until the Owner creates them in
+	the Creator Dashboard of this experience and pastes the numbers in. A zero id
+	means "not configured" everywhere in the code — the shop shows the product as
+	unavailable rather than pretending to sell it, and nothing is granted.
+]]
+Config.Passes = {
+	{
+		id = "vip", passId = 0, name = "Night Shift VIP", suggestedPrice = 249,
+		blurb = "The uniform, the gold name tag, the entrance, the emotes.",
+		perks = {
+			"Exclusive VIP uniform", "Golden name tag", "Special entrance animation",
+			"Exclusive emotes", "VIP dressing room", "Store decorations",
+			"Profile frame", "VIP chat tag",
+		},
+	},
+	{
+		id = "executive", passId = 0, name = "Midnight Executive", suggestedPrice = 399,
+		blurb = "A different kind of uniform, and an office to wear it in.",
+		perks = {
+			"Executive uniform", "Exclusive accessories", "Office decorations",
+			"Victory animation", "Executive title", "Photo poses",
+		},
+	},
+	{
+		id = "lucky", passId = 0, name = "Lucky Employee", suggestedPrice = 149,
+		blurb = "Small, bright, and slightly too lucky at the till.",
+		perks = {
+			"Lucky employee uniform", "Exclusive badge", "Special emotes",
+			"Profile decoration", "Cosmetic checkout effects",
+		},
+	},
+}
+
+-- Emotes are cosmetic and cheap, so they are checked against a fixed list on
+-- the server rather than accepting whatever id a client sends.
+Config.Emotes = {
+	{ id = "wave", label = "Wave", character = "wave" },
+	{ id = "nod", label = "Nod", character = "nod" },
+	{ id = "shrug", label = "Shrug", character = "shrug" },
+	{ id = "sweep", label = "Sweep", character = "sweep" },
+	{ id = "salute", label = "Salute", character = "salute" },
+	{ id = "look", label = "Look Around", character = "look" },
+	{ id = "point", label = "Point", character = "point" },
+	{ id = "celebrate", label = "Celebrate", character = "celebrate" },
+}
+
+Config.EmoteById = {}
+for _, emote in ipairs(Config.Emotes) do
+	Config.EmoteById[emote.id] = emote
+end
+
+--[[
+	Audio cues.
+
+	Every id is ZERO: no sound asset ids are invented. A cue with id 0 is simply
+	not played, and the client says so once in the output rather than erroring.
+	When the Owner uploads sounds, they paste the id here and the cue starts
+	working with no other change.
+
+	Volume groups are separate so a player can keep the ambience quiet while still
+	hearing the till.
+]]
+Config.Audio = {
+	{ id = "ambience_store", soundId = 0, group = "ambience", looped = true,
+		label = "Store ambience (fridge hum, fluorescent buzz)" },
+	{ id = "ambience_rain", soundId = 0, group = "ambience", looped = true,
+		label = "Rain on the parking lot" },
+	{ id = "music_night", soundId = 0, group = "music", looped = true,
+		label = "Late night radio (music)" },
+	{ id = "music_finale", soundId = 0, group = "music", looped = true,
+		label = "Finale cue" },
+	{ id = "sfx_register", soundId = 0, group = "sfx", label = "Till scan and drawer" },
+	{ id = "sfx_door", soundId = 0, group = "sfx", label = "Front door chime" },
+	{ id = "sfx_phone", soundId = 0, group = "sfx", label = "Store phone ringing" },
+	{ id = "sfx_powerdown", soundId = 0, group = "sfx", label = "Power cutting out" },
+	{ id = "sfx_step", soundId = 0, group = "sfx", label = "Footsteps" },
+	{ id = "sfx_reward", soundId = 0, group = "sfx", label = "Reward chime" },
+}
+
+Config.AudioById = {}
+for _, cue in ipairs(Config.Audio) do
+	Config.AudioById[cue.id] = cue
+end
+
+Config.RoleLabels = {
+	OWNER = "Owner",
+	HEAD_ADMIN = "Head Admin",
+	ADMIN = "Admin",
+	MODERATOR = "Moderator",
+}
+
+-- What the client is allowed to *draw*. The server checks the same names
+-- against its own role table on every request; this list is presentation only.
+Config.AdminModules = {
+	"dashboard", "players", "shift", "environment", "events",
+	"announce", "staff", "logs", "console",
+}
+
+Config.Settings = {
+	DefaultMusicVolume = 0.5,
+	DefaultSfxVolume = 0.7,
+	DefaultAmbienceVolume = 0.6,
+	CameraMaxZoom = 30,
+}
+
+function Config.PassById(id)
+	for _, pass in ipairs(Config.Passes) do
+		if pass.id == id then
+			return pass
+		end
+	end
+	return nil
+end
+
+function Config.PassByProductId(productId)
+	for _, pass in ipairs(Config.Passes) do
+		if pass.passId ~= 0 and pass.passId == productId then
+			return pass
+		end
+	end
+	return nil
+end
+
+function Config.IsConfigured(pass)
+	return pass ~= nil and pass.passId ~= 0
+end
+
+return Config

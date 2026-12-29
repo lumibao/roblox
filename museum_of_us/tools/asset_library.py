@@ -21,6 +21,14 @@ The 1 GB figure from the brief is a target for this folder, not for the place
 file, which Roblox caps at 100 MB.
 """
 
+import pathlib
+import sys
+
+SHARED_TOOLS = pathlib.Path(__file__).resolve().parents[2] / "shared"
+if str(SHARED_TOOLS) not in sys.path:
+    sys.path.insert(0, str(SHARED_TOOLS))
+
+
 import argparse
 import hashlib
 import pathlib
