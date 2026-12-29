@@ -139,7 +139,7 @@ streaming observation, then the fixes in the documented order.
 
 | Item | Why |
 | --- | --- |
-| a `1 GB` source library | the project is 13 MB; a gigabyte of real photographs, video masters and 3D sources has to come from you |
+| a `1 GB` source library | the project is 13 MB. `assets/library/` and `tools/asset_library.py` are the intake for it: they measure, validate and map real material, and refuse padding. A gigabyte arrives when a few hundred photographs, a handful of videos and the voice notes do — see `docs/ASSET_LIBRARY.md` for the arithmetic |
 | uploaded animation / audio / image ids | asset uploads belong to the experience owner's account |
 | a tested build | no Roblox Studio in this environment |
 | "recreated from your references" | no references have been supplied yet |

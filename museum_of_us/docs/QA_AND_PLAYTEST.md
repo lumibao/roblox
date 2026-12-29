@@ -26,6 +26,7 @@ perform in Studio.
 | 28 garden lanterns numbered, 42 district camera markers, a gate arch for all 21 districts | same | pass |
 | Streaming on, museum persistent | same | pass |
 | Data, chronology, films, letter, gaps, state rules, all 24 hours × 6 weathers, the second ring | `.venv/bin/python tools/test_logic.py` | **2,881 checks, 0 failed** |
+| Source library intake validates, rejects decoys (6/6 self-test) | `python3 tools/asset_library.py --selftest` | pass |
 | Luau syntax of every source file | `luaparser` (dev-time) | 39/39 parse |
 
 ## 2. What has not been proven
