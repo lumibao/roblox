@@ -154,6 +154,24 @@ def mount_frame(df, parent, room, index, slot, bright=0.0, scale=1.0,
                   color=(20, 20, 22), material="SmoothPlastic", can_collide=False)
     surface_photo(df, photo, face=2)
 
+    # museum glazing: a pane in front of the photograph, faint enough to read through
+    place(df, parent, name + "_Glass", (FRAME_W * scale - 0.95, FRAME_H * scale - 0.95, 0.05),
+          (x + nx * 0.44, frame_y + 0.1, z + nz * 0.44), yaw=yaw,
+          color=(236, 240, 246), material="Glass", transparency=0.9,
+          can_collide=False, cast_shadow=False)
+
+    # accession tag under the plaque, like a real catalogue number
+    tag = place(df, parent, name + "_Num", (2.3, 0.46, 0.14),
+                (x + nx * 0.30, frame_y - 3.55, z + nz * 0.30), yaw=yaw,
+                color=BRASS_DEEP, material="Metal", can_collide=False)
+    surface_text(df, tag, "", face=2, canvas=(230, 46), label_name="NumText",
+                 text_color=(246, 236, 208), bg=BRASS_DEEP, gui_name="NumGui")
+
+    # picture wire up to the rail
+    place(df, parent, name + "_Wire", (0.05, 3.2, 0.05),
+          (x + nx * 0.30, frame_y + FRAME_H / 2.0 + 1.6, z + nz * 0.30), yaw=yaw,
+          color=(128, 118, 96), material="Metal", can_collide=False, cast_shadow=False)
+
     plaque = place(df, parent, name + "_Plaque", (FRAME_W - 1.4, 0.95, 0.2),
                    (x + nx * 0.30, frame_y - 2.85, z + nz * 0.30), yaw=yaw,
                    color=CHARCOAL_LIGHT, material="SmoothPlastic", can_collide=False)
@@ -515,6 +533,305 @@ def build_archive(df, museum):
     return room
 
 
+
+
+# ============================================================================
+#  DETAIL PASS: what turns six boxes into a museum
+# ============================================================================
+
+SOFT_WHITE = (236, 231, 219)
+VELVET = (118, 26, 34)
+DARK_BRASS = (120, 92, 26)
+
+
+def trim(df, parent, name, size, pos, yaw=0.0, color=SOFT_WHITE, material="Plaster"):
+    return place(df, parent, name, size, pos, yaw=yaw, color=color, material=material,
+                 can_collide=False, cast_shadow=False)
+
+
+def wall_panel(df, parent, room, title, subtitle, pos, yaw, size=(7.6, 5.2, 0.3),
+               text_color=(232, 224, 206)):
+    """A framed introduction panel. The title is set here; the paragraph is filled
+    at runtime from Story.Wings so there is only one copy of the writing."""
+    x, y, z = pos
+    nx, nz = (0, 1) if yaw == 0 else (0, -1) if yaw == 180 else (1, 0) if yaw == 90 else (-1, 0)
+    place(df, parent, "Panel_{}".format(room), size, (x, y, z), yaw=yaw,
+          color=CHARCOAL, material="Plaster", can_collide=False)
+    # brass surround
+    width, height = size[0], size[1]
+    for name, part_size, offset in (
+            ("Top", (width + 0.5, 0.34, 0.36), (0, height / 2 + 0.17)),
+            ("Bottom", (width + 0.5, 0.34, 0.36), (0, -height / 2 - 0.17)),
+            ("Left", (0.34, height + 0.7, 0.36), (-width / 2 - 0.17, 0)),
+            ("Right", (0.34, height + 0.7, 0.36), (width / 2 + 0.17, 0))):
+        along = offset[0] * nx + offset[1] * 0
+        trim(df, parent, "Panel_{}_Frame{}".format(room, name), part_size,
+             (x + nx * 0.16 + (offset[0] if nz == 0 else 0),
+              y + offset[1],
+              z + nz * 0.16 + (offset[0] if nz != 0 else 0)),
+             yaw=yaw, color=BRASS_DEEP, material="Metal")
+    text_part = place(df, parent, "Panel_{}_Text".format(room),
+                      (width - 1.2, height - 1.2, 0.1),
+                      (x + nx * 0.22, y, z + nz * 0.22), yaw=yaw,
+                      color=CHARCOAL, material="SmoothPlastic", can_collide=False)
+    surface_text(df, text_part, title, face=2, canvas=(520, 90), label_name="PanelTitle",
+                 text_color=GOLD, bg=CHARCOAL, gui_name="PanelGui")
+    body = place(df, parent, "Panel_{}_Body".format(room),
+                 (width - 1.4, height - 2.1, 0.06),
+                 (x + nx * 0.24, y - 0.95, z + nz * 0.24), yaw=yaw,
+                 color=CHARCOAL, material="SmoothPlastic", can_collide=False)
+    surface_text(df, body, subtitle, face=2, canvas=(520, 200), label_name="PanelText",
+                 text_color=text_color, bg=CHARCOAL, gui_name="PanelBodyGui")
+    return text_part
+
+
+def architrave(df, parent, name, pos, axis, span, yaw=0.0, height=15.6):
+    """Door surround: two jambs and a head. axis 'x' means the door faces along X."""
+    x, y, z = pos
+    if axis == "x":
+        for side in (-1, 1):
+            trim(df, parent, "{}_Jamb{}".format(name, "A" if side < 0 else "B"),
+                 (0.9, height, 1.0), (x, height / 2, z + side * span / 2), color=MARBLE_DARK,
+                 material="Marble")
+        trim(df, parent, name + "_Head", (0.9, 0.9, span + 1.0),
+             (x, height + 0.4, z), color=MARBLE_DARK, material="Marble")
+    else:
+        for side in (-1, 1):
+            trim(df, parent, "{}_Jamb{}".format(name, "A" if side < 0 else "B"),
+                 (1.0, height, 0.9), (x + side * span / 2, height / 2, z), color=MARBLE_DARK,
+                 material="Marble")
+        trim(df, parent, name + "_Head", (span + 1.0, 0.9, 0.9),
+             (x, height + 0.4, z), color=MARBLE_DARK, material="Marble")
+
+
+def stanchion(df, parent, name, pos):
+    x, y, z = pos
+    trim(df, parent, name + "_Base", (0.95, 0.16, 0.95), (x, y + 0.08, z),
+         color=BRASS_DEEP, material="Metal")
+    trim(df, parent, name + "_Stem", (0.2, 2.1, 0.2), (x, y + 1.15, z),
+         color=BRASS, material="Metal")
+    place(df, parent, name + "_Knob", (0.36, 0.36, 0.36), (x, y + 2.3, z),
+          color=BRASS, material="Metal", shape="Ball", can_collide=False)
+
+
+def rope(df, parent, name, size, pos, yaw=0.0):
+    return place(df, parent, name, size, pos, yaw=yaw, color=VELVET, material="Fabric")
+
+
+def df_folder(museum, name):
+    """Find a room folder by name inside the Museum folder."""
+    for child in museum.children:
+        for prop in child.props:
+            if prop.startswith('<string name="Name">'):
+                if name in prop:
+                    return child
+    raise KeyError("no folder named " + name)
+
+
+def detail_corridor(df, museum, room_id, axis, sign_dir, near, far, accent, title):
+    folder = df_folder(museum, "Room_" + room_id)
+    length = abs(far - near) - 4.0
+    centre = (near + far) / 2.0
+    for side in (-1, 1):
+        if axis == "x":
+            z = side * (CORR_HALF + 0.12)
+            trim(df, folder, "Trim_{}_Skirt{}".format(room_id, side), (length, 0.55, 0.2),
+                 (centre, 0.28, z), color=SOFT_WHITE, material="Plaster")
+            trim(df, folder, "Trim_{}_Dado{}".format(room_id, side), (length, 0.22, 0.2),
+                 (centre, 3.1, z), color=SOFT_WHITE, material="Plaster")
+            trim(df, folder, "Trim_{}_PictureRail{}".format(room_id, side), (length, 0.28, 0.24),
+                 (centre, 11.5, z), color=MARBLE_DARK, material="Marble")
+            trim(df, folder, "Trim_{}_Cornice{}".format(room_id, side), (length, 0.5, 0.3),
+                 (centre, 15.3, z), color=SOFT_WHITE, material="Plaster")
+        else:
+            x = side * (CORR_HALF + 0.12)
+            trim(df, folder, "Trim_{}_Skirt{}".format(room_id, side), (0.2, 0.55, length),
+                 (x, 0.28, centre), color=SOFT_WHITE, material="Plaster")
+            trim(df, folder, "Trim_{}_Dado{}".format(room_id, side), (0.2, 0.22, length),
+                 (x, 3.1, centre), color=SOFT_WHITE, material="Plaster")
+            trim(df, folder, "Trim_{}_PictureRail{}".format(room_id, side), (0.24, 0.28, length),
+                 (x, 11.5, centre), color=MARBLE_DARK, material="Marble")
+            trim(df, folder, "Trim_{}_Cornice{}".format(room_id, side), (0.3, 0.5, length),
+                 (x, 15.3, centre), color=SOFT_WHITE, material="Plaster")
+
+    # wall washers, one every ~25 studs, alternating sides
+    for index in range(4):
+        wheel = near + sign_dir * (12.0 + index * 25.0)
+        side = -1 if index % 2 == 0 else 1
+        if axis == "x":
+            pos = (wheel, 12.8, side * (CORR_HALF - 0.35))
+        else:
+            pos = (side * (CORR_HALF - 0.35), 12.8, wheel)
+        lamp = place(df, folder, "Trim_{}_Wash{}".format(room_id, index + 1), (0.5, 0.22, 0.9) if axis == "x"
+                     else (0.9, 0.22, 0.5), pos, color=CHARCOAL, material="Metal", can_collide=False)
+        light = Node("PointLight", df.next_ref())
+        light.props.append(df.xml_str("Name", "WashLight"))
+        light.props.append(df.xml_color3("Color", 255, 238, 210))
+        light.props.append(df.xml_float("Brightness", 0.55))
+        light.props.append(df.xml_float("Range", 26.0))
+        light.props.append(df.xml_bool("Shadows", False))
+        lamp.add(light)
+
+    # wing introduction panel in the gap between the first two exhibits
+    wheel = near + sign_dir * 22.0
+    if axis == "x":
+        wall_panel(df, folder, room_id, title, "", (wheel, 6.6, -CORR_HALF + 0.05), yaw=0)
+    else:
+        wall_panel(df, folder, room_id, title, "", (-CORR_HALF + 0.05, 6.6, wheel), yaw=90)
+
+    # door surround at the rotunda end
+    if axis == "x":
+        architrave(df, folder, "Trim_{}_Door".format(room_id), (near - sign_dir * 0.6, 0, 0),
+                   axis="x", span=2 * CORR_HALF + 1.4)
+    else:
+        architrave(df, folder, "Trim_{}_Door".format(room_id), (0, 0, near + 0.6),
+                   axis="z", span=2 * CORR_HALF + 1.4)
+
+
+def detail_rotunda(df, museum):
+    folder = df_folder(museum, "Room_Rotunda")
+    segments = 16
+    for index in range(segments):
+        angle = index * (360.0 / segments)
+        rad = deg(angle)
+        x = math.cos(rad) * 41.1
+        z = math.sin(rad) * 41.1
+        chord = 2.0 * ROT_R * math.tan(deg(360.0 / segments / 2.0)) + 0.4
+        wall_yaw = -angle - 90.0
+        trim(df, folder, "Rot_Skirt{:02d}".format(index + 1), (chord, 0.6, 0.22),
+             (x, 0.31, z), yaw=wall_yaw, color=SOFT_WHITE, material="Plaster")
+        trim(df, folder, "Rot_Dado{:02d}".format(index + 1), (chord, 0.24, 0.22),
+             (x, 3.1, z), yaw=wall_yaw, color=SOFT_WHITE, material="Plaster")
+        trim(df, folder, "Rot_Cornice{:02d}".format(index + 1), (chord, 0.62, 0.4),
+             (math.cos(rad) * 40.9, 25.1, math.sin(rad) * 40.9), yaw=wall_yaw,
+             color=SOFT_WHITE, material="Plaster")
+
+    # ceiling coffers under the oculus
+    for index in range(4):
+        offset = -30.0 + index * 20.0
+        trim(df, folder, "Rot_CofferX{}".format(index + 1), (84, 0.9, 1.2),
+             (0, 25.45, offset), color=CHARCOAL_LIGHT, material="Plaster")
+        trim(df, folder, "Rot_CofferZ{}".format(index + 1), (1.2, 0.9, 84),
+             (offset, 25.45, 0), color=CHARCOAL_LIGHT, material="Plaster")
+
+    # inlaid ring in the floor
+    for index in range(12):
+        angle = index * 30.0
+        rad = deg(angle)
+        trim(df, folder, "Rot_Inlay{:02d}".format(index + 1), (3.2, 0.1, 0.5),
+             (math.cos(rad) * 20.0, 0.06, math.sin(rad) * 20.0), yaw=-angle,
+             color=MARBLE_DARK, material="Marble")
+
+    # title cartouche over the doors from the entrance hall
+    cartouche = place(df, folder, "Rot_TitleCartouche", (30, 3.6, 0.5), (0, 21.4, 40.5),
+                      color=CHARCOAL, material="Plaster", can_collide=False)
+    surface_text(df, cartouche, "THE MUSEUM OF US\nEST. 25 · 02 · 2024", face=5,
+                 canvas=(760, 130), label_name="CartoucheText", text_color=GOLD,
+                 bg=CHARCOAL, gui_name="CartoucheGui")
+
+    # velvet rope around the case at the centre
+    for index, (sx, sz) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))):
+        stanchion(df, folder, "Rot_Stanchion{}".format(index + 1), (sx * 6.6, 0.0, sz * 6.6))
+    rope(df, folder, "Rot_RopeN", (13.2, 0.14, 0.14), (0, 2.2, -6.6))
+    rope(df, folder, "Rot_RopeS", (13.2, 0.14, 0.14), (0, 2.2, 6.6))
+    rope(df, folder, "Rot_RopeW", (0.14, 0.14, 13.2), (-6.6, 2.2, 0))
+    rope(df, folder, "Rot_RopeE", (0.14, 0.14, 13.2), (6.6, 2.2, 0))
+
+    # low marble kerb around the sculpture
+    for index, (size, pos) in enumerate((
+            ((11.4, 0.36, 0.4), (0, 0.18, -24.2)),
+            ((11.4, 0.36, 0.4), (0, 0.18, -13.8)),
+            ((0.4, 0.36, 10.8), (-5.6, 0.18, -19.0)),
+            ((0.4, 0.36, 10.8), (5.6, 0.18, -19.0)))):
+        trim(df, folder, "Rot_Kerb{}".format(index + 1), size, pos,
+             color=MARBLE_DARK, material="Marble")
+
+
+def detail_vestibule(df, museum):
+    folder = df_folder(museum, "Room_Vestibule")
+    # checkerboard inlay
+    for gx in range(6):
+        for gz in range(6):
+            x = -6.6 + gx * 2.2 + 1.1
+            z = 45.4 + gz * 2.2 + 1.1
+            colour = MARBLE if (gx + gz) % 2 == 0 else (150, 142, 130)
+            trim(df, folder, "Vest_Tile{}_{}".format(gx + 1, gz + 1), (2.16, 0.1, 2.16),
+                 (x, 0.06, z), color=colour, material="Marble")
+
+    # visitor services niche on the west wall
+    trim(df, folder, "Vest_DeskCounter", (1.9, 0.28, 5.4), (-6.9, 3.2, 57.0),
+         color=WALNUT, material="Wood")
+    grille = place(df, folder, "Vest_DeskSign", (0.16, 2.4, 5.2), (-7.9, 4.7, 57.0),
+                   color=CHARCOAL_LIGHT, material="SmoothPlastic", can_collide=False)
+    surface_text(df, grille, "VISITOR SERVICES\n\nONE VISITOR AT A TIME\n\nPLEASE SIGN THE BOOK",
+                 face=0, canvas=(430, 240), label_name="DeskText", text_color=(232, 224, 206),
+                 bg=CHARCOAL_LIGHT, gui_name="DeskGui")
+    desk_lamp = place(df, folder, "Vest_DeskLamp", (0.5, 0.7, 0.5), (-6.6, 3.7, 59.2),
+                      color=(255, 236, 198), material="Neon", can_collide=False)
+    lamp_light = Node("PointLight", df.next_ref())
+    lamp_light.props.append(df.xml_str("Name", "DeskLight"))
+    lamp_light.props.append(df.xml_color3("Color", 255, 226, 180))
+    lamp_light.props.append(df.xml_float("Brightness", 1.0))
+    lamp_light.props.append(df.xml_float("Range", 18.0))
+    lamp_light.props.append(df.xml_bool("Shadows", False))
+    desk_lamp.add(lamp_light)
+
+    # floor plan board on the east wall
+    board = place(df, folder, "Vest_PlanBoard", (0.22, 3.6, 5.8), (7.9, 4.4, 45.8),
+                  color=CHARCOAL_LIGHT, material="SmoothPlastic", can_collide=False)
+    surface_text(df, board,
+                 "THE BUILDING\n\n"
+                 "      YEAR TWO\n         |\n"
+                 "YEAR ONE - ROTUNDA - YEAR THREE\n"
+                 "         |\n"
+                 "      ENTRANCE\n\n"
+                 "THE LOWER ARCHIVE IS DOWN THE STAIRS IN YEAR TWO",
+                 face=3, canvas=(430, 320), label_name="PlanText",
+                 text_color=(226, 216, 196), bg=CHARCOAL_LIGHT, gui_name="PlanGui")
+
+    # doormat inside the doors
+    trim(df, folder, "Vest_Doormat", (5.8, 0.1, 2.6), (0, 0.07, 62.0),
+         color=(52, 44, 38), material="Fabric")
+
+
+def detail_archive(df, museum):
+    folder = df_folder(museum, "Room_Archive")
+    architrave(df, folder, "Arch_DoorTrim", (0, 0, -145.7), axis="z", span=20.4)
+
+    for side in (-1, 1):
+        rail = place(df, folder, "Arch_Handrail{}".format("W" if side < 0 else "E"),
+                     (0.16, 0.16, 7.6), (side * 7.2, -1.4, -144.5), pitch=135.0,
+                     color=BRASS_DEEP, material="Metal", can_collide=False)
+        for index in range(3):
+            trim(df, folder, "Arch_Baluster{}{}".format("W" if side < 0 else "E", index + 1),
+                 (0.1, 1.3, 0.1), (side * 7.2, 0.35 - index * 1.0, -142.6 - index * 1.4),
+                 color=BRASS_DEEP, material="Metal")
+
+    wall_panel(df, folder, "archive", "THE LOWER ARCHIVE", "",
+               (27.3, -5.0 + 6.6, -158.0), yaw=-90)
+
+    for index, side in enumerate((-1, 1)):
+        sconce = place(df, folder, "Arch_Sconce{}".format(index + 1), (0.5, 0.9, 0.5),
+                       (side * 22.0, 3.4, -189.4), color=(255, 228, 186), material="Neon",
+                       can_collide=False)
+        light = Node("PointLight", df.next_ref())
+        light.props.append(df.xml_str("Name", "SconceLight"))
+        light.props.append(df.xml_color3("Color", 255, 224, 178))
+        light.props.append(df.xml_float("Brightness", 0.8))
+        light.props.append(df.xml_float("Range", 22.0))
+        light.props.append(df.xml_bool("Shadows", False))
+        sconce.add(light)
+
+
+def build_details(df, museum):
+    detail_corridor(df, museum, "year1", "x", -1, -42.0, -142.0, AMBER, "YEAR ONE")
+    detail_corridor(df, museum, "year2", "z", -1, -42.0, -142.0, BLUE, "YEAR TWO")
+    detail_corridor(df, museum, "year3", "x", 1, 42.0, 142.0, GOLD, "YEAR THREE")
+    detail_rotunda(df, museum)
+    detail_vestibule(df, museum)
+    detail_archive(df, museum)
+
+
 def build_all(df, ws):
     museum = df.folder(ws, "Museum")
     build_vestibule(df, museum)
@@ -536,4 +853,5 @@ def build_all(df, ws):
             camera_marker(df, rotunda, marker_name, marker_pos)
             camera_marker(df, rotunda, look_name, look_pos)
 
+    build_details(df, museum)
     return museum

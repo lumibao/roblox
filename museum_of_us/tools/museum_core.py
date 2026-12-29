@@ -13,7 +13,12 @@ Naming contract used by the rest of the project (the Lua side depends on it):
     Room_<room>                             Folder   one per room
       Frame_<room>_<i>                      Part     the frame itself
         PhotoGui / Photo (ImageLabel)                the photograph slot
-        PhotoGui / Pending (TextLabel)               "photograph pending" state
+        PhotoGui / PlateArt                            stand-in plate until a photo exists
+          BandTop / BandMid / BandLow                  three colour bands
+          Medallion / PlateNumber                      engraved numeral (client fills)
+          PlateIndex / PlateCaption                    catalogue number + "AWAITING PHOTOGRAPH"
+        PhotoGui / Mat / Keyline                       the mat keyline
+        Glass / Wire / Num (NumGui+NumText)          glazing, hanging wire, accession tag
         Plaque / PlaqueGui / TitleText               engraved title
         FrameSpot (SpotLight)                        the spotlight on the frame
         Prompt (ProximityPrompt)                     MoKind=Memory MoRoom=.. MoIndex=n
@@ -35,9 +40,13 @@ def deg(x):
 
 
 def place(df, parent, name, size, pos, yaw=0.0, color=(210, 205, 198),
-          material="Concrete", **kwargs):
-    """Part with a yaw-only CFrame; the museum is orthogonal apart from the ring."""
-    cf = cf_euler(pos[0], pos[1], pos[2], 0.0, deg(yaw), 0.0)
+          material="Concrete", pitch=0.0, roll=0.0, **kwargs):
+    """Part with a yaw (plus optional pitch/roll) CFrame.
+
+    The museum is orthogonal apart from the ring, so yaw is the normal case;
+    pitch exists for the archive handrail and roll for nothing yet.
+    """
+    cf = cf_euler(pos[0], pos[1], pos[2], deg(pitch), deg(yaw), deg(roll))
     return df.part(parent, name, size, cf, color=color, material=material, **kwargs)
 
 
@@ -98,11 +107,13 @@ def surface_text(df, part, text, face=2, canvas=(520, 200), label_name="Text",
 
 
 def surface_photo(df, part, face=2, gui_name="PhotoGui"):
-    """The photograph slot of a frame: an empty ImageLabel plus a pending note.
+    """The photograph slot of a frame, plus the plate that stands in for one.
 
-    The image is left blank on purpose. Media.lua decides what (if anything)
-    appears there, and the 'photograph pending' note stays until a real id is
-    supplied, so the museum never pretends to hold a picture it does not have.
+    The image is left blank on purpose. Until a real id is supplied, the frame
+    shows a *designed* museum plate instead of an empty hole: a dark ground, an
+    engraved brass medallion, the exhibit's catalogue number, and the words that
+    say what is missing. The client fills the number and swaps the plate out the
+    moment a photograph exists, so nothing here has to be rebuilt to add one.
     """
     gui = Node("SurfaceGui", df.next_ref())
     gui.props.append(df.xml_str("Name", gui_name))
@@ -115,25 +126,116 @@ def surface_photo(df, part, face=2, gui_name="PhotoGui"):
     gui.props.append(df.xml_float("Brightness", 1.0))
     part.add(gui)
 
+    def frame(name, props, parent):
+        node = Node("Frame", df.next_ref())
+        node.props.append(df.xml_str("Name", name))
+        for key, value in props:
+            node.props.append(value)
+        parent.add(node)
+        return node
+
+    def label(name, text, props, parent):
+        node = Node("TextLabel", df.next_ref())
+        node.props.append(df.xml_str("Name", name))
+        node.props.append(df.xml_float("BackgroundTransparency", 1.0))
+        node.props.append(df.xml_int("BorderSizePixel", 0))
+        node.props.append(df.xml_bool("TextScaled", True))
+        node.props.append(df.xml_bool("TextWrapped", True))
+        node.props.append(df.xml_str("Text", text))
+        for key, value in props:
+            node.props.append(value)
+        parent.add(node)
+        return node
+
+    # 1. the photograph itself, hidden until an id exists
     image = Node("ImageLabel", df.next_ref())
     image.props.append(df.xml_str("Name", "Photo"))
     image.props.append(df.xml_udim2("Size", 1.0, 0, 1.0, 0))
-    image.props.append(df.xml_color3("BackgroundColor3", 24, 24, 27))
-    image.props.append(df.xml_float("BackgroundTransparency", 0.0))
+    image.props.append(df.xml_color3("BackgroundColor3", 18, 18, 20))
+    image.props.append(df.xml_float("BackgroundTransparency", 1.0))
     image.props.append(df.xml_int("BorderSizePixel", 0))
     image.props.append(df.xml_str("Image", ""))
-    image.props.append(df.xml_float("ImageTransparency", 0.0))
+    image.props.append(df.xml_token("ScaleType", 4))  # Crop: a photograph fills its frame
     gui.add(image)
 
-    pending = Node("TextLabel", df.next_ref())
-    pending.props.append(df.xml_str("Name", "Pending"))
-    pending.props.append(df.xml_udim2("Size", 1.0, 0, 1.0, 0))
-    pending.props.append(df.xml_float("BackgroundTransparency", 1.0))
-    pending.props.append(df.xml_color3("TextColor3", 120, 116, 108))
-    pending.props.append(df.xml_bool("TextScaled", True))
-    pending.props.append(df.xml_bool("TextWrapped", True))
-    pending.props.append(df.xml_str("Text", "PHOTOGRAPH\nPENDING"))
-    gui.add(pending)
+    # 2. the plate that stands in for it
+    art = frame("PlateArt", [
+        ("size", df.xml_udim2("Size", 1.0, 0, 1.0, 0)),
+        ("colour", df.xml_color3("BackgroundColor3", 17, 17, 19)),
+        ("transparency", df.xml_float("BackgroundTransparency", 0.0)),
+        ("border", df.xml_int("BorderSizePixel", 0)),
+    ], gui)
+
+    for name, top, height, colour in (
+            ("BandTop", 0.0, 0.30, (30, 27, 24)),
+            ("BandMid", 0.30, 0.40, (44, 37, 29)),
+            ("BandLow", 0.70, 0.30, (18, 17, 19))):
+        band = frame(name, [
+            ("size", df.xml_udim2("Size", 1.0, 0, height, 0)),
+            ("position", df.xml_udim2("Position", 0.0, 0, top, 0)),
+            ("colour", df.xml_color3("BackgroundColor3", *colour)),
+            ("transparency", df.xml_float("BackgroundTransparency", 0.12)),
+            ("border", df.xml_int("BorderSizePixel", 0)),
+        ], art)
+
+    medallion = frame("Medallion", [
+        ("size", df.xml_udim2("Size", 0.0, 150, 0.0, 150)),
+        ("position", df.xml_udim2("Position", 0.5, 0, 0.5, -34)),
+        ("anchor", df.xml_vec2("AnchorPoint", 0.5, 0.5)),
+        ("colour", df.xml_color3("BackgroundColor3", 20, 19, 18)),
+        ("transparency", df.xml_float("BackgroundTransparency", 0.25)),
+        ("border", df.xml_int("BorderSizePixel", 0)),
+    ], art)
+    corner = Node("UICorner", df.next_ref())
+    corner.props.append(df.xml_str("Name", "Round"))
+    corner.props.append("<UDim name=\"CornerRadius\"><S>1</S><O>0</O></UDim>")
+    medallion.add(corner)
+    ring = Node("UIStroke", df.next_ref())
+    ring.props.append(df.xml_str("Name", "Engraving"))
+    ring.props.append(df.xml_color3("Color", 201, 162, 39))
+    ring.props.append(df.xml_float("Thickness", 2.0))
+    ring.props.append(df.xml_float("Transparency", 0.35))
+    medallion.add(ring)
+
+    label("PlateNumber", "", [
+        ("colour", df.xml_color3("TextColor3", 201, 162, 39)),
+        ("size", df.xml_udim2("Size", 0.72, 0, 0.72, 0)),
+        ("position", df.xml_udim2("Position", 0.5, 0, 0.5, 0)),
+        ("anchor", df.xml_vec2("AnchorPoint", 0.5, 0.5)),
+        ("align", df.xml_token("TextXAlignment", 1)),
+    ], medallion)
+
+    label("PlateCaption", "AWAITING PHOTOGRAPH", [
+        ("colour", df.xml_color3("TextColor3", 150, 138, 116)),
+        ("size", df.xml_udim2("Size", 0.9, 0, 0.0, 26)),
+        ("position", df.xml_udim2("Position", 0.5, 0, 1.0, -44)),
+        ("anchor", df.xml_vec2("AnchorPoint", 0.5, 0.5)),
+        ("align", df.xml_token("TextXAlignment", 1)),
+    ], art)
+
+    label("PlateIndex", "", [
+        ("colour", df.xml_color3("TextColor3", 120, 108, 92)),
+        ("size", df.xml_udim2("Size", 0.9, 0, 0.0, 20)),
+        ("position", df.xml_udim2("Position", 0.5, 0, 1.0, -18)),
+        ("anchor", df.xml_vec2("AnchorPoint", 0.5, 0.5)),
+        ("align", df.xml_token("TextXAlignment", 1)),
+    ], art)
+
+    # 3. a faint inner keyline, like a mat board
+    border = frame("Mat", [
+        ("size", df.xml_udim2("Size", 1.0, -18, 1.0, -18)),
+        ("position", df.xml_udim2("Position", 0.5, 0, 0.5, 0)),
+        ("anchor", df.xml_vec2("AnchorPoint", 0.5, 0.5)),
+        ("colour", df.xml_color3("BackgroundColor3", 40, 38, 34)),
+        ("transparency", df.xml_float("BackgroundTransparency", 1.0)),
+        ("border", df.xml_int("BorderSizePixel", 0)),
+    ], gui)
+    mat = Node("UIStroke", df.next_ref())
+    mat.props.append(df.xml_str("Name", "Keyline"))
+    mat.props.append(df.xml_color3("Color", 120, 104, 74))
+    mat.props.append(df.xml_float("Thickness", 1.0))
+    mat.props.append(df.xml_float("Transparency", 0.55))
+    border.add(mat)
     return gui
 
 

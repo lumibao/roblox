@@ -29,6 +29,13 @@ local ready = false
 local ROOM_COUNTS = { year1 = 8, year2 = 8, year3 = 8, archive = 4 }
 local DIM, NEAR, READ = 0.35, 2.9, 1.6
 
+local WING_NUMERAL = { year1 = "I", year2 = "II", year3 = "III", archive = "IV" }
+local ROMAN = { "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII" }
+
+local function roman(number)
+	return ROMAN[number] or tostring(number)
+end
+
 local function describe(frame, roomId, index, empty)
 	local spotPart = frame:FindFirstChild(frame.Name .. "_Spot")
 	local photoPart = frame:FindFirstChild(frame.Name .. "_Photo")
@@ -36,6 +43,9 @@ local function describe(frame, roomId, index, empty)
 	local light = spotPart and spotPart:FindFirstChild("FrameSpot")
 	local photoGui = photoPart and photoPart:FindFirstChild("PhotoGui")
 	local plaqueGui = plaquePart and plaquePart:FindFirstChild("PlaqueGui")
+	local numPart = frame:FindFirstChild(frame.Name .. "_Num")
+	local numGui = numPart and numPart:FindFirstChild("NumGui")
+	local plateArt = photoGui and photoGui:FindFirstChild("PlateArt")
 	return {
 		frame = frame,
 		light = light,
@@ -43,21 +53,44 @@ local function describe(frame, roomId, index, empty)
 		index = index,
 		empty = empty,
 		photo = photoGui and photoGui:FindFirstChild("Photo"),
-		pending = photoGui and photoGui:FindFirstChild("Pending"),
+		plateArt = plateArt,
+		plateNumber = plateArt and plateArt:FindFirstChild("PlateNumber", true),
+		plateIndex = plateArt and plateArt:FindFirstChild("PlateIndex", true),
+		plateCaption = plateArt and plateArt:FindFirstChild("PlateCaption", true),
 		plaque = plaqueGui and plaqueGui:FindFirstChild("TitleText"),
+		num = numGui and numGui:FindFirstChild("NumText"),
 		current = light and light.Brightness or DIM,
 		target = DIM,
 	}
 end
 
+-- Catalogue numbers, in the style every real museum uses: wing numeral, exhibit
+-- numeral, and the same number on the plate inside the empty frame.
+local function numberLabel(roomId, index)
+	return string.format("%s·%d", WING_NUMERAL[roomId] or "?", index)
+end
+
 local function paint(entry)
+	local label = numberLabel(entry.room, entry.index)
+	if entry.num then
+		entry.num.Text = label
+	end
+	if entry.plateNumber then
+		entry.plateNumber.Text = roman(entry.index)
+	end
+	if entry.plateIndex then
+		entry.plateIndex.Text = "CAT. " .. label .. "   ·   NO PHOTOGRAPH"
+	end
+
 	if entry.empty then
 		if entry.plaque then
 			entry.plaque.Text = "AWAITING A PHOTOGRAPH"
 		end
-		if entry.pending then
-			entry.pending.Visible = true
-			entry.pending.Text = "THIS FRAME IS\nWAITING FOR YOU"
+		if entry.plateCaption then
+			entry.plateCaption.Text = "THIS FRAME IS WAITING FOR YOU"
+		end
+		if entry.plateArt then
+			entry.plateArt.Visible = true
 		end
 		return
 	end
@@ -77,8 +110,9 @@ local function paint(entry)
 			entry.photo.Image = ""
 		end
 	end
-	if entry.pending then
-		entry.pending.Visible = photoId == ""
+	-- the plate is only visible while there is no photograph to stand in for
+	if entry.plateArt then
+		entry.plateArt.Visible = photoId == ""
 	end
 end
 
@@ -110,6 +144,7 @@ function SpotlightController.Init()
 		end
 	end
 
+	SpotlightController.PaintPanels()
 	ready = true
 	for _, entry in ipairs(exhibits) do
 		if entry.light then
@@ -124,6 +159,26 @@ function SpotlightController.RefreshRead()
 	for _, entry in ipairs(exhibits) do
 		if not entry.empty then
 			entry.read = ClientState.IsVisited(entry.room, entry.index)
+		end
+	end
+end
+
+-- Wing introduction panels carry the wing's opening line, read from Story so the
+-- paragraph exists in exactly one place.
+function SpotlightController.PaintPanels()
+	local root = Workspace:FindFirstChild("Museum")
+	if not root then
+		return
+	end
+	for _, roomId in ipairs({ "year1", "year2", "year3", "archive" }) do
+		local panel = root:FindFirstChild("Panel_" .. roomId, true)
+		local wing = Story.Wings[roomId]
+		if panel and wing then
+			local body = panel:FindFirstChild("PanelBodyGui")
+			local label = body and body:FindFirstChild("PanelText")
+			if label then
+				label.Text = wing.Opening
+			end
 		end
 	end
 end
