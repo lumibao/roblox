@@ -112,7 +112,7 @@ Studio → **Test → Device** for each of:
 | 2560×1080 ultrawide | landscape | no stretched panels, banner stays centred |
 | any Xbox/PS layout | — | D-pad reaches every button, B backs out, selection ring visible |
 
-Screens to open on each: main HUD, job picker, shop (**The After Hours
+Screens to open on each: title card, shift report, main HUD, job picker, shop (**The After Hours
 Collection**), journal, missions, settings, Control Center (dashboard, players,
 staff, logs, console), a confirm dialog, and a Game Pass purchase prompt.
 
