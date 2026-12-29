@@ -13,7 +13,7 @@ this environment**, so "runtime" is never claimed.
 | Server rules | `tools/tests/server_tests.py` + `roblox_mock.lua` | **60 passed, 0 failed** |
 | Place build | `tools/build_place.py` | **452 instances / 0.57 MB / 38 scripts / 20 stations / 13 areas** |
 | Place verify | `tools/verify_place.py` | **all checks passed** — 34 animated props, 20 touch-capable prompts, story items, waypoints, client bootstrap placement |
-| Source package | `tools/make_source_zip.py` | 66 files |
+| Source package | `tools/make_source_zip.py` | 67 files |
 
 ## Acceptance criteria
 

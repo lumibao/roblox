@@ -183,13 +183,15 @@ local function stare()
 		if model:IsA("Model") and model:GetAttribute("MoMysterious") and model.PrimaryPart then
 			local position = model.PrimaryPart.Position
 			if (position - rootPart.Position).Magnitude < 45 then
-				model:PivotTo(CFrame.lookAt(position, Vector3.new(rootPart.Position.X, position.Y, rootPart.Position.Z)))
+				local original = model:GetPivot()
+				model:PivotTo(CFrame.lookAt(original.Position,
+					Vector3.new(rootPart.Position.X, original.Position.Y, rootPart.Position.Z)))
+				-- Put it back the way we found it. If the server has moved the NPC
+				-- in the meantime, leave its new position alone: the stare is ours,
+				-- the walk is not.
 				task.delay(6, function()
-					if model.Parent then
-						local original = model:GetAttribute("MoFacing")
-						if original then
-							model:PivotTo(CFrame.lookAt(position, position + original))
-						end
+					if model.Parent and (model:GetPivot().Position - original.Position).Magnitude < 0.5 then
+						model:PivotTo(original)
 					end
 				end)
 				return

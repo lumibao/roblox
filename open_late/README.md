@@ -20,7 +20,7 @@ open_late/
                            ARCHITECTURE · CROSS_PLATFORM · ANIMATION_MANIFEST ·
                            AUDIO_MANIFEST · ASSET_MANIFEST ·
                            OWNER/STAFF/GAMEPASS configuration · ADMIN_GUIDE ·
-                           TESTING · BUILD_STATUS · PUBLISHING · EXPANSION
+                           TESTING · BUILD_STATUS · REVIEW · PUBLISHING · EXPANSION
   OpenLate.rbxlx           the build artefact (open this in Roblox Studio)
 ```
 
