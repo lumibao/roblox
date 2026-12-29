@@ -1,6 +1,6 @@
-> **Current deliverable:** the anniversary experience *THREE YEARS, A THOUSAND MEMORIES*
-> lives in [`three_years/`](three_years/README.md) — open
-> [`three_years/ThreeYears_A_Thousand_Memories.rbxlx`](three_years/ThreeYears_A_Thousand_Memories.rbxlx).
+> **Current deliverable:** *THE MUSEUM OF US* lives in
+> [`museum_of_us/`](museum_of_us/README.md) — open
+> [`museum_of_us/MuseumOfUs.rbxlx`](museum_of_us/MuseumOfUs.rbxlx) in Roblox Studio.
 > Everything below this note documents the earlier ASTERIA prototype, kept for reference.
 
 # ASTERIA: The World I Built for You
