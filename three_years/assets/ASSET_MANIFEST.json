@@ -1,0 +1,1132 @@
+{
+  "project": "THREE YEARS, A THOUSAND MEMORIES",
+  "generated_by": "tools/generate_manifest.py",
+  "summary": {
+    "chapters": 8,
+    "playable_memories": 24,
+    "disabled_memories": 4,
+    "memory_words": 914,
+    "letter_paragraphs": 14,
+    "letter_words": 425,
+    "animation_clips": 20,
+    "media_slots": 65,
+    "media_uploaded": 0,
+    "media_missing": 65,
+    "audio_slots": 28,
+    "audio_uploaded": 0,
+    "audio_missing": 28
+  },
+  "media": [
+    {
+      "id": "ch1_dance_01",
+      "kind": "Video",
+      "chapter": 1,
+      "caption": "Dance representative number",
+      "uploaded": false
+    },
+    {
+      "id": "ch1_dance_02",
+      "kind": "Image",
+      "chapter": 1,
+      "caption": "Dance representative",
+      "uploaded": false
+    },
+    {
+      "id": "ch1_parade_01",
+      "kind": "Image",
+      "chapter": 1,
+      "caption": "Costume parade · November 2023",
+      "uploaded": false
+    },
+    {
+      "id": "ch1_parade_02",
+      "kind": "Image",
+      "chapter": 1,
+      "caption": "Costume parade · November 2023",
+      "uploaded": false
+    },
+    {
+      "id": "ch1_school_01",
+      "kind": "Image",
+      "chapter": 1,
+      "caption": "School days",
+      "uploaded": false
+    },
+    {
+      "id": "ch2_chat_01",
+      "kind": "Image",
+      "chapter": 2,
+      "caption": "After New Year",
+      "uploaded": false
+    },
+    {
+      "id": "ch2_chat_02",
+      "kind": "Image",
+      "chapter": 2,
+      "caption": "After New Year",
+      "uploaded": false
+    },
+    {
+      "id": "ch2_chat_03",
+      "kind": "Image",
+      "chapter": 2,
+      "caption": "Late night conversation",
+      "uploaded": false
+    },
+    {
+      "id": "ch3_day_01",
+      "kind": "Image",
+      "chapter": 3,
+      "caption": "February 25, 2024",
+      "uploaded": false
+    },
+    {
+      "id": "ch3_day_02",
+      "kind": "Image",
+      "chapter": 3,
+      "caption": "February 25, 2025",
+      "uploaded": false
+    },
+    {
+      "id": "ch3_day_03",
+      "kind": "Image",
+      "chapter": 3,
+      "caption": "February 25, 2026",
+      "uploaded": false
+    },
+    {
+      "id": "ch4_museum_01",
+      "kind": "Image",
+      "chapter": 4,
+      "caption": "The National Museum",
+      "uploaded": false
+    },
+    {
+      "id": "ch4_museum_02",
+      "kind": "Image",
+      "chapter": 4,
+      "caption": "Inside the museum",
+      "uploaded": false
+    },
+    {
+      "id": "ch4_museum_03",
+      "kind": "Image",
+      "chapter": 4,
+      "caption": "Us, that day",
+      "uploaded": false
+    },
+    {
+      "id": "ch4_museum_04",
+      "kind": "Video",
+      "chapter": 4,
+      "caption": "Museum clip (optional)",
+      "uploaded": false
+    },
+    {
+      "id": "ch5_hidden_01",
+      "kind": "Image",
+      "chapter": 5,
+      "caption": "Hidden memory",
+      "uploaded": false
+    },
+    {
+      "id": "ch5_msg_01",
+      "kind": "Image",
+      "chapter": 5,
+      "caption": "Ingat ka",
+      "uploaded": false
+    },
+    {
+      "id": "ch5_msg_02",
+      "kind": "Image",
+      "chapter": 5,
+      "caption": "Have you eaten?",
+      "uploaded": false
+    },
+    {
+      "id": "ch5_rain_01",
+      "kind": "Image",
+      "chapter": 5,
+      "caption": "The night I got soaked",
+      "uploaded": false
+    },
+    {
+      "id": "ch6_01",
+      "kind": "Image",
+      "chapter": 6,
+      "caption": "A hard month",
+      "uploaded": false
+    },
+    {
+      "id": "ch6_02",
+      "kind": "Image",
+      "chapter": 6,
+      "caption": "After the storm",
+      "uploaded": false
+    },
+    {
+      "id": "ch7_song_01",
+      "kind": "Video",
+      "chapter": 7,
+      "caption": "Our song (optional audio-visual slot)",
+      "uploaded": false
+    },
+    {
+      "id": "ch7_wall_01",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "The first picture",
+      "uploaded": false
+    },
+    {
+      "id": "ch7_wall_02",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "Somewhere in 2024",
+      "uploaded": false
+    },
+    {
+      "id": "ch7_wall_03",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "Somewhere in 2025",
+      "uploaded": false
+    },
+    {
+      "id": "ch7_wall_04",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "Somewhere in 2026",
+      "uploaded": false
+    },
+    {
+      "id": "ch7_wall_05",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "Somewhere in 2026",
+      "uploaded": false
+    },
+    {
+      "id": "ch7_wall_06",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "The recent one",
+      "uploaded": false
+    },
+    {
+      "id": "ch8_01",
+      "kind": "Image",
+      "chapter": 8,
+      "caption": "February 25, 2027",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_01",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "March 2024",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_02",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "April 2024",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_03",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "May 2024",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_04",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "June 2024",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_05",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "July 2024",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_06",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "August 2024",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_07",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "September 2024",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_08",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "October 2024",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_09",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "November 2024",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_10",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "December 2024",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_11",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "January 2025",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_12",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "February 2025",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_13",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "March 2025",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_14",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "April 2025",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_15",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "May 2025",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_16",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "June 2025",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_17",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "July 2025",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_18",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "August 2025",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_19",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "September 2025",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_20",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "October 2025",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_21",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "November 2025",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_22",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "December 2025",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_23",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "January 2026",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_24",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "February 2026",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_25",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "March 2026",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_26",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "April 2026",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_27",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "May 2026",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_28",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "June 2026",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_29",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "July 2026",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_30",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "August 2026",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_31",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "September 2026",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_32",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "October 2026",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_33",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "November 2026",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_34",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "December 2026",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_35",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "January 2027",
+      "uploaded": false
+    },
+    {
+      "id": "monthsary_36",
+      "kind": "Image",
+      "chapter": 7,
+      "caption": "February 2027",
+      "uploaded": false
+    }
+  ],
+  "audio": [
+    {
+      "id": "Music_Ch7",
+      "group": "sounds",
+      "uploaded": false,
+      "volume": 0.28,
+      "note": "Reflective, building"
+    },
+    {
+      "id": "Music_Finale",
+      "group": "sounds",
+      "uploaded": false,
+      "volume": 0.34,
+      "note": "The one that resolves everything"
+    },
+    {
+      "id": "Music_Ch4",
+      "group": "sounds",
+      "uploaded": false,
+      "volume": 0.26,
+      "note": "Warm strings, daylight"
+    },
+    {
+      "id": "Amb_Night",
+      "group": "sounds",
+      "uploaded": false,
+      "volume": 0.3,
+      "note": "Late night road, sparse traffic"
+    },
+    {
+      "id": "Amb_Finale",
+      "group": "sounds",
+      "uploaded": false,
+      "volume": 0.34,
+      "note": "Dawn, birds, very soft wind"
+    },
+    {
+      "id": "Music_Ch1",
+      "group": "sounds",
+      "uploaded": false,
+      "volume": 0.26,
+      "note": "Nostalgic, warm, small"
+    },
+    {
+      "id": "Music_Hub",
+      "group": "sounds",
+      "uploaded": false,
+      "volume": 0.28,
+      "note": "Gentle piano theme"
+    },
+    {
+      "id": "Amb_Gallery",
+      "group": "sounds",
+      "uploaded": false,
+      "volume": 0.26,
+      "note": "Quiet room, soft lamp hum"
+    },
+    {
+      "id": "Amb_Rain",
+      "group": "sounds",
+      "uploaded": false,
+      "volume": 0.4,
+      "note": "Steady rain on a roof"
+    },
+    {
+      "id": "Music_Ch2",
+      "group": "sounds",
+      "uploaded": false,
+      "volume": 0.26,
+      "note": "Soft, curious"
+    },
+    {
+      "id": "Music_Ch5",
+      "group": "sounds",
+      "uploaded": false,
+      "volume": 0.26,
+      "note": "Intimate, rain"
+    },
+    {
+      "id": "Amb_Feb25",
+      "group": "sounds",
+      "uploaded": false,
+      "volume": 0.3,
+      "note": "Soft night, crickets, warm wind"
+    },
+    {
+      "id": "Amb_Campus",
+      "group": "sounds",
+      "uploaded": false,
+      "volume": 0.3,
+      "note": "School courtyard, crowd murmur"
+    },
+    {
+      "id": "Music_Letter",
+      "group": "sounds",
+      "uploaded": false,
+      "volume": 0.3,
+      "note": "Solo instrument for the letter"
+    },
+    {
+      "id": "SFX_PageTurn",
+      "group": "sounds",
+      "uploaded": false,
+      "volume": 0.35,
+      "note": "Paper / page"
+    },
+    {
+      "id": "Amb_Garden",
+      "group": "sounds",
+      "uploaded": false,
+      "volume": 0.32,
+      "note": "Night garden, wind in leaves"
+    },
+    {
+      "id": "Music_Ch3",
+      "group": "sounds",
+      "uploaded": false,
+      "volume": 0.28,
+      "note": "Tender, romantic"
+    },
+    {
+      "id": "SFX_LetterOpen",
+      "group": "sounds",
+      "uploaded": false,
+      "volume": 0.45,
+      "note": "Envelope"
+    },
+    {
+      "id": "SFX_MemoryOpen",
+      "group": "sounds",
+      "uploaded": false,
+      "volume": 0.45,
+      "note": "Memory shimmer"
+    },
+    {
+      "id": "Amb_Street",
+      "group": "sounds",
+      "uploaded": false,
+      "volume": 0.32,
+      "note": "Quiet street at dusk, passing cars"
+    },
+    {
+      "id": "Amb_Hub",
+      "group": "sounds",
+      "uploaded": false,
+      "volume": 0.35,
+      "note": "Warm evening air, distant birds"
+    },
+    {
+      "id": "Amb_Museum",
+      "group": "sounds",
+      "uploaded": false,
+      "volume": 0.28,
+      "note": "Large hall reverb, footsteps"
+    },
+    {
+      "id": "SFX_Step",
+      "group": "sounds",
+      "uploaded": false,
+      "volume": 0.22,
+      "note": "Footstep (procedural optional)"
+    },
+    {
+      "id": "Music_Ch6",
+      "group": "sounds",
+      "uploaded": false,
+      "volume": 0.22,
+      "note": "Minimal, honest, low"
+    },
+    {
+      "id": "SFX_UIChime",
+      "group": "sounds",
+      "uploaded": false,
+      "volume": 0.4,
+      "note": "Soft UI confirm"
+    },
+    {
+      "id": "Music_Ch8",
+      "group": "sounds",
+      "uploaded": false,
+      "volume": 0.3,
+      "note": "Cinematic, peaceful"
+    },
+    {
+      "id": "fountain",
+      "group": "worldLoops",
+      "uploaded": false,
+      "volume": 0.35,
+      "note": "Garden fountain"
+    },
+    {
+      "id": "rain",
+      "group": "worldLoops",
+      "uploaded": false,
+      "volume": 0.5,
+      "note": "Rain bed for Chapter 5 / 6"
+    }
+  ],
+  "animation": [
+    {
+      "clip": "ComfortTouch",
+      "looped": false,
+      "lengthSeconds": 3.6,
+      "keyframes": 3
+    },
+    {
+      "clip": "GiveLetter",
+      "looped": false,
+      "lengthSeconds": 3.0,
+      "keyframes": 4
+    },
+    {
+      "clip": "HoldHands",
+      "looped": true,
+      "lengthSeconds": 8.0,
+      "keyframes": 3
+    },
+    {
+      "clip": "Hug",
+      "looped": false,
+      "lengthSeconds": 3.2,
+      "keyframes": 4
+    },
+    {
+      "clip": "HugReceive",
+      "looped": false,
+      "lengthSeconds": 3.2,
+      "keyframes": 4
+    },
+    {
+      "clip": "Idle",
+      "looped": true,
+      "lengthSeconds": 7.0,
+      "keyframes": 5
+    },
+    {
+      "clip": "IdleGentle",
+      "looped": true,
+      "lengthSeconds": 7.0,
+      "keyframes": 5
+    },
+    {
+      "clip": "IdleLookAround",
+      "looped": true,
+      "lengthSeconds": 9.0,
+      "keyframes": 5
+    },
+    {
+      "clip": "LookAtPartner",
+      "looped": false,
+      "lengthSeconds": 2.6,
+      "keyframes": 4
+    },
+    {
+      "clip": "LookAtPhotos",
+      "looped": true,
+      "lengthSeconds": 8.0,
+      "keyframes": 3
+    },
+    {
+      "clip": "LookBack",
+      "looped": false,
+      "lengthSeconds": 3.2,
+      "keyframes": 4
+    },
+    {
+      "clip": "QuietStand",
+      "looped": true,
+      "lengthSeconds": 8.0,
+      "keyframes": 3
+    },
+    {
+      "clip": "ReadLetter",
+      "looped": true,
+      "lengthSeconds": 9.0,
+      "keyframes": 4
+    },
+    {
+      "clip": "ReceiveLetter",
+      "looped": false,
+      "lengthSeconds": 3.4,
+      "keyframes": 4
+    },
+    {
+      "clip": "SitTogether",
+      "looped": true,
+      "lengthSeconds": 10.0,
+      "keyframes": 4
+    },
+    {
+      "clip": "SoakedStand",
+      "looped": true,
+      "lengthSeconds": 5.0,
+      "keyframes": 5
+    },
+    {
+      "clip": "UmbrellaHold",
+      "looped": true,
+      "lengthSeconds": 7.0,
+      "keyframes": 3
+    },
+    {
+      "clip": "Walk",
+      "looped": true,
+      "lengthSeconds": 1.1,
+      "keyframes": 5
+    },
+    {
+      "clip": "WalkTogether",
+      "looped": true,
+      "lengthSeconds": 1.2,
+      "keyframes": 5
+    },
+    {
+      "clip": "Wave",
+      "looped": false,
+      "lengthSeconds": 2.4,
+      "keyframes": 5
+    }
+  ],
+  "chapters": [
+    {
+      "number": 1,
+      "title": "Before We Became Us",
+      "date": "November 2023",
+      "cinematic": "ch1_enter",
+      "memories": [
+        {
+          "id": "ch1_parade",
+          "title": "The Costume Parade",
+          "date": "November 2023 · Grade 10",
+          "enabled": true,
+          "words": 55,
+          "needs": "Photos or video of the costume parade: your costume, his costume, the stage, the crowd, the weather that day."
+        },
+        {
+          "id": "ch1_dance",
+          "title": "Dance Representative",
+          "date": "November 2023",
+          "enabled": true,
+          "words": 50,
+          "needs": "Photos or video of the dance number / representative performance, and the exact date if you have it."
+        },
+        {
+          "id": "ch1_ordinary",
+          "title": "Ordinary School Days",
+          "date": "Ordinary school days",
+          "enabled": true,
+          "words": 38,
+          "needs": "Optional: a photo of the school, your classroom, the corridor, your uniforms, your bags."
+        },
+        {
+          "id": "ch1_noticed",
+          "title": "The First Time I Noticed You",
+          "date": "Grade 10",
+          "enabled": false,
+          "words": 9,
+          "needs": "Tell me this one — the real moment. Where you were, what she was doing, why it stayed with you."
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "title": "The Beginning of Us",
+      "date": "January 2024",
+      "cinematic": "ch2_enter",
+      "memories": [
+        {
+          "id": "ch2_afternewyear",
+          "title": "After New Year",
+          "date": "January 2024",
+          "enabled": true,
+          "words": 44,
+          "needs": "The first messages after New Year, if you still have the screenshots."
+        },
+        {
+          "id": "ch2_screenshots",
+          "title": "The Conversations",
+          "date": "January 2024",
+          "enabled": false,
+          "words": 10,
+          "needs": "Screenshots of those conversations. I will not write words you did not say — send me the real ones and they go here, unedited."
+        },
+        {
+          "id": "ch2_night",
+          "title": "The Night It Felt Different",
+          "date": "January 2024",
+          "enabled": true,
+          "words": 37,
+          "needs": "Optional: what changed, and when you both knew."
+        },
+        {
+          "id": "ch2_nervous",
+          "title": "Nervous",
+          "date": "Early 2024",
+          "enabled": true,
+          "words": 33,
+          "needs": "Optional: the first time you met up, or the first time you hung out alone."
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "title": "February 25, 2024",
+      "date": "February 25, 2024",
+      "cinematic": "ch3_enter",
+      "memories": [
+        {
+          "id": "ch3_the_day",
+          "title": "The 25th",
+          "date": "February 25, 2024",
+          "enabled": true,
+          "words": 51,
+          "needs": "Optional: how that day actually went — where you were, what you did, what you ate, who said what."
+        },
+        {
+          "id": "ch3_tradition",
+          "title": "A Tradition",
+          "date": "Every year since",
+          "enabled": true,
+          "words": 42,
+          "needs": "Optional: your anniversary photos for 2025 and 2026."
+        },
+        {
+          "id": "ch3_two_people",
+          "title": "Two People, One Date",
+          "date": "February 25, 2024",
+          "enabled": true,
+          "words": 38,
+          "needs": "Optional: a photo of the two of you from that period."
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Our First Memories Together",
+      "date": "The National Museum",
+      "cinematic": "ch4_enter",
+      "memories": [
+        {
+          "id": "ch4_steps",
+          "title": "The Steps",
+          "date": "The National Museum",
+          "enabled": true,
+          "words": 28,
+          "needs": "Photos of the facade, the steps, the entrance and the light at the time you arrived. Accuracy here depends entirely on your photos."
+        },
+        {
+          "id": "ch4_gallery",
+          "title": "The Gallery",
+          "date": "The National Museum",
+          "enabled": true,
+          "words": 40,
+          "needs": "Photos of the halls you walked through, the paintings you actually stopped at, the benches, the stairs."
+        },
+        {
+          "id": "ch4_photo",
+          "title": "The Photo",
+          "date": "The National Museum",
+          "enabled": true,
+          "words": 26,
+          "needs": "The actual photo(s) from that day. It goes in this frame exactly as it is."
+        },
+        {
+          "id": "ch4_walk",
+          "title": "Walking Out",
+          "date": "The National Museum",
+          "enabled": true,
+          "words": 17,
+          "needs": "Optional: what you did after — where you went, what you ate, how you said goodbye."
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "title": "The Little Things I Never Forgot",
+      "date": "The ordinary days",
+      "cinematic": "ch5_enter",
+      "memories": [
+        {
+          "id": "ch5_rain",
+          "title": "The Night I Got Soaked",
+          "date": "A rainy night",
+          "enabled": true,
+          "words": 61,
+          "needs": "Optional: when and where this was, and what she actually did. I have written only what I know for certain: that she took care of you."
+        },
+        {
+          "id": "ch5_messages",
+          "title": "The Small Messages",
+          "date": "Random days",
+          "enabled": true,
+          "words": 38,
+          "needs": "Screenshots of the little messages — the 'have you eaten', the 'ingat ka', the good mornings."
+        },
+        {
+          "id": "ch5_noticing",
+          "title": "The Things You Notice",
+          "date": "All of it",
+          "enabled": true,
+          "words": 28,
+          "needs": "Optional: the specific small things about her you want named here."
+        },
+        {
+          "id": "ch5_hidden",
+          "title": "One More Little Thing",
+          "date": "Somewhere in our three years",
+          "enabled": false,
+          "words": 3,
+          "needs": "A private detail — the kind you would only put in a game for her. Write it and it unlocks as a hidden memory."
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "title": "The Difficult Chapters",
+      "date": "The hard months",
+      "cinematic": "ch6_enter",
+      "memories": [
+        {
+          "id": "ch6_tired",
+          "title": "The Tired Months",
+          "date": "The hard months",
+          "enabled": true,
+          "words": 43,
+          "needs": "Optional: name the season honestly — school, work, family, distance. Only what is true."
+        },
+        {
+          "id": "ch6_misunderstanding",
+          "title": "The Misunderstandings",
+          "date": "The hard months",
+          "enabled": true,
+          "words": 40,
+          "needs": "Optional: if you want one specific misunderstanding represented, tell me — otherwise this stays general on purpose."
+        },
+        {
+          "id": "ch6_kept",
+          "title": "What We Kept",
+          "date": "The hard months",
+          "enabled": true,
+          "words": 42,
+          "needs": "None."
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "title": "Three Years of Choosing You",
+      "date": "2024 — 2027",
+      "cinematic": "ch7_enter",
+      "memories": [
+        {
+          "id": "ch7_monthsaries",
+          "title": "Thirty-Six Little Dates",
+          "date": "February 2024 — February 2027",
+          "enabled": true,
+          "words": 25,
+          "needs": "Monthsary photos and the little things you did each month. The wall has 36 labelled slots ready."
+        },
+        {
+          "id": "ch7_wall",
+          "title": "The Photo Wall",
+          "date": "Every version of us",
+          "enabled": true,
+          "words": 23,
+          "needs": "Your favourite photos of the two of you, oldest to newest. Drop the asset ids into MediaRegistry and they appear here."
+        },
+        {
+          "id": "ch7_ordinary",
+          "title": "The Ordinary Frames",
+          "date": "Nothing special",
+          "enabled": true,
+          "words": 18,
+          "needs": "Photos of nothing in particular — screenshots, blurry selfies, food, walks, your classroom, your street."
+        },
+        {
+          "id": "ch7_songs",
+          "title": "The Songs",
+          "date": "Our soundtrack",
+          "enabled": false,
+          "words": 8,
+          "needs": "Your songs, uploaded as Roblox audio under your account. Tell me which ones and where they belong."
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "title": "February 25, 2027: Still You",
+      "date": "February 25, 2027",
+      "cinematic": "ch8_enter",
+      "memories": [
+        {
+          "id": "ch8_bench",
+          "title": "The Bench",
+          "date": "February 25, 2027",
+          "enabled": true,
+          "words": 32,
+          "needs": "None."
+        },
+        {
+          "id": "ch8_stars",
+          "title": "The Lanterns",
+          "date": "February 25, 2027",
+          "enabled": true,
+          "words": 35,
+          "needs": "Optional: the promise you actually want to make. I will not write one for you."
+        }
+      ]
+    }
+  ],
+  "letter": [
+    "Three years is not just a number. I know that now.",
+    "Three years is the sound of your voice when you are excited about something small. It is the messages that were never important enough to save. It is the nights we stayed up too late, and the mornings we paid for it. It is every ordinary day that did not feel like it was becoming a memory while it happened.",
+    "When this all started, I did not know what I was looking at. Grade 10, a costume parade, a school full of noise — and you, somewhere in the middle of it, already mattering more than I had words for.",
+    "Then January came, and the conversations stopped being small talk. Nothing was declared. It just got later and later, and neither of us wanted to say goodnight first.",
+    "February 25, 2024. That was the day our calendar started. Every February 25 after that has been the same sentence said in a different way: I am still here, and I still choose you.",
+    "Then the museum. Our first date. I remember walking those halls and being distracted the entire time, because everything worth looking at was walking next to me.",
+    "And I remember the night I came home soaked. You took care of me — annoyed at me for being careless and worried about me at the same time. That is such a specific kind of love. I never forgot it.",
+    "I am not going to give you a letter that pretends we were perfect. There were months when we were both tired. There were misunderstandings. There were nights I handled badly, and nights you were carrying more than I noticed.",
+    "[[Write the one thing you would apologize for, if you wanted to. Or delete this line.]]",
+    "But we always came back. Not once — repeatedly. We kept the memories instead of the argument. That is the part of us I am proudest of.",
+    "Thirty-six monthsaries later, I still have not gotten tired of you. That is the honest version of the romantic sentence everyone else would write here. You are the person I want to tell things to first.",
+    "So here is what I can actually promise. Not a life without hard chapters. Not perfection. Just this: I will keep paying attention. I will keep apologizing when I am wrong. I will keep choosing you on the days it is easy, and especially on the days it is not.",
+    "Three years. A thousand memories. And after every single one of them —",
+    "still you."
+  ],
+  "gaps": [
+    "Photos or video of the costume parade: your costume, his costume, the stage, the crowd, the weather that day.",
+    "Photos or video of the dance number / representative performance, and the exact date if you have it.",
+    "Optional: a photo of the school, your classroom, the corridor, your uniforms, your bags.",
+    "Tell me this one — the real moment. Where you were, what she was doing, why it stayed with you.",
+    "The first messages after New Year, if you still have the screenshots.",
+    "Screenshots of those conversations. I will not write words you did not say — send me the real ones and they go here, unedited.",
+    "Optional: what changed, and when you both knew.",
+    "Optional: the first time you met up, or the first time you hung out alone.",
+    "Optional: how that day actually went — where you were, what you did, what you ate, who said what.",
+    "Optional: your anniversary photos for 2025 and 2026.",
+    "Optional: a photo of the two of you from that period.",
+    "Photos of the facade, the steps, the entrance and the light at the time you arrived. Accuracy here depends entirely on your photos.",
+    "Photos of the halls you walked through, the paintings you actually stopped at, the benches, the stairs.",
+    "The actual photo(s) from that day. It goes in this frame exactly as it is.",
+    "Optional: what you did after — where you went, what you ate, how you said goodbye.",
+    "Optional: when and where this was, and what she actually did. I have written only what I know for certain: that she took care of you.",
+    "Screenshots of the little messages — the 'have you eaten', the 'ingat ka', the good mornings.",
+    "Optional: the specific small things about her you want named here.",
+    "A private detail — the kind you would only put in a game for her. Write it and it unlocks as a hidden memory.",
+    "Optional: name the season honestly — school, work, family, distance. Only what is true.",
+    "Optional: if you want one specific misunderstanding represented, tell me — otherwise this stays general on purpose.",
+    "None.",
+    "Monthsary photos and the little things you did each month. The wall has 36 labelled slots ready.",
+    "Your favourite photos of the two of you, oldest to newest. Drop the asset ids into MediaRegistry and they appear here.",
+    "Photos of nothing in particular — screenshots, blurry selfies, food, walks, your classroom, your street.",
+    "Your songs, uploaded as Roblox audio under your account. Tell me which ones and where they belong.",
+    "None.",
+    "Optional: the promise you actually want to make. I will not write one for you."
+  ]
+}

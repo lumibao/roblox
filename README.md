@@ -1,3 +1,8 @@
+> **Current deliverable:** the anniversary experience *THREE YEARS, A THOUSAND MEMORIES*
+> lives in [`three_years/`](three_years/README.md) — open
+> [`three_years/ThreeYears_A_Thousand_Memories.rbxlx`](three_years/ThreeYears_A_Thousand_Memories.rbxlx).
+> Everything below this note documents the earlier ASTERIA prototype, kept for reference.
+
 # ASTERIA: The World I Built for You
 
 A Roblox Studio anime-fantasy adventure project with an anniversary story, built from the source in this repository. **This is a development build, not a verified complete game.** Roblox Studio is required to test and publish it; the project has not been playtested in Studio in this environment.
