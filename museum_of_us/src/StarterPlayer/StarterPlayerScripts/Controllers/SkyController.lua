@@ -11,6 +11,9 @@
 	  * cloud drift and rain follow the player, not the world
 	  * wind sway only touches foliage within 140 studs, at most 90 parts a frame
 	  * the foliage list is rebuilt every 6 seconds, not every frame
+	  * street lighting is switched on for the ~72 nearest lamps only. There are
+	    more than five hundred parts tagged MoNightLight in the place; lighting
+	    all of them at once would be a lighting bug, not a lighting effect.
 ]]
 
 local Lighting = game:GetService("Lighting")
@@ -35,6 +38,12 @@ local rainPart, rainEmitter, snowPart
 local clouds = {}
 local foliage = {}
 local foliageTimer = 0
+local nightLights = {}          -- { part, light, base } for every tagged lamp
+local litNearest = {}           -- the ones currently on, so we can switch them off
+local nightTimer = 0
+local NIGHT_LIGHT_BUDGET = 72
+local NIGHT_LIGHT_RADIUS = 260
+local collectNightLights        -- forward: Init calls it before its definition
 local clock = os.clock()
 
 local function notifyHour()
@@ -112,6 +121,7 @@ function SkyController.Init()
 
 	SkyController.RefreshFoliage()
 	RunService.Heartbeat:Connect(SkyController.Step)
+	collectNightLights()
 end
 
 function SkyController.RefreshFoliage()
@@ -214,6 +224,72 @@ function SkyController.ApplyLighting()
 	end
 end
 
+-- ---------------------------------------------------------------- night ----
+
+function collectNightLights()
+	nightLights = {}
+	local world = Workspace:FindFirstChild("World")
+	local museum = Workspace:FindFirstChild("Museum")
+	for _, root in ipairs({ world, museum }) do
+		if root then
+			for _, part in ipairs(root:GetDescendants()) do
+				if part:IsA("BasePart") and part:GetAttribute("MoNightLight") then
+					local light = part:FindFirstChildOfClass("PointLight")
+					-- A lamp the builder left dark is ours to switch on. A lamp it
+					-- built at full brightness is interior lighting and stays on.
+					if light and light.Brightness <= 0.05 then
+						table.insert(nightLights, { part = part, light = light,
+							base = part:GetAttribute("MoLampBrightness") or 0.85 })
+					end
+				end
+			end
+		end
+	end
+end
+
+local function isNight()
+	return hour >= World.Clock.NightFrom or hour < World.Clock.NightTo
+end
+
+-- Rebuild the nearest-N set, then set only what changed. This runs every second
+-- and a half, not every frame: a lamp coming on 1.5 s after dusk is invisible.
+local function refreshNightLights(origin)
+	local want = {}
+	if isNight() then
+		local scored = {}
+		for _, entry in ipairs(nightLights) do
+			local part = entry.part
+			if part.Parent then
+				local distance = (part.Position - origin).Magnitude
+				if distance <= NIGHT_LIGHT_RADIUS then
+					table.insert(scored, { entry = entry, distance = distance })
+				end
+			end
+		end
+		table.sort(scored, function(a, b) return a.distance < b.distance end)
+		for index = 1, math.min(#scored, NIGHT_LIGHT_BUDGET) do
+			want[scored[index].entry] = true
+		end
+	end
+	for entry in pairs(litNearest) do
+		if not want[entry] then
+			if entry.light.Parent then
+				entry.light.Enabled = false
+			end
+			litNearest[entry] = nil
+		end
+	end
+	for entry in pairs(want) do
+		if not litNearest[entry] then
+			if entry.light.Parent then
+				entry.light.Brightness = entry.base
+				entry.light.Enabled = true
+			end
+			litNearest[entry] = true
+		end
+	end
+end
+
 function SkyController.Step(dt)
 	clock = os.clock()
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
@@ -239,6 +315,15 @@ function SkyController.Step(dt)
 	if foliageTimer > 6 then
 		foliageTimer = 0
 		SkyController.RefreshFoliage()
+		if #nightLights == 0 then
+			collectNightLights()
+		end
+	end
+
+	nightTimer = nightTimer + dt
+	if nightTimer > 1.5 then
+		nightTimer = 0
+		refreshNightLights(origin)
 	end
 
 	local sway = 0.006 * (weather.Wind or 1)

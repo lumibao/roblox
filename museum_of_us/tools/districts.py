@@ -33,13 +33,19 @@ DISTRICTS = [
     ("plaza", "MUSEUM GROUNDS", (-200, 200, 66, 300), (188, 182, 168), "Slate"),
     ("school", "THE SCHOOL DISTRICT", (-680, -260, 100, 560), (96, 122, 78), "Grass"),
     ("residential", "THE NEIGHBOURHOOD", (260, 680, 100, 560), (100, 126, 80), "Grass"),
-    ("city", "THE CITY", (-300, 300, 540, 980), (176, 172, 162), "Slate"),
+    ("city", "THE CITY", (-300, 300, 562, 980), (176, 172, 162), "Slate"),
     ("firstdate", "WHERE IT STARTED", (-1100, -380, 700, 1100), (196, 184, 156), "Sand"),
     ("rainypark", "THE RAINY PARK", (380, 820, 720, 1140), (92, 118, 76), "Grass"),
     ("archive", "THE LONG ARCHIVE", (-380, -220, -640, -280), (150, 144, 132), "Slate"),
-    ("fantasy", "THE OTHER WORLD", (-300, 300, -920, -580), (64, 66, 86), "Slate"),
+    ("fantasy", "THE OTHER WORLD", (-212, 300, -920, -580), (64, 66, 86), "Slate"),
     ("garden", "THE FINAL GARDEN", (-460, 460, -1400, -1000), (78, 110, 70), "Grass"),
 ]
+
+import districts2
+
+# The second ring is declared in districts2.py and merged here, so there is one
+# registry, one BUILDERS table and one set of bounds for the whole map.
+DISTRICTS = DISTRICTS + list(districts2.DISTRICTS)
 
 DISTRICT_IDS = [row[0] for row in DISTRICTS]
 DISTRICT_BOUNDS = {row[0]: row[2] for row in DISTRICTS}
@@ -58,9 +64,12 @@ MEMORY_KEYS = {
     "garden": ["w_garden_1", "w_garden_2", "w_garden_3"],
 }
 
+MEMORY_KEYS = dict(MEMORY_KEYS)
+MEMORY_KEYS.update(districts2.MEMORY_KEYS)
+
 NPC_IDS = ["npc_guide", "npc_caretaker", "npc_student", "npc_neighbour",
            "npc_postman", "npc_florist", "npc_busker", "npc_waiter",
-           "npc_groundskeeper", "npc_archivist", "npc_keeper"]
+           "npc_groundskeeper", "npc_archivist", "npc_keeper"] + list(districts2.NPC_IDS)
 
 
 def district_root(df, root, district_id):
@@ -883,7 +892,15 @@ def build_garden(df, root):
     return d
 
 
-BUILDERS = {
+BUILDERS = dict(districts2.BUILDERS)
+
+
+def _absent_district(df, root):
+    """Districts merged from districts2 keep their builders there."""
+    raise KeyError("builder lives in districts2")
+
+
+BUILDERS.update({
     "plaza": build_plaza,
     "school": build_school,
     "residential": build_residential,
@@ -893,4 +910,4 @@ BUILDERS = {
     "archive": build_archive_annex,
     "fantasy": build_fantasy,
     "garden": build_garden,
-}
+})

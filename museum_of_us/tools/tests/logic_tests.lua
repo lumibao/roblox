@@ -280,7 +280,7 @@ check(Media.For("nope") == nil, "unknown media key must return nil")
 -------------------------------------------------------------------- audio
 
 local audioSummary = Audio.Summary()
-checkEqual(audioSummary.total, 29, "audio cue count (13 interior + 16 world)")
+checkEqual(audioSummary.total, 45, "audio cue count (13 interior + 32 world)")
 checkEqual(audioSummary.filled, 0, "no audio ids should be claimed before upload")
 for _, roomId in ipairs(roomIds) do
 	local cue = Audio.RoomAmbience[roomId]
@@ -357,12 +357,12 @@ end
 local World = loadModule(SHARED .. "World.lua")
 local DayNight = loadModule(SHARED .. "DayNight.lua")
 
-checkEqual(World.TotalDistricts, 9, "nine districts")
-checkEqual(World.TotalMemories, 35, "thirty-five discoverable memories")
-checkEqual(#World.DistrictOrder, 9, "district order lists all nine")
-checkEqual(#World.Memories, 35, "memory table length matches the total")
-checkEqual(#World.Secrets, 6, "six hidden places")
-checkEqual(#World.Quests, 4, "four optional quests")
+checkEqual(World.TotalDistricts, 21, "twenty-one districts")
+checkEqual(World.TotalMemories, 72, "seventy-two discoverable memories")
+checkEqual(#World.DistrictOrder, 21, "district order lists all twenty-one")
+checkEqual(#World.Memories, 72, "memory table length matches the total")
+checkEqual(#World.Secrets, 12, "twelve hidden places")
+checkEqual(#World.Quests, 5, "five optional quests")
 
 local foundDistricts = {}
 for _, id in ipairs(World.DistrictOrder) do
@@ -417,7 +417,7 @@ for id, npc in pairs(World.Npcs) do
 		check(#line > 10, "npc line is too short in " .. id)
 	end
 end
-checkEqual(npcCount, 11, "eleven people in the world")
+checkEqual(npcCount, 23, "twenty-three people in the world")
 
 -- hidden places: inside their district, with a radius and something to say
 for _, secret in ipairs(World.Secrets) do
@@ -435,15 +435,72 @@ end
 checkEqual(World.Secret("secret_pier") ~= nil, true, "World.Secret finds an id")
 
 -- quests
-local questKinds = { districts = true, exhibits = true, stars = true, memories = true }
+local questKinds = { districts = true, exhibits = true, stars = true, memories = true, secrets = true }
 for _, quest in ipairs(World.Quests) do
 	check(questKinds[quest.kind] == true, "quest has an unknown kind: " .. quest.id)
 	check(#quest.desc > 10 and #quest.reward > 5, "quest is under-written: " .. quest.id)
 end
 checkEqual(World.Quest("the_long_way") ~= nil, true, "World.Quest finds an id")
 
+
+-- ---------------------------------------------------------------- second ring --
+-- The twelve districts added after the first build. Each one has to carry the
+-- same furniture as the originals: words, a film, a bed of sound, memory slots.
+
+local MEDIA = loadModule(SHARED .. "Media.lua")
+local AUDIO = loadModule(SHARED .. "Audio.lua")
+local secondRing = { "beginning", "conversations", "atelier", "sound", "monthsary",
+	"theater", "festival", "distance", "citylights", "seasons",
+	"observatory", "infinite" }
+
+for _, id in ipairs(secondRing) do
+	local district = World.Districts[id]
+	check(district ~= nil, "second ring district is missing: " .. id)
+	if district then
+		check(#district.Label > 3, "district has no label: " .. id)
+		check(#district.Subtitle > 20, "district has no subtitle: " .. id)
+		check(#district.Arrival > 20, "district has no arrival line: " .. id)
+		check(World.Cinematics[district.Film] ~= nil, "district film is missing: " .. id)
+		local film = World.Cinematics[district.Film]
+		check(film ~= nil and #film.shots >= 2, "district film is too short: " .. id)
+		check(AUDIO.Cues[district.Soundscape] ~= nil, "no ambience cue for: " .. id)
+		check(AUDIO.RoomAmbience[id] == district.Soundscape,
+			"room ambience does not match the district: " .. id)
+		local inDistrict = World.MemoriesIn(id)
+		check(#inDistrict >= 3, "district has too few memory objects: " .. id)
+		for _, memory in ipairs(inDistrict) do
+			check(MEDIA.World[memory.key] ~= nil, "no media slot for " .. memory.key)
+			check(#memory.needs > 10, "memory has no needs line: " .. memory.key)
+			check(memory.district == id, "memory is filed under the wrong district: " .. memory.key)
+		end
+	end
+end
+
+local districtCount = 0
+for _ in pairs(World.Districts) do
+	districtCount = districtCount + 1
+end
+checkEqual(districtCount, #World.DistrictOrder, "every district is in the order list")
+checkEqual(#World.MemoriesIn("seasons"), 4, "the valley of seasons has four objects")
+check(AUDIO.Cues.music_theater ~= nil, "the theater has no theme cue")
+check(AUDIO.Cues.music_festival ~= nil, "the festival has no theme cue")
+check(World.Quest("the_hidden") ~= nil, "the hidden places quest is missing")
+
+-- The gate list, the connector graph and the bounds all come from one build, so
+-- the only thing worth re-checking here is that no two districts overlap.
+for firstIndex, first in ipairs(World.DistrictOrder) do
+	for secondIndex = firstIndex + 1, #World.DistrictOrder do
+		local other = World.DistrictOrder[secondIndex]
+		local a = World.Districts[first].Bounds
+		local b = World.Districts[other].Bounds
+		local apart = a.MaxX <= b.MinX or b.MaxX <= a.MinX
+			or a.MaxZ <= b.MinZ or b.MaxZ <= a.MinZ
+		check(apart, "two districts overlap: " .. first .. " and " .. other)
+	end
+end
+
 -- district arithmetic
-checkEqual(World.DistrictAt(0, 1200), nil, "open country is not a district")
+checkEqual(World.DistrictAt(-1500, 300), nil, "open country is not a district")
 checkEqual(World.DistrictAt(0, 150), "plaza", "the forecourt is the plaza")
 checkEqual(World.DistrictAt(-470, 300), "school", "the school is where the school is")
 checkEqual(World.DistrictAt(0, -1200), "garden", "the garden is at the end")

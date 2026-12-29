@@ -27,7 +27,7 @@ from world_core import (AMBER, GRASS, GRASS_DARK, LEAF_DARK, STONE, STONE_DARK,
 
 import districts
 
-COUNTRY = (-1150.0, 1150.0, -1500.0, 1280.0)
+COUNTRY = (-1560.0, 2160.0, -1520.0, 1720.0)
 RIVER = (COUNTRY[0], COUNTRY[1], -985.0, -935.0)      # x0, x1, z0, z1
 BRIDGE_Z = -960.0
 BRIDGE_SPAN = 110.0
@@ -46,21 +46,50 @@ CONNECTORS = [
     {"id": "city_park", "kind": "road", "a": (300.0, 748.0), "b": (380.0, 748.0),
      "width": 18.0, "links": ("city", "rainypark")},
     {"id": "west_north", "kind": "trail", "a": (-190.0, 66.0), "b": (-190.0, -270.0),
-     "width": 8.0, "links": ("plaza", None)},
+     "width": 8.0, "links": ("plaza", "junction_west")},
     {"id": "west_archive", "kind": "trail", "a": (-190.0, -270.0), "b": (-300.0, -270.0),
-     "width": 8.0, "links": (None, "archive")},
+     "width": 8.0, "links": ("junction_west", "archive")},
     {"id": "north_junction", "kind": "trail", "a": (190.0, 66.0), "b": (190.0, -560.0),
-     "width": 8.0, "links": ("plaza", None)},
+     "width": 8.0, "links": ("plaza", "junction_north")},
     {"id": "north_gate", "kind": "trail", "a": (190.0, -560.0), "b": (0.0, -560.0),
-     "width": 8.0, "links": (None, "fantasy")},
+     "width": 8.0, "links": ("junction_north", "fantasy")},
     {"id": "archive_north", "kind": "trail", "a": (-300.0, -600.0), "b": (-300.0, -560.0),
-     "width": 7.0, "links": ("archive", None)},
+     "width": 7.0, "links": ("archive", "junction_arc")},
     {"id": "archive_gate", "kind": "trail", "a": (-300.0, -560.0), "b": (0.0, -560.0),
-     "width": 7.0, "links": (None, "fantasy")},
+     "width": 7.0, "links": ("junction_arc", "junction_north")},
     {"id": "garden_approach", "kind": "trail", "a": (0.0, -588.0), "b": (0.0, -905.0),
-     "width": 9.0, "links": ("fantasy", None)},
+     "width": 9.0, "links": ("fantasy", "junction_garden")},
     {"id": "garden_bridge", "kind": "bridge", "a": (0.0, -905.0), "b": (0.0, -1015.0),
-     "width": 24.0, "links": (None, "garden")},
+     "width": 24.0, "links": ("junction_garden", "garden")},
+    # --- the second ring -----------------------------------------------------
+    {"id": "school_beginning", "kind": "road", "a": (-660.0, 470.0), "b": (-1080.0, 470.0),
+     "width": 18.0, "links": ("school", "beginning")},
+    {"id": "beginning_date", "kind": "trail", "a": (-900.0, 630.0), "b": (-900.0, 730.0),
+     "width": 12.0, "links": ("beginning", "firstdate")},
+    {"id": "school_conversations", "kind": "road", "a": (-660.0, 250.0), "b": (-1140.0, 250.0),
+     "width": 16.0, "links": ("school", "conversations")},
+    {"id": "atelier_link", "kind": "trail", "a": (-1250.0, 80.0), "b": (-1250.0, -120.0),
+     "width": 12.0, "links": ("conversations", "atelier")},
+    {"id": "sound_archive", "kind": "trail", "a": (-620.0, -470.0), "b": (-340.0, -470.0),
+     "width": 12.0, "links": ("sound", "archive")},
+    {"id": "home_station", "kind": "road", "a": (660.0, 260.0), "b": (840.0, 260.0),
+     "width": 18.0, "links": ("residential", "distance")},
+    {"id": "station_seasons", "kind": "road", "a": (1150.0, 40.0), "b": (1150.0, -80.0),
+     "width": 18.0, "links": ("distance", "seasons")},
+    {"id": "seasons_infinite", "kind": "trail", "a": (1050.0, -480.0), "b": (1050.0, -560.0),
+     "width": 14.0, "links": ("seasons", "infinite")},
+    {"id": "park_nights", "kind": "road", "a": (800.0, 820.0), "b": (920.0, 820.0),
+     "width": 18.0, "links": ("rainypark", "citylights")},
+    {"id": "station_nights", "kind": "road", "a": (1150.0, 440.0), "b": (1150.0, 580.0),
+     "width": 18.0, "links": ("distance", "citylights")},
+    {"id": "nights_observatory", "kind": "road", "a": (1480.0, 800.0), "b": (1620.0, 800.0),
+     "width": 18.0, "links": ("citylights", "observatory")},
+    {"id": "city_monthsary", "kind": "road", "a": (0.0, 960.0), "b": (0.0, 1220.0),
+     "width": 24.0, "links": ("city", "monthsary")},
+    {"id": "monthsary_theater", "kind": "road", "a": (-280.0, 1320.0), "b": (-400.0, 1320.0),
+     "width": 16.0, "links": ("monthsary", "theater")},
+    {"id": "monthsary_festival", "kind": "road", "a": (280.0, 1300.0), "b": (400.0, 1300.0),
+     "width": 16.0, "links": ("monthsary", "festival")},
 ]
 
 # Where the district films fly. Two shots each: a wide establishing frame and a
@@ -84,6 +113,30 @@ CAMERAS = {
                 ((0.0, 18.0, -690.0), (0.0, 12.0, -800.0))],
     "garden": [((0.0, 60.0, -1010.0), (0.0, 8.0, -1200.0)),
                ((0.0, 14.0, -1120.0), (0.0, 6.0, -1200.0))],
+    "beginning": [((-760.0, 34.0, 470.0), (-1000.0, 8.0, 470.0)),
+                  ((-980.0, 8.0, 512.0), (-800.0, 10.0, 420.0))],
+    "conversations": [((-1120.0, 30.0, 250.0), (-1290.0, 10.0, 250.0)),
+                      ((-1285.0, 14.0, 320.0), (-1285.0, 8.0, 240.0))],
+    "atelier": [((-1000.0, 26.0, -280.0), (-1300.0, 10.0, -280.0)),
+                ((-1300.0, 16.0, -200.0), (-1370.0, 12.0, -280.0))],
+    "sound": [((-680.0, 26.0, -550.0), (-820.0, 6.0, -600.0)),
+              ((-800.0, 12.0, -700.0), (-800.0, 8.0, -550.0))],
+    "monthsary": [((0.0, 40.0, 1190.0), (0.0, 10.0, 1400.0)),
+                  ((0.0, 12.0, 1330.0), (208.0, 8.0, 1380.0))],
+    "theater": [((-590.0, 30.0, 1560.0), (-590.0, 18.0, 1340.0)),
+                ((-430.0, 14.0, 1360.0), (-590.0, 20.0, 1340.0))],
+    "festival": [((680.0, 46.0, 1640.0), (680.0, 16.0, 1300.0)),
+                 ((900.0, 18.0, 1360.0), (560.0, 14.0, 1350.0))],
+    "distance": [((900.0, 30.0, 470.0), (1090.0, 20.0, 260.0)),
+                 ((1180.0, 22.0, 300.0), (960.0, 20.0, 260.0))],
+    "citylights": [((1200.0, 60.0, 1050.0), (1200.0, 24.0, 760.0)),
+                   ((980.0, 22.0, 840.0), (1200.0, 20.0, 800.0))],
+    "seasons": [((1250.0, 54.0, -20.0), (1250.0, 8.0, -320.0)),
+                ((1388.0, 16.0, -430.0), (1112.0, 10.0, -430.0))],
+    "observatory": [((1600.0, 50.0, 1100.0), (1850.0, 90.0, 860.0)),
+                    ((1740.0, 30.0, 980.0), (1850.0, 60.0, 860.0))],
+    "infinite": [((880.0, 40.0, -500.0), (880.0, 14.0, -700.0)),
+                 ((700.0, 16.0, -560.0), (880.0, 12.0, -760.0))],
 }
 
 # Small scenery that tells a story without a word of personal history.
@@ -100,6 +153,12 @@ STORY_PROPS = [
     ("firstdate", "Story_Shell", "shell", (-840.0, 0.2, 1010.0), "a shell from the tideline"),
     ("fantasy", "Story_Wish", "wish", (-120.0, 3.9, -860.0), "a coin on the ledge of the well"),
     ("garden", "Story_Stone", "stone", (-60.0, 1.2, -1120.0), "a name-shaped stone, blank"),
+    ("beginning", "Story_Chairs", "chairs", (-986.0, 0.0, 470.0), "two chairs facing each other"),
+    ("monthsary", "Story_Ribbon", "ribbon", (208.0, 2.0, 1450.0), "a ribbon tied to a pavilion post"),
+    ("distance", "Story_Suitcase", "suitcase", (1090.0, 3.0, 250.0), "a suitcase nobody claimed"),
+    ("festival", "Story_Lantern", "lantern", (680.0, 0.0, 1440.0), "a lantern still lit at noon"),
+    ("observatory", "Story_Chart", "chart", (1740.0, 0.0, 940.0), "a star chart with one star circled"),
+    ("seasons", "Story_Coat", "coat", (1112.0, 0.0, -146.0), "a coat left on an autumn bench"),
 ]
 
 
@@ -293,21 +352,41 @@ def _story_props(df, world):
     return folder
 
 
+# One arch per district, standing where its road or trail crosses the boundary.
+# The verifier requires a `Gate_<id>_Lintel` and a `Gate_<id>_Zone` for every
+# district in World.lua, so a district without a doorway fails the build.
+GATES = [
+    ("plaza", (0.0, 0.0, 74.0), 0.0, "MUSEUM GROUNDS", 44.0),
+    ("school", (-262.0, 0.0, 230.0), 90.0, "THE SCHOOL DISTRICT", 34.0),
+    ("residential", (262.0, 0.0, 230.0), 270.0, "THE NEIGHBOURHOOD", 34.0),
+    ("city", (0.0, 0.0, 548.0), 180.0, "THE CITY", 44.0),
+    ("firstdate", (-382.0, 0.0, 820.0), 90.0, "WHERE IT STARTED", 32.0),
+    ("rainypark", (382.0, 0.0, 748.0), 270.0, "THE RAINY PARK", 32.0),
+    ("archive", (-300.0, 0.0, -278.0), 0.0, "THE LONG ARCHIVE", 32.0),
+    ("fantasy", (0.0, 0.0, -572.0), 0.0, "THE OTHER WORLD", 36.0),
+    ("garden", (0.0, 0.0, -1004.0), 0.0, "THE FINAL GARDEN", 48.0),
+    ("beginning", (-762.0, 0.0, 470.0), 270.0, "THE BEGINNING OF US", 34.0),
+    ("conversations", (-1122.0, 0.0, 250.0), 270.0, "THE CONVERSATIONS", 34.0),
+    ("atelier", (-1250.0, 0.0, -108.0), 0.0, "THE ANIMATION ATELIER", 32.0),
+    ("sound", (-604.0, 0.0, -470.0), 270.0, "THE SOUND GARDEN", 32.0),
+    ("monthsary", (0.0, 0.0, 1210.0), 0.0, "THE MONTHSARY BOULEVARD", 42.0),
+    ("theater", (-378.0, 0.0, 1320.0), 270.0, "THE MEMORY THEATER", 32.0),
+    ("festival", (378.0, 0.0, 1300.0), 90.0, "THE FESTIVAL OF MEMORIES", 34.0),
+    ("distance", (824.0, 0.0, 260.0), 90.0, "THE DISTANCE BETWEEN US", 34.0),
+    ("citylights", (906.0, 0.0, 820.0), 90.0, "THE CITY OF LIGHTS", 34.0),
+    ("seasons", (1150.0, 0.0, -64.0), 0.0, "THE VALLEY OF SEASONS", 34.0),
+    ("observatory", (1606.0, 0.0, 800.0), 90.0, "THE OBSERVATORY", 34.0),
+    ("infinite", (1050.0, 0.0, -514.0), 180.0, "THE INFINITE ARCHIVE", 34.0),
+]
+
+
 def _gates(df, world):
     folder = df.folder(world, "Gates")
-    gate(df, folder, "Gate_city", (0.0, 0.0, 548.0), yaw=180.0,
-         text="THE CITY", district="city", width=44.0, height=22.0)
-    gate(df, folder, "Gate_garden", (0.0, 0.0, -1004.0), yaw=0.0,
-         text="THE FINAL GARDEN", district="garden", width=48.0, height=24.0,
-         color=(228, 220, 202), accent=(255, 236, 198))
-    for district_id, pos, text in (
-            ("school", (-212.0, 0.0, 254.0), "SCHOOL DISTRICT  \u2192"),
-            ("residential", (212.0, 0.0, 254.0), "\u2190  THE NEIGHBOURHOOD"),
-            ("rainypark", (368.0, 0.0, 726.0), "THE PARK  \u2192"),
-            ("firstdate", (-352.0, 0.0, 796.0), "\u2190  WHERE IT STARTED")):
-        sign_plate(df, folder, "GateSign_" + district_id, text, pos, yaw=0.0,
-                   size=(12.0, 2.0, 0.2), canvas=(520, 100),
-                   text_color=(240, 232, 208), bg=(32, 34, 36))
+    for district_id, pos, yaw, text, width in GATES:
+        gate(df, folder, "Gate_" + district_id, pos, yaw=yaw, text=text,
+             district=district_id, width=width, height=24.0,
+             color=(228, 220, 202) if district_id in ("garden", "monthsary") else (152, 148, 140),
+             accent=(255, 236, 198))
     return folder
 
 
@@ -322,6 +401,18 @@ POLISH = {
     "fantasy": ("crystal", 4, 2, 1),
     "garden": ("blossom", 5, 2, 2),
     "plaza": ("blossom", 3, 1, 1),
+    "beginning": ("broadleaf", 4, 2, 1),
+    "conversations": ("broadleaf", 4, 2, 1),
+    "atelier": ("pine", 3, 1, 1),
+    "sound": ("willow", 4, 2, 1),
+    "monthsary": ("blossom", 4, 2, 2),
+    "theater": ("broadleaf", 3, 2, 1),
+    "festival": ("blossom", 4, 2, 2),
+    "distance": ("pine", 3, 2, 1),
+    "citylights": ("broadleaf", 3, 3, 1),
+    "seasons": ("blossom", 4, 2, 2),
+    "observatory": ("pine", 4, 2, 1),
+    "infinite": ("pine", 3, 1, 1),
 }
 
 

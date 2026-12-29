@@ -511,10 +511,13 @@ def check_world(top, files, manifest):
         fail("World.lua is missing")
         return {}
     districts, memories, secrets, npcs = parse_world_lua(world_source)
-    if len(districts) != 9:
-        fail("World.lua declares {} districts, expected 9".format(len(districts)))
-    if len(memories) != 35:
-        fail("World.lua declares {} memories, expected 35".format(len(memories)))
+    built_ids = [row["id"] for row in manifest["districts"]]
+    if len(districts) != len(built_ids):
+        fail("World.lua declares {} districts, the builder made {}".format(
+            len(districts), len(built_ids)))
+    if len(memories) != manifest["memory_count"]:
+        fail("World.lua declares {} memories, the builder placed {}".format(
+            len(memories), manifest["memory_count"]))
 
     # -- World.lua's bounds must be the built bounds
     by_id = {row["id"]: row["bounds"] for row in manifest["districts"]}
@@ -534,10 +537,14 @@ def check_world(top, files, manifest):
         if "Link_{}_Zone".format(link_id) not in names:
             fail("connector {} has no trigger zone".format(link_id))
 
-    # -- the map is one connected place: districts reachable over named links
-    edges = {("plaza", "school"), ("plaza", "residential"), ("plaza", "city"),
-             ("plaza", "archive"), ("plaza", "fantasy"), ("city", "firstdate"),
-             ("city", "rainypark"), ("archive", "fantasy"), ("fantasy", "garden")}
+    # -- the map is one connected place: districts reachable over named links.
+    # The graph is read from the builder's own connector table, so adding a
+    # district forces you to add the road that reaches it.
+    edges = set()
+    for row in manifest["connectors"]:
+        pair = [link for link in row["links"] if link]
+        if len(pair) == 2:
+            edges.add(tuple(sorted(pair)))
     visited = {"plaza"}
     pending = ["plaza"]
     while pending:
@@ -565,11 +572,15 @@ def check_world(top, files, manifest):
             fail("district folder missing: " + district_id)
 
     for required in ("Country_Ground", "River_Water_Surface", "Link_garden_bridge_Deck",
-                     "Gate_plaza_Lintel", "Gate_plaza_Zone", "Gate_city_Lintel",
-                     "Gate_garden_Lintel", "Gate_fantasy_Lintel", "Gate_archive_Lintel",
                      "Spawn_Museum"):
         if required not in names:
             fail("world part missing: {}".format(required))
+    # every district needs a doorway you can walk through, with a trigger zone
+    for district_id in districts:
+        for suffix in ("_Lintel", "_Zone", "_Sign"):
+            name = "Gate_{}{}".format(district_id, suffix)
+            if name not in names:
+                fail("district {} has no gate part: {}".format(district_id, name))
 
     # -- every memory in World.lua is an object in the world, and vice versa
     world_keys = {key for key, _ in memories}

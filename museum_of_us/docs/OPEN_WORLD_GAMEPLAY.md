@@ -14,7 +14,7 @@ go north at all.
 | System | File | What it owns |
 | --- | --- | --- |
 | Clock + weather + progress | `ServerScriptService/Services/WorldService.lua` | the hour, the weather, discoveries, districts, secrets, quests, saves |
-| World content | `ReplicatedStorage/Shared/World.lua` | nine districts, 35 memories, 11 people, 6 secrets, 4 quests, nine films |
+| World content | `ReplicatedStorage/Shared/World.lua` | 21 districts, 72 memories, 23 people, 12 secrets, 5 quests, 21 films |
 | Sky maths | `ReplicatedStorage/Shared/DayNight.lua` | hour → ambient, brightness, exposure, tint, fog |
 | Sky, rain, wind, clouds | `Controllers/SkyController.lua` | the only writer of Lighting outdoors; rain particles, 12 drifting clouds, foliage sway |
 | Where you are | `Controllers/ZoneController.lua` | district detection by rectangle test, secret detection by distance |
@@ -54,7 +54,7 @@ The Rainy Park district has its own wet street, puddles with high reflectance,
 and an `MoWeather = "rain"` attribute on its folder for future use; the park's
 rain is the same global system, it just looks correct there.
 
-## 4. Memory objects (35)
+## 4. Memory objects (72)
 
 Each is a small brass stand with a framed, empty photograph, a prompt, and a soft
 light — the outdoor equivalent of the museum's plates. Standing near one and
@@ -69,9 +69,9 @@ pressing **E**:
 Nothing is ever marked "found" twice, and nothing about the memory is invented:
 the bodies describe a *kind* of moment and say what to replace them with.
 
-## 5. The eleven people
+## 5. The twenty-three people
 
-`World.Npcs` holds eleven people, each with a title, a place, and 3–5 lines.
+`World.Npcs` holds twenty-three people, each with a title, a place, and 3–5 lines.
 `WorldService` hands the lines out round-robin per player, so the second visit
 says something new and the fifth loops politely.
 
@@ -83,21 +83,22 @@ What they never do: tell you a fact about your relationship. They point at the
 map ("Bleachers at the far end are the best seat in the district"), which is the
 whole job of an NPC in a place like this.
 
-## 6. Six hidden places
+## 6. Twelve hidden places
 
-`World.Secrets` lists six spots with a title, a line, and a radius. They are not
+`World.Secrets` lists twelve spots with a title, a line, and a radius. They are not
 marked anywhere — no sign, no prompt, no journal hint beyond "somewhere in the
 school district" until you stand in one. `ZoneController` checks the distance
 four times a second; finding one toasts `A hidden place: …` and records it.
 
-## 7. Four optional quests
+## 7. Five optional quests
 
 | Quest | How it completes | What it means |
 | --- | --- | --- |
-| **The Long Way** | enter all nine districts | the map stops being a list |
+| **The Long Way** | enter all twenty-one districts | the map stops being a list |
 | **Every Frame** | read all 28 exhibits | the garden lanterns light |
 | **The Twelve** | find all 12 brass stars | a line in the letter |
-| **Every Object** | find all 35 memory objects | the pool reflects the whole sky |
+| **Every Object** | find all 72 memory objects | the pool reflects the whole sky |
+| **The Hidden** | stand in all twelve hidden places | the journal admits they were always there |
 
 `WorldService` evaluates progress against both its own profile and the museum's
 (`DataService`), and fires `QuestDone` once. There is no fail state and no
