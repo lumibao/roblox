@@ -9,22 +9,23 @@ perform in Studio.
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Place builds | `python3 tools/build_place.py` | 8,100 instances, 39 scripts, 6.2 MB |
+| Place builds | `python3 tools/build_place.py` | 15,596 instances, 39 scripts, 12.1 MB |
 | Place parses, 10 services present | `python3 tools/verify_place.py` | pass |
 | Every `src/` script embedded, right class, non-empty | same | pass |
 | All 28 exhibits exist with photo slot, plaque, spotlight, prompt, replay marker | same | pass |
 | Prompt attributes match room/index for every exhibit | same | pass (attributes decoded from the place) |
 | 3 empty frames, 12 stars, 12 camera markers, finale parts, guestbook, catalogue, spawn | same | pass |
+| Night lighting: 500+ tagged lamps, the nearest 72 switched on after dusk and off at dawn | code path in `SkyController.lua`; **not observed** | unverified in Studio |
 | Every memory key has a media slot and no slot is orphaned | same | pass |
 | Every room's ambience cue exists | same | pass |
 | Every static `require()` resolves | same | pass |
-| Nine districts, 13 connectors, one connected map | same | pass |
+| Twenty-one districts, 27 connectors, one connected map | same | pass |
 | World bounds in `World.lua` identical to the built geometry | same | pass |
-| 35 memory objects inside their own districts, media slot for each | same | pass |
-| 11 people present with `MoNpcId`, 6 secrets inside a district | same | pass |
-| 28 garden lanterns numbered, 18 district camera markers, ≥150 wind parts | same | pass |
+| 72 memory objects inside their own districts, media slot for each | same | pass |
+| 23 people present with `MoNpcId`, 12 secrets inside a district | same | pass |
+| 28 garden lanterns numbered, 42 district camera markers, a gate arch for all 21 districts | same | pass |
 | Streaming on, museum persistent | same | pass |
-| Data, chronology, films, letter, gaps, state rules, all 24 hours × 6 weathers | `.venv/bin/python tools/test_logic.py` | **1,910 checks, 0 failed** |
+| Data, chronology, films, letter, gaps, state rules, all 24 hours × 6 weathers, the second ring | `.venv/bin/python tools/test_logic.py` | **2,881 checks, 0 failed** |
 | Luau syntax of every source file | `luaparser` (dev-time) | 39/39 parse |
 
 ## 2. What has not been proven

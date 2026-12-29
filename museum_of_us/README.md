@@ -3,16 +3,21 @@
 **A playable Roblox open world for one person. Opens on February 25, 2027.**
 *"In Every Lifetime, I Would Still Find You."*
 
-One dark museum in the middle of nine districts. Three wings of framed memories, a
+One dark museum in the middle of twenty-one districts. Three wings of framed memories, a
 lower archive for the months that needed patience, a catalogue that keeps your
 place, twelve hidden brass stars, and one case at the centre of the rotunda that
 only opens when every exhibit has been read.
 
-Outside it: a school district, a neighbourhood, a city, the place where it
-started, a rainy park, a colonnade of years, a world with crystal in it, and an
-enormous garden at the far north where twenty-eight lanterns light as you read.
-Everything is connected by roads, trails and one stone bridge. There is no
-chapter select: you walk.
+Outside it: a school, a neighbourhood, a city, the place where it started, a
+rainy park, a colonnade of years, a world with crystal in it, and an enormous
+garden at the far north where twenty-eight lanterns light as you read. Add a
+beginning, an archive of conversations, an animation atelier, a sound garden, a
+monthsary boulevard, a memory theatre, a festival, a station for the distance
+between you, a city of lights, a valley holding all four seasons, an observatory
+counting three years in constellations, and an archive with a room marked NOT YET.
+
+Everything is connected by roads, trails and one stone bridge. There is no chapter
+select: you walk.
 
 The building is dressed, not furnished: skirting, dado, picture rail and cornice
 along every wall, glazed frames hung on wires with brass accession tags, wall
@@ -46,7 +51,7 @@ corner, that this visit will not be saved.
 
 | System | Where | Notes |
 | --- | --- | --- |
-| Nine districts, one map | `tools/districts.py`, `tools/world.py` | 4,000+ parts of place, 13 connectors, a river and one bridge |
+| Twenty-one districts, one map | `tools/districts.py`, `tools/districts2.py`, `tools/world.py` | 4,000+ parts of place, 27 connectors, a river and one bridge |
 | Six spaces, 28 exhibits | `tools/building.py` | Rotunda, three year wings, lower archive, entrance hall |
 | Exhibit text, dates, films | `src/ReplicatedStorage/Shared/Story.lua` | No invented specifics: every entry says what to replace |
 | The letter | `src/ReplicatedStorage/Shared/Letter.lua` | 14 paragraphs, reveal at your pace, never auto-closes |
@@ -70,9 +75,9 @@ corner, that this visit will not be saved.
 
 **Verified by tooling (all exit 0):**
 
-- The place builds and parses: **8,100 instances**, 39 scripts embedded, 6.2 MB,
-  6,842 parts in the floor plan, 9 districts and 13 connectors.
-- **1,910 source-level checks pass in a real Lua VM** (`tools/test_logic.py`):
+- The place builds and parses: **15,596 instances**, 39 scripts embedded, 12.1 MB,
+  13,829 parts in the plan, 21 districts and 27 connectors.
+- **2,881 source-level checks pass in a real Lua VM** (`tools/test_logic.py`):
   exhibit integrity, chronology, honest gaps, films, letter, keepsakes, media
   coverage, audio coverage, every state rule behind the catalogue bar, every
   district bound, every memory slot, every person's lines, every secret's
@@ -96,6 +101,9 @@ corner, that this visit will not be saved.
 - **Nothing has been profiled.** Streaming, part counts and the per-frame budgets
   are reasoned, not measured; `docs/OPTIMIZATION.md` says exactly what to measure
   first.
+- **`docs/AUDIT.md` lists what is missing and why**, and `docs/ROADMAP.md` says
+  what comes next. The short version: no reference photographs, messages, video or
+  audio have been supplied, so nothing has been invented to fill them.
 - **No photograph, video or sound has been supplied**, so all 28 frames show
   their engraved stand-in plate (`AWAITING PHOTOGRAPH`) and the building is
   silent. That is the intended default, not a bug — supply an id in `Media.lua`
@@ -141,7 +149,7 @@ The optional, deeper checks need two pip packages:
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install lupa matplotlib
-.venv/bin/python tools/test_logic.py      # 1,910 checks in a real Lua VM
+.venv/bin/python tools/test_logic.py      # 2,881 checks in a real Lua VM
 .venv/bin/python tools/render_floorplan.py
 ```
 

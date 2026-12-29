@@ -107,6 +107,57 @@ Media.World = {
 	w_garden_1 = { photo = "", video = "", voice = "", caption = "" },
 	w_garden_2 = { photo = "", video = "", voice = "", caption = "" },
 	w_garden_3 = { photo = "", video = "", voice = "", caption = "" },
+
+	-- ------------------------------------------------------- second ring ----
+	-- beginning
+	w_begin_1 = { photo = "", video = "", voice = "", caption = "" },
+	w_begin_2 = { photo = "", video = "", voice = "", caption = "" },
+	w_begin_3 = { photo = "", video = "", voice = "", caption = "" },
+	-- conversations
+	w_talk_1 = { photo = "", video = "", voice = "", caption = "" },
+	w_talk_2 = { photo = "", video = "", voice = "", caption = "" },
+	w_talk_3 = { photo = "", video = "", voice = "", caption = "" },
+	-- atelier
+	w_atelier_1 = { photo = "", video = "", voice = "", caption = "" },
+	w_atelier_2 = { photo = "", video = "", voice = "", caption = "" },
+	w_atelier_3 = { photo = "", video = "", voice = "", caption = "" },
+	-- sound
+	w_sound_1 = { photo = "", video = "", voice = "", caption = "" },
+	w_sound_2 = { photo = "", video = "", voice = "", caption = "" },
+	w_sound_3 = { photo = "", video = "", voice = "", caption = "" },
+	-- monthsary
+	w_month_1 = { photo = "", video = "", voice = "", caption = "" },
+	w_month_2 = { photo = "", video = "", voice = "", caption = "" },
+	w_month_3 = { photo = "", video = "", voice = "", caption = "" },
+	-- theater
+	w_theater_1 = { photo = "", video = "", voice = "", caption = "" },
+	w_theater_2 = { photo = "", video = "", voice = "", caption = "" },
+	w_theater_3 = { photo = "", video = "", voice = "", caption = "" },
+	-- festival
+	w_fest_1 = { photo = "", video = "", voice = "", caption = "" },
+	w_fest_2 = { photo = "", video = "", voice = "", caption = "" },
+	w_fest_3 = { photo = "", video = "", voice = "", caption = "" },
+	-- distance
+	w_distance_1 = { photo = "", video = "", voice = "", caption = "" },
+	w_distance_2 = { photo = "", video = "", voice = "", caption = "" },
+	w_distance_3 = { photo = "", video = "", voice = "", caption = "" },
+	-- citylights
+	w_lights_1 = { photo = "", video = "", voice = "", caption = "" },
+	w_lights_2 = { photo = "", video = "", voice = "", caption = "" },
+	w_lights_3 = { photo = "", video = "", voice = "", caption = "" },
+	-- seasons
+	w_season_1 = { photo = "", video = "", voice = "", caption = "" },
+	w_season_2 = { photo = "", video = "", voice = "", caption = "" },
+	w_season_3 = { photo = "", video = "", voice = "", caption = "" },
+	w_season_4 = { photo = "", video = "", voice = "", caption = "" },
+	-- observatory
+	w_star_1 = { photo = "", video = "", voice = "", caption = "" },
+	w_star_2 = { photo = "", video = "", voice = "", caption = "" },
+	w_star_3 = { photo = "", video = "", voice = "", caption = "" },
+	-- infinite
+	w_infinite_1 = { photo = "", video = "", voice = "", caption = "" },
+	w_infinite_2 = { photo = "", video = "", voice = "", caption = "" },
+	w_infinite_3 = { photo = "", video = "", voice = "", caption = "" },
 }
 
 function Media.WorldFor(key)

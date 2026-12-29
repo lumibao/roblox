@@ -57,6 +57,25 @@ Audio.WeatherCues = {
 	fog = "amb_fog",
 }
 
+
+-- The second ring's beds: one per district, plus the two set pieces.
+Audio.Cues.amb_beginning = { id = "", volume = 0.26, looped = true, label = "A meadow, two chairs, birds at a distance" }
+Audio.Cues.amb_talk = { id = "", volume = 0.26, looped = true, label = "A warm room, terminal fans, one lamp humming" }
+Audio.Cues.amb_atelier = { id = "", volume = 0.26, looped = true, label = "A workshop, a turntable, a pencil on paper" }
+Audio.Cues.amb_sound = { id = "", volume = 0.26, looped = true, label = "Chimes, water, and a shell holding a note" }
+Audio.Cues.amb_month = { id = "", volume = 0.26, looped = true, label = "A boulevard of lamps and brass plates" }
+Audio.Cues.amb_theater = { id = "", volume = 0.26, looped = true, label = "A cinema house before the film, seats folding" }
+Audio.Cues.amb_fest = { id = "", volume = 0.26, looped = true, label = "A fairground at dusk, a generator, laughter" }
+Audio.Cues.amb_distance = { id = "", volume = 0.26, looped = true, label = "A platform, rails cooling, a board clicking" }
+Audio.Cues.amb_lights = { id = "", volume = 0.26, looped = true, label = "Neon, traffic, a busker two streets over" }
+Audio.Cues.amb_seasons = { id = "", volume = 0.26, looped = true, label = "Four winds arguing in four directions" }
+Audio.Cues.amb_obs = { id = "", volume = 0.26, looped = true, label = "A dome, wind at the slit, forty quiet stars" }
+Audio.Cues.amb_infinite = { id = "", volume = 0.26, looped = true, label = "Three floors of paper and careful footsteps" }
+Audio.Cues.music_theater = { id = "", volume = 0.26, looped = false, label = "The projection room theme" }
+Audio.Cues.music_festival = { id = "", volume = 0.26, looped = false, label = "The festival theme" }
+Audio.Cues.sfx_chime = { id = "", volume = 0.26, looped = false, label = "A chime answering a hand" }
+Audio.Cues.sfx_tram = { id = "", volume = 0.26, looped = false, label = "A tram pulling away" }
+
 Audio.RoomAmbience = {
 	vestibule = "amb_vestibule",
 	rotunda = "amb_rotunda",
@@ -72,6 +91,18 @@ Audio.RoomAmbience = {
 	rainypark = "amb_park",
 	garden = "amb_garden",
 	longarchive = "amb_longarchive",
+	beginning = "amb_beginning",
+	conversations = "amb_talk",
+	atelier = "amb_atelier",
+	sound = "amb_sound",
+	monthsary = "amb_month",
+	theater = "amb_theater",
+	festival = "amb_fest",
+	distance = "amb_distance",
+	citylights = "amb_lights",
+	seasons = "amb_seasons",
+	observatory = "amb_obs",
+	infinite = "amb_infinite",
 	fantasy = "amb_otherworld",
 }
 

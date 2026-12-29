@@ -191,6 +191,8 @@ local function progressOf(player, questId)
 		return stars, 12
 	elseif questId == "all_memories" then
 		return profile.foundCount, World.TotalMemories
+	elseif questId == "the_hidden" then
+		return profile.secretCount, #World.Secrets
 	end
 	return 0, 1
 end

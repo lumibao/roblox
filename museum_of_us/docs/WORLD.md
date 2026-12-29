@@ -1,12 +1,12 @@
 # THE WORLD
 
-Nine districts, one continuous map, no loading screens and no chapter select. The
-museum is the centre of it, not the whole of it: you can walk out of the front
-doors and keep going for a very long time.
+Twenty-one districts, one continuous map, no loading screens and no chapter
+select. The museum is the centre of it, not the whole of it: you can walk out of
+the front doors and keep going for a very long time.
 
 ![The world from above](world_map.png)
 
-*Squares are district gates, gold dots are the thirty-five discoverable memory
+*Diamonds are district gates, gold dots are the seventy-two discoverable memory
 objects, and the pale rectangle in the middle is the museum itself.*
 
 ---
@@ -15,6 +15,8 @@ objects, and the pale rectangle in the middle is the museum itself.*
 
 Coordinates are studs: **x** east, **z** south, ground at y = 0. The museum
 occupies x −152…152, z −205…66; every district is outside that box.
+
+### The first ring
 
 | District | Id | Bounds (x0, x1, z0, z1) | What is there |
 | --- | --- | --- | --- |
@@ -28,9 +30,27 @@ occupies x −152…152, z −205…66; every district is outside that box.
 | The Other World | `fantasy` | −300, 300, −920, −580 | Crystal grove, raised terrace and stairs, hedge maze, wishing well, floating lights |
 | The Final Garden | `garden` | −460, 460, −1400, −1000 | Terraces, radial paths, reflecting pool, lectern and letter, twenty-eight lanterns, blossom trees |
 
+### The second ring
+
+| District | Id | Bounds (x0, x1, z0, z1) | What is there |
+| --- | --- | --- | --- |
+| The Beginning of Us | `beginning` | −1060, −750, 380, 660 | Two chairs in a shelter, a wall of nine blank message cells, twelve date steles, a quiet bench |
+| The Conversations | `conversations` | −1450, −1120, 100, 420 | A reading hall with twelve terminals, six shelves, twelve blank highlight plates |
+| The Animation Atelier | `atelier` | −1450, −1000, −450, −100 | A rig on a turntable with visible joints, a keyframe timeline, four easing ramps, a lit stage |
+| The Sound Garden | `sound` | −1000, −600, −750, −350 | An acoustic shell, eight music boxes, a sound fountain with rings, ten chimes, six listening benches |
+| The Monthsary Boulevard | `monthsary` | −300, 300, 1200, 1520 | An arch, twelve pavilions with brass month plates, a fountain, four flower beds, two statues |
+| The Memory Theater | `theater` | −800, −380, 1200, 1540 | A screen, eight rows, a private room upstairs, a lobby of blank posters, a marquee |
+| The Festival of Memories | `festival` | 380, 980, 1180, 1620 | A twelve-gondola wheel, a carousel, six stalls, a stage, a wishing fountain, a photo booth, fireflies |
+| The Distance Between Us | `distance` | 820, 1400, 60, 460 | Two platforms, four rails, a three-car train, a waiting lounge, a footbridge, a lit skyline |
+| The City of Lights | `citylights` | 900, 1500, 560, 1020 | Six towers with neon names, a rooftop café, cars, ad boards, crossings |
+| The Valley of Seasons | `seasons` | 950, 1550, −520, −60 | Four quadrants: blossom and beds, a lake with a jetty, an autumn trail, snow and a cabin with a fire |
+| The Observatory | `observatory` | 1600, 2100, 620, 1100 | A tower and dome, a planetarium of forty stars, three constellations, four telescopes, star maps |
+| The Infinite Archive | `infinite` | 600, 1150, −880, −520 | Three floors of shelves, two stairs, reading desks, a colonnade, the room marked NOT YET |
+
 Between them: one country ground (no voids), a river at z ≈ −960 with a single
-stone bridge, roadside lamps the whole way, and a horizon of hills and pines so
-the map does not end in a straight edge.
+stone bridge, roadside lamps the whole way, and a horizon of hills so the map does
+not end in a straight edge. Every district has an arch at the point where its road
+crosses its boundary.
 
 ## 2. How the map is held together
 
@@ -56,6 +76,20 @@ CONNECTORS = [
 | city | firstdate | Road at z = 820, west |
 | city | rainypark | Road at z = 748, east |
 | fantasy | garden | The only bridge over the river, then the garden gate |
+| school | beginning | Road west at z = 470, into the meadow |
+| beginning | firstdate | Trail south at x = −900 |
+| school | conversations | Road west at z = 250, along the museum's back |
+| conversations | atelier | Trail north at x = −1250 |
+| sound | archive | Trail east at z = −470, joining the archive walk |
+| residential | distance | Road east at z = 260 into the station forecourt |
+| distance | seasons | Road north at x = 1150 |
+| seasons | infinite | Trail north at x = 1050 |
+| rainypark | citylights | Road east at z = 820 |
+| distance | citylights | Road north at x = 1150 |
+| citylights | observatory | Road east at z = 800 |
+| city | monthsary | The boulevard continues south at x = 0 |
+| monthsary | theater | Road west at z = 1320 |
+| monthsary | festival | Road east at z = 1300 |
 
 The verifier walks this as a graph and fails the build if any district becomes
 unreachable, if a connector has no trigger zone, or if `World.lua`'s bounds drift
@@ -74,10 +108,12 @@ away from `assets/world_map.json`.
    road, and its edges are dressed with trees, lamps and benches so no area is
    bare grass. The middle is left open on purpose: empty ground between landmarks
    is how a place breathes.
-4. **Every road leads to a memory.** 35 of the 35 discoverable objects sit on or
-   beside a route, not in a corner you would never walk past — with the exception
-   of the six hidden places, which are exactly the corners you would never walk
-   past.
+4. **Every road leads to a memory.** All 72 discoverable objects sit on or beside a
+   route, not in a corner you would never walk past — with the exception of the
+   twelve hidden places, which are exactly the corners you would never walk past.
+5. **Interiors exist where buildings exist.** Every second-ring building has a
+   room you can walk into: eleven parts for a door, four walls, a floor and a
+   ceiling. A door you cannot open would be a lie.
 
 ## 4. Adding a district
 

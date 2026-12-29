@@ -1,8 +1,8 @@
 --[[
 	World.lua
-	The open world: nine districts, thirty-five discoverable memories, eleven
-	people, six hidden places, four optional quests, and the words the garden says
-	at the end.
+	The open world: twenty-one districts, seventy-two discoverable memories,
+	twenty-three people, eleven hidden places, five optional quests, and the words
+	the garden says at the end.
 
 	Same rule as Story.lua: nothing here invents your life. Every memory is
 	written as a *kind* of moment and carries `needs`, which says exactly what to
@@ -16,8 +16,8 @@
 
 local World = {}
 
-World.TotalMemories = 35
-World.TotalDistricts = 9
+World.TotalMemories = 72
+World.TotalDistricts = 21
 
 -- One in-game day is 40 real minutes: long enough to watch a sunset, short
 -- enough that you are not waiting for one.
@@ -59,7 +59,7 @@ World.Districts = {
 	city = {
 		Label = "The City",
 		Subtitle = "Trams, neon, and one table that is always free.",
-		Bounds = { MinX = -300, MaxX = 300, MinZ = 540, MaxZ = 980 },
+		Bounds = { MinX = -300, MaxX = 300, MinZ = 562, MaxZ = 980 },
 		Arrival = "Cities are loud so that the quiet between two people can be louder.",
 		Film = "city",
 		Soundscape = "amb_city",
@@ -95,7 +95,7 @@ World.Districts = {
 	fantasy = {
 		Label = "The Other World",
 		Subtitle = "Crystal, a wishing well, and a terrace above the fog.",
-		Bounds = { MinX = -300, MaxX = 300, MinZ = -920, MaxZ = -580 },
+		Bounds = { MinX = -212, MaxX = 300, MinZ = -920, MaxZ = -580 },
 		Arrival = "Every love story keeps one room that is not for anybody else.",
 		Film = "fantasy",
 		Soundscape = "amb_otherworld",
@@ -110,10 +110,123 @@ World.Districts = {
 		Soundscape = "amb_garden",
 		Colour = Color3.fromRGB(255, 236, 198),
 	},
+
+	-- ---------------------------------------------------------- second ring --
+	beginning = {
+		Label = "The Beginning of Us",
+		Subtitle = "A meadow, two chairs, and a wall with nothing written on it yet.",
+		Bounds = { MinX = -1060, MaxX = -750, MinZ = 380, MaxZ = 660 },
+		Arrival = "Before there was any of this, there was the first time you did not want to leave.",
+		Film = "beginning",
+		Soundscape = "amb_beginning",
+		Colour = Color3.fromRGB(214, 176, 132),
+	},
+	conversations = {
+		Label = "The Conversations",
+		Subtitle = "Twelve terminals, twelve blank highlights, one long warm room.",
+		Bounds = { MinX = -1450, MaxX = -1120, MinZ = 100, MaxZ = 420 },
+		Arrival = "Everything that was ever worked out between you was worked out in words.",
+		Film = "conversations",
+		Soundscape = "amb_talk",
+		Colour = Color3.fromRGB(198, 178, 142),
+	},
+	atelier = {
+		Label = "The Animation Atelier",
+		Subtitle = "A rig on a turntable, a timeline of keys, and four easing curves.",
+		Bounds = { MinX = -1450, MaxX = -1000, MinZ = -450, MaxZ = -100 },
+		Arrival = "Someone had to teach the characters how to walk before they could walk to you.",
+		Film = "atelier",
+		Soundscape = "amb_atelier",
+		Colour = Color3.fromRGB(176, 152, 200),
+	},
+	sound = {
+		Label = "The Sound Garden",
+		Subtitle = "An acoustic shell, eight music boxes, and a fountain you can hear think.",
+		Bounds = { MinX = -1000, MaxX = -600, MinZ = -750, MaxZ = -350 },
+		Arrival = "Some memories are not pictures at all. They are a sound, and you are standing in it.",
+		Film = "sound",
+		Soundscape = "amb_sound",
+		Colour = Color3.fromRGB(150, 206, 196),
+	},
+	monthsary = {
+		Label = "The Monthsary Boulevard",
+		Subtitle = "Twelve pavilions, six a side, each one waiting for its own month.",
+		Bounds = { MinX = -300, MaxX = 300, MinZ = 1200, MaxZ = 1520 },
+		Arrival = "A boulevard is a calendar you can walk down.",
+		Film = "monthsary",
+		Soundscape = "amb_month",
+		Colour = Color3.fromRGB(226, 186, 120),
+	},
+	theater = {
+		Label = "The Memory Theater",
+		Subtitle = "A screen, eight rows, one private room upstairs, one long lobby.",
+		Bounds = { MinX = -800, MaxX = -380, MinZ = 1200, MaxZ = 1540 },
+		Arrival = "Sit anywhere. The film has been waiting a long time to start.",
+		Film = "theater",
+		Soundscape = "amb_theater",
+		Colour = Color3.fromRGB(206, 96, 104),
+	},
+	festival = {
+		Label = "The Festival of Memories",
+		Subtitle = "A wheel, a carousel, six stalls, and a thousand lights that only work at night.",
+		Bounds = { MinX = 380, MaxX = 980, MinZ = 1180, MaxZ = 1620 },
+		Arrival = "Every festival is a small argument that the year deserves a party in the middle of it.",
+		Film = "festival",
+		Soundscape = "amb_fest",
+		Colour = Color3.fromRGB(240, 168, 96),
+	},
+	distance = {
+		Label = "The Distance Between Us",
+		Subtitle = "Two platforms, one train that is not leaving, and a bridge with a view.",
+		Bounds = { MinX = 820, MaxX = 1400, MinZ = 60, MaxZ = 460 },
+		Arrival = "This is not a trip either of you took. It is the shape of the waiting.",
+		Film = "distance",
+		Soundscape = "amb_distance",
+		Colour = Color3.fromRGB(150, 162, 196),
+	},
+	citylights = {
+		Label = "The City of Lights",
+		Subtitle = "Six towers, six neon names, one rooftop with a table for two.",
+		Bounds = { MinX = 900, MaxX = 1500, MinZ = 560, MaxZ = 1020 },
+		Arrival = "The city at night is the only place that looks better the less you can see.",
+		Film = "citylights",
+		Soundscape = "amb_lights",
+		Colour = Color3.fromRGB(255, 150, 200),
+	},
+	seasons = {
+		Label = "The Valley of Seasons",
+		Subtitle = "Spring, summer, autumn and winter, one quadrant each, all at once.",
+		Bounds = { MinX = 950, MaxX = 1550, MinZ = -520, MaxZ = -60 },
+		Arrival = "Time does not pass here. It stands in four corners and lets you choose.",
+		Film = "seasons",
+		Soundscape = "amb_seasons",
+		Colour = Color3.fromRGB(186, 214, 176),
+	},
+	observatory = {
+		Label = "The Observatory of Our Years",
+		Subtitle = "Three constellations on the floor, a dome of forty stars, four telescopes.",
+		Bounds = { MinX = 1600, MaxX = 2100, MinZ = 620, MaxZ = 1100 },
+		Arrival = "Three years, drawn as three shapes in the same sky.",
+		Film = "observatory",
+		Soundscape = "amb_obs",
+		Colour = Color3.fromRGB(176, 190, 236),
+	},
+	infinite = {
+		Label = "The Infinite Archive",
+		Subtitle = "Three floors of shelves, a stair between each, one room marked NOT YET.",
+		Bounds = { MinX = 600, MaxX = 1150, MinZ = -880, MaxZ = -520 },
+		Arrival = "An archive is a promise that the ordinary days will not be thrown away.",
+		Film = "infinite",
+		Soundscape = "amb_infinite",
+		Colour = Color3.fromRGB(206, 190, 156),
+	},
 }
 
-World.DistrictOrder = { "plaza", "school", "residential", "city", "firstdate",
-	"rainypark", "archive", "fantasy", "garden" }
+World.DistrictOrder = { "plaza", "beginning", "conversations", "atelier", "sound",
+	"school", "residential", "city", "firstdate", "rainypark",
+	"archive", "infinite", "fantasy", "garden", "monthsary",
+	"theater", "festival", "distance", "citylights", "seasons",
+	"observatory" }
 
 --[[
 	Discoverable memories. `key` is the name of the object in the world
@@ -243,6 +356,142 @@ World.Memories = {
 	{ key = "w_garden_3", district = "garden", title = "The Letter", object = "a frame at the lectern",
 		body = "The letter is the only thing in the world that was written before the world was built.",
 		needs = "Nothing. The letter is in Letter.lua, waiting for your real words." },
+
+	-- ------------------------------------------------------------ second ring --
+	-- The beginning
+	{ key = "w_begin_1", district = "beginning", title = "Two Chairs", object = "a frame between the chairs",
+		body = "Somewhere early, two people sit down facing each other and discover that the conversation is not going to end when the reason for it does.",
+		needs = "A photograph from before either of you called it anything." },
+	{ key = "w_begin_2", district = "beginning", title = "The First Wall", object = "a frame under the message wall",
+		body = "A wall of messages is built the same way a friendship is: one line at a time, until there is no empty space left and you have to start a second wall.",
+		needs = "One actual message — the oldest one you still have. Screenshot it and it goes on the wall." },
+	{ key = "w_begin_3", district = "beginning", title = "The Long Path", object = "a frame at the last stele",
+		body = "A path with markers on it is an argument with time: it says this happened, and then this, and none of it was nothing.",
+		needs = "The order of the first four things, in your words." },
+
+	-- The conversations
+	{ key = "w_talk_1", district = "conversations", title = "The Reading Room", object = "a frame beside a terminal",
+		body = "Every conversation you have ever had is still in a room somewhere, whether or not either of you could find it again.",
+		needs = "One conversation you both quote from memory." },
+	{ key = "w_talk_2", district = "conversations", title = "The Highlights", object = "a frame under the blank plates",
+		body = "Twelve blank plates wait above the shelves. They are not empty because nothing happened; they are empty because a person has to choose.",
+		needs = "Twelve messages that mattered, or two, or one. The wall does not judge the number." },
+	{ key = "w_talk_3", district = "conversations", title = "The Long One", object = "a frame by the shelves",
+		body = "The conversations that changed things were rarely the dramatic ones. They were the ones that went on until somebody fell asleep mid-sentence.",
+		needs = "The message that took the longest to write, or the one that took no time at all." },
+
+	-- The atelier
+	{ key = "w_atelier_1", district = "atelier", title = "The Turntable", object = "a frame at the rig",
+		body = "Before a character can hold a hand, somebody has to decide what a shoulder does when the hand lifts. This room is that decision, made visible.",
+		needs = "Nothing personal. This one is about the work, and it is honest about it." },
+	{ key = "w_atelier_2", district = "atelier", title = "The Curve", object = "a frame beside the ramps",
+		body = "Four curves, four ways of arriving. Linear is a machine. Ease in and out is a person walking into a room where somebody they like is already standing.",
+		needs = "A clip that made you rewind it. That is the same idea." },
+	{ key = "w_atelier_3", district = "atelier", title = "The Stage", object = "a frame at the stage lip",
+		body = "Everything in this world that moves was rehearsed here first, badly, one joint at a time.",
+		needs = "A video of the two of you being bad at something together." },
+
+	-- The sound garden
+	{ key = "w_sound_1", district = "sound", title = "The Music Box", object = "a frame on a music box",
+		body = "A music box is a memory with a handle. Turn it and the same eight seconds happen again, exactly, forever.",
+		needs = "The song that is yours. Upload it, and this box plays it." },
+	{ key = "w_sound_2", district = "sound", title = "The Shell", object = "a frame at the acoustic shell",
+		body = "An acoustic shell exists so one person can be heard by three hundred. Most of what matters is said to one.",
+		needs = "A voice note. Yours, or the one you kept." },
+	{ key = "w_sound_3", district = "sound", title = "The Fountain", object = "a frame at the water",
+		body = "Water is the only instrument that never plays the same thing twice.",
+		needs = "A recording of somewhere you were together, with nothing but background in it." },
+
+	-- The monthsary boulevard
+	{ key = "w_month_1", district = "monthsary", title = "The First Pavilion", object = "a frame in the first pavilion",
+		body = "A month is the smallest unit of staying. Anyone can have a good day; a month has to be chosen.",
+		needs = "A photograph from the first month, even a bad one. Especially a bad one." },
+	{ key = "w_month_2", district = "monthsary", title = "The Middle", object = "a frame at the fountain",
+		body = "The months in the middle are the ones nobody photographs. They are also the ones that made it three years.",
+		needs = "One ordinary photograph from an ordinary month." },
+	{ key = "w_month_3", district = "monthsary", title = "The Last Plate", object = "a frame at the far pavilion",
+		body = "The twelfth pavilion faces back down the boulevard. That is deliberate: you are supposed to see how far you walked.",
+		needs = "A photograph from the most recent month you would want on a wall." },
+
+	-- The theater
+	{ key = "w_theater_1", district = "theater", title = "The Screen", object = "a frame under the screen",
+		body = "The best part of a cinema is the two minutes before the film, when the lights are still half up and nobody has decided anything yet.",
+		needs = "A video of the two of you, any length. It plays here." },
+	{ key = "w_theater_2", district = "theater", title = "The Back Row", object = "a frame in the last row",
+		body = "Nobody sits in the back row to watch the film.",
+		needs = "The film you saw on the date this district is named after, if there was one." },
+	{ key = "w_theater_3", district = "theater", title = "The Small Room", object = "a frame in the private room",
+		body = "A private screening room is a cinema for people who would rather talk about the film than watch it.",
+		needs = "A clip only the two of you would find funny." },
+
+	-- The festival
+	{ key = "w_fest_1", district = "festival", title = "The Wheel", object = "a frame at the ferris wheel",
+		body = "The wheel goes up and comes back down and nothing is different afterwards, and that is exactly what makes it worth doing.",
+		needs = "A fairground photograph, or the story of one you almost went to." },
+	{ key = "w_fest_2", district = "festival", title = "The Carousel", object = "a frame by the horses",
+		body = "A carousel is a machine for being eight years old on purpose.",
+		needs = "Something from childhood you would show each other." },
+	{ key = "w_fest_3", district = "festival", title = "The Wishing Fountain", object = "a frame at the water",
+		body = "Coins in a fountain are wishes that got as far as being made. Nothing more is promised.",
+		needs = "One wish you are willing to say out loud now." },
+
+	-- The distance
+	{ key = "w_distance_1", district = "distance", title = "The Platform", object = "a frame on the platform",
+		body = "Being apart is mostly a building: a platform, a board, a time that will not move quicker because you want it to.",
+		needs = "A photograph of a departure you actually had, or a screenshot of the message sent from one." },
+	{ key = "w_distance_2", district = "distance", title = "The Window", object = "a frame on the footbridge",
+		body = "From a bridge you can see the whole city that is keeping you two apart, and it is not even a villain. It is just lit up.",
+		needs = "A photograph of a city at night, taken from far enough away to miss it." },
+	{ key = "w_distance_3", district = "distance", title = "The Lounge", object = "a frame in the waiting room",
+		body = "The waiting room is where the distance is measured in hours instead of kilometres.",
+		needs = "The message you sent while waiting for something." },
+
+	-- The city of lights
+	{ key = "w_lights_1", district = "citylights", title = "The Neon", object = "a frame under the signs",
+		body = "Neon exists because somebody wanted a street to be readable at two in the morning.",
+		needs = "A photograph of a sign, any sign, somewhere you were together." },
+	{ key = "w_lights_2", district = "citylights", title = "The Roof", object = "a frame on the rooftop",
+		body = "Every city has a roof above the noise, and every couple finds one eventually.",
+		needs = "A photograph with a skyline behind you." },
+	{ key = "w_lights_3", district = "citylights", title = "The Crossing", object = "a frame at the crossing",
+		body = "A crossing is a place where two hundred people briefly agree about something.",
+		needs = "A photograph taken mid-street, badly lit, moving." },
+
+	-- The seasons
+	{ key = "w_season_1", district = "seasons", title = "Spring", object = "a frame under the blossom",
+		body = "Spring is the season that makes promises in public, then has to keep them for the rest of the year.",
+		needs = "A photograph from the beginning of something." },
+	{ key = "w_season_2", district = "seasons", title = "Summer", object = "a frame by the lake",
+		body = "Summer is the only season people describe by what they did not do: no plans, no shoes, no hurry.",
+		needs = "A photograph that looks warm." },
+	{ key = "w_season_3", district = "seasons", title = "Autumn", object = "a frame on the leaf path",
+		body = "Autumn is golden and slightly sad, and everyone agrees to enjoy it anyway.",
+		needs = "A photograph where you are wearing a jacket." },
+	{ key = "w_season_4", district = "seasons", title = "Winter", object = "a frame in the cabin",
+		body = "Winter is the reason people invented doors, lamps, and staying in.",
+		needs = "A photograph from the coldest night you remember together." },
+
+	-- The observatory
+	{ key = "w_star_1", district = "observatory", title = "The First Year", object = "a frame at the first constellation",
+		body = "Seven stars and six lines. Any two people can see any pattern in a sky — that is what a constellation is.",
+		needs = "Three things from year one, in order." },
+	{ key = "w_star_2", district = "observatory", title = "The Second Year", object = "a frame at the second constellation",
+		body = "The second year is the one nobody writes about, because it was mostly fine, and mostly fine is the whole point.",
+		needs = "One ordinary week you would happily live again." },
+	{ key = "w_star_3", district = "observatory", title = "The Third Year", object = "a frame at the third constellation",
+		body = "By the third year the sky is full and you have stopped counting the shapes.",
+		needs = "A photograph from this year, the one you would put last in an album." },
+
+	-- The infinite archive
+	{ key = "w_infinite_1", district = "infinite", title = "The Shelves", object = "a frame on the ground floor",
+		body = "An archive is not for the important things. It is for the things somebody decided not to lose.",
+		needs = "A ticket, a receipt, a note. Photograph it." },
+	{ key = "w_infinite_2", district = "infinite", title = "The Second Floor", object = "a frame upstairs",
+		body = "The second floor is where the things you kept without knowing why end up. They are usually the good ones.",
+		needs = "Something you kept for no reason." },
+	{ key = "w_infinite_3", district = "infinite", title = "Not Yet", object = "a frame in the dark room",
+		body = "One room in this building is deliberately unfinished. It is the only honest way to end an archive.",
+		needs = "Nothing yet. This room is for what has not happened." },
 }
 
 -- Eleven people. They are all welcoming and none of them knows your history:
@@ -337,9 +586,107 @@ World.Npcs = {
 			"Past the bridge is the garden. It is night there all the time, on purpose.",
 		},
 	},
+
+	-- ---------------------------------------------------------- second ring --
+	npc_witness = {
+		Title = "The Witness", Where = "the beginning",
+		Lines = {
+			"A wall like that only stays blank for so long. That is not a warning. It is a fact about walls.",
+			"Everyone thinks the start is the easy part. The start is the part nobody was watching.",
+			"Two chairs facing each other. That is the whole invention.",
+		},
+	},
+	npc_reader = {
+		Title = "The Reader", Where = "the conversations",
+		Lines = {
+			"Twelve terminals, four shelves, one lamp that is always on. It is enough.",
+			"People ask me what is in the archive. I say: everything that was said, and nothing that was not.",
+			"If you have a screenshot, I have a frame for it.",
+		},
+	},
+	npc_animator = {
+		Title = "The Animator", Where = "the atelier",
+		Lines = {
+			"The rig is not the trick. The trick is the half-second before the movement, where nothing has happened yet.",
+			"Walk cycles are easy. Feet are the hard part. Feet are always the hard part.",
+			"That turntable has been spinning since this place was a sketch.",
+		},
+	},
+	npc_composer = {
+		Title = "The Composer", Where = "the sound garden",
+		Lines = {
+			"Eight boxes, eight tunes, none of them supplied yet. I am patient and so are they.",
+			"Stand in the shell and hum. The shell will do the rest. It always does.",
+			"The fountain is an instrument that plays the weather.",
+		},
+	},
+	npc_planner = {
+		Title = "The Planner", Where = "the boulevard",
+		Lines = {
+			"Twelve pavilions for the months. Not thirty-six. Somebody decided a year is enough at a time.",
+			"Every plate out here says MONTH and then a number. You can change the number. That is the point of brass.",
+			"The twelfth pavilion faces the way you came. I argued for that.",
+		},
+	},
+	npc_usher = {
+		Title = "The Usher", Where = "the theater",
+		Lines = {
+			"Sit anywhere. The screen does not care and neither do I.",
+			"I have not seen the film. I set up the projector and I leave. It is a good job.",
+			"Upstairs is private. That means one room, and whoever you brought.",
+		},
+	},
+	npc_vendor = {
+		Title = "The Vendor", Where = "the festival",
+		Lines = {
+			"Lanterns are seven. If you are going to write on one, write something you can defend in the morning.",
+			"The wheel stops at midnight. The carousel never stops. No one has explained this to me.",
+			"Fireflies are free. The lanterns are not.",
+		},
+	},
+	npc_conductor = {
+		Title = "The Conductor", Where = "the platform",
+		Lines = {
+			"The board is blank because the train is not going anywhere. Do not read it too long.",
+			"I announce departures. There have not been any yet. You are here and that is a start.",
+			"Stand on the bridge if you want to see the city that is missing you.",
+		},
+	},
+	npc_neon = {
+		Title = "The Busker", Where = "the city of lights",
+		Lines = {
+			"Six towers, six signs, one song. That is the whole economy up here.",
+			"Roofs are better than streets. Streets are for going somewhere. Roofs are for staying.",
+			"I play until the lights come on. Then I play because the lights are on.",
+		},
+	},
+	npc_herbalist = {
+		Title = "The Herbalist", Where = "the valley",
+		Lines = {
+			"Four quadrants, four ground temperatures, one very confused thermometer.",
+			"Spring does not arrive here. It waits in its corner until you want it.",
+			"The winter cabin has a fire that has never gone out. That is not a technical achievement, it is a design choice.",
+		},
+	},
+	npc_astronomer = {
+		Title = "The Astronomer", Where = "the observatory",
+		Lines = {
+			"Three constellations. Seven stars each. Go on, count them — everybody does.",
+			"I flatten the sky into maps so people can argue about it. That is most of astronomy.",
+			"Look up before you look in the telescope. The dome slit is the honest view.",
+		},
+	},
+	npc_librarian = {
+		Title = "The Librarian", Where = "the infinite archive",
+		Lines = {
+			"Three floors. The stairs are the hard part, as in most buildings.",
+			"The dark room is not a mistake. It is for what has not happened yet.",
+			"Put it on a shelf and it stops being a memory and starts being evidence. That is a promotion.",
+		},
+	},
 }
 
--- Six places with no sign pointing at them.
+-- Twelve places with no sign pointing at them.
 World.Secrets = {
 	{ id = "secret_bleachers", district = "school", X = -470, Z = 528, Radius = 18,
 		title = "Behind the Bleachers",
@@ -359,13 +706,32 @@ World.Secrets = {
 	{ id = "secret_garden", district = "garden", X = 0, Z = -1350, Radius = 20,
 		title = "Beyond the Arches",
 		body = "Past the last arch the lanterns stop, and the sky does the lighting." },
+
+	{ id = "secret_terminals", district = "conversations", X = -1400, Z = 380, Radius = 15,
+		title = "Behind the Terminals",
+		body = "A service aisle between the last shelf and the wall, warm from the lamps, and entirely silent." },
+	{ id = "secret_projection", district = "theater", X = -740, Z = 1490, Radius = 14,
+		title = "The Projection Room",
+		body = "A hatch above the private room, a stool, and a window the size of a shoebox that shows the whole screen." },
+	{ id = "secret_dome", district = "observatory", X = 1850, Z = 860, Radius = 20,
+		title = "Inside the Dome",
+		body = "The floor of the dome, under the slit, where the sky comes in as a stripe of light." },
+	{ id = "secret_carousel", district = "festival", X = 880, Z = 1300, Radius = 16,
+		title = "Under the Carousel",
+		body = "The machinery, the smell of grease, and the sound of a horse going round above your head." },
+	{ id = "secret_roof", district = "citylights", X = 1170, Z = 640, Radius = 18,
+		title = "The Roof Nobody Rents",
+		body = "Up the service stair, past the café, a flat roof with four bulbs and the whole lit city in front of it." },
+	{ id = "secret_turntable", district = "atelier", X = -1430, Z = -430, Radius = 14,
+		title = "Behind the Turntable",
+		body = "A storage nook of spare limbs, a wall of sticky notes in three colours, and a pot of cold tea." },
 }
 
--- Four things to do that are not on the way to anywhere.
+-- Five things to do that are not on the way to anywhere.
 World.Quests = {
 	{
 		id = "the_long_way", title = "The Long Way", kind = "districts",
-		desc = "Walk into all nine districts. No teleporting; the roads are the point.",
+		desc = "Walk into all twenty-one districts. No teleporting; the roads are the point.",
 		reward = "The map stops being a list and becomes a place.",
 	},
 	{
@@ -380,8 +746,13 @@ World.Quests = {
 	},
 	{
 		id = "all_memories", title = "Every Object", kind = "memories",
-		desc = "Find all thirty-five memory objects in the open world.",
+		desc = "Find all seventy-two memory objects in the open world.",
 		reward = "The garden's pool reflects the whole sky.",
+	},
+	{
+		id = "the_hidden", title = "The Hidden", kind = "secrets",
+		desc = "Stand in all twelve places that nothing points at.",
+		reward = "The hidden places get names, and the journal admits they were always there.",
 	},
 }
 
@@ -441,6 +812,79 @@ World.Cinematics = {
 			line = "The last place. It is night here on purpose." },
 		{ from = "CAM_garden_B", look = "LOOK_garden_B", duration = 4.6, fov = 50, ease = "Quad",
 			line = "Twenty-eight lanterns. Count them if you like. They are all yours." },
+	} },
+
+	beginning = { shots = {
+		{ from = "CAM_beginning_A", look = "LOOK_beginning_A", duration = 4.6, fov = 56, ease = "Sine",
+			line = "Before the museum, before the world, there was a message somebody read twice." },
+		{ from = "CAM_beginning_B", look = "LOOK_beginning_B", duration = 3.8, fov = 50, ease = "Quad",
+			line = "The wall out here has twelve empty plates. Bring twelve sentences and it becomes the first room." },
+	} },
+	conversations = { shots = {
+		{ from = "CAM_conversations_A", look = "LOOK_conversations_A", duration = 4.6, fov = 56, ease = "Sine",
+			line = "Every word either of you ever sent is still standing somewhere. This is where the standing is kept." },
+		{ from = "CAM_conversations_B", look = "LOOK_conversations_B", duration = 3.8, fov = 50, ease = "Quad",
+			line = "Twelve terminals. Twelve blank highlights. The shelves are already full of the rest." },
+	} },
+	atelier = { shots = {
+		{ from = "CAM_atelier_A", look = "LOOK_atelier_A", duration = 4.4, fov = 58, ease = "Sine",
+			line = "Somebody had to build the walking before anybody could walk here." },
+		{ from = "CAM_atelier_B", look = "LOOK_atelier_B", duration = 3.8, fov = 48, ease = "Quad",
+			line = "Ten joints, four curves, one person holding another person's hand." },
+	} },
+	sound = { shots = {
+		{ from = "CAM_sound_A", look = "LOOK_sound_A", duration = 4.6, fov = 56, ease = "Sine",
+			line = "A garden for the memories that are not pictures." },
+		{ from = "CAM_sound_B", look = "LOOK_sound_B", duration = 3.8, fov = 50, ease = "Quad",
+			line = "Eight boxes are waiting for eight songs. The fountain is already playing something." },
+	} },
+	monthsary = { shots = {
+		{ from = "CAM_monthsary_A", look = "LOOK_monthsary_A", duration = 4.8, fov = 56, ease = "Sine",
+			line = "Twelve pavilions, one for each month that got counted." },
+		{ from = "CAM_monthsary_B", look = "LOOK_monthsary_B", duration = 4.0, fov = 50, ease = "Quad",
+			line = "Every plate is brass, and brass is easy to change when the real dates arrive." },
+	} },
+	theater = { shots = {
+		{ from = "CAM_theater_A", look = "LOOK_theater_A", duration = 4.6, fov = 56, ease = "Sine",
+			line = "The film has not been supplied. The room has been ready for a long time." },
+		{ from = "CAM_theater_B", look = "LOOK_theater_B", duration = 3.8, fov = 48, ease = "Quad",
+			line = "Eight rows. The back one is understood to be for talking." },
+	} },
+	festival = { shots = {
+		{ from = "CAM_festival_A", look = "LOOK_festival_A", duration = 4.8, fov = 56, ease = "Sine",
+			line = "A wheel, a carousel, and a thousand bulbs that only work after dark." },
+		{ from = "CAM_festival_B", look = "LOOK_festival_B", duration = 4.0, fov = 50, ease = "Quad",
+			line = "Write on a lantern. Let it go. That is the entire ritual." },
+	} },
+	distance = { shots = {
+		{ from = "CAM_distance_A", look = "LOOK_distance_A", duration = 4.8, fov = 54, ease = "Sine",
+			line = "Not a trip either of you took. The shape of the waiting instead." },
+		{ from = "CAM_distance_B", look = "LOOK_distance_B", duration = 4.2, fov = 48, ease = "Quad",
+			line = "From the bridge the city that keeps you apart is only lit windows." },
+	} },
+	citylights = { shots = {
+		{ from = "CAM_citylights_A", look = "LOOK_citylights_A", duration = 4.8, fov = 56, ease = "Sine",
+			line = "Six towers with their names in neon, and one roof above all of it." },
+		{ from = "CAM_citylights_B", look = "LOOK_citylights_B", duration = 4.0, fov = 50, ease = "Quad",
+			line = "The city looks best at the exact moment you stop being able to read it." },
+	} },
+	seasons = { shots = {
+		{ from = "CAM_seasons_A", look = "LOOK_seasons_A", duration = 5.0, fov = 58, ease = "Sine",
+			line = "Four seasons standing at once, each in its own corner, none of them in a hurry." },
+		{ from = "CAM_seasons_B", look = "LOOK_seasons_B", duration = 4.2, fov = 50, ease = "Quad",
+			line = "Walk from blossom to snow in under a minute. That is the trick of this valley." },
+	} },
+	observatory = { shots = {
+		{ from = "CAM_observatory_A", look = "LOOK_observatory_A", duration = 5.0, fov = 54, ease = "Sine",
+			line = "Three years, three shapes, one sky." },
+		{ from = "CAM_observatory_B", look = "LOOK_observatory_B", duration = 4.2, fov = 48, ease = "Quad",
+			line = "Forty stars in the planetarium. Seven in each constellation. The rest are yours to name." },
+	} },
+	infinite = { shots = {
+		{ from = "CAM_infinite_A", look = "LOOK_infinite_A", duration = 4.8, fov = 56, ease = "Sine",
+			line = "Three floors. Everything ordinary that somebody refused to throw away." },
+		{ from = "CAM_infinite_B", look = "LOOK_infinite_B", duration = 4.0, fov = 50, ease = "Quad",
+			line = "One room says NOT YET. Leave it empty for a while." },
 	} },
 }
 

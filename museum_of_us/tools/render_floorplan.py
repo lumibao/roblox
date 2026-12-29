@@ -128,10 +128,14 @@ def draw_world(ax, parts, manifest):
                                linewidth=0.8, zorder=0))
         ax.annotate(district["label"], ((min_x + max_x) / 2.0, (min_z + max_z) / 2.0),
                     ha="center", va="center", fontsize=7, color="#6b6455", zorder=6)
+    min_x, max_x, min_z, max_z = manifest["country"]["bounds"]
     for part in sorted(parts, key=lambda p: p["y"]):
         if part["transparency"] > 0.9 or part["sy"] > 260:
             continue
-        if not (-1200 <= part["x"] <= 1200 and -1500 <= part["z"] <= 1320):
+        # roofs and ceilings are real, but a plan is more useful looking under them
+        if part["name"].endswith(("_Ceiling", "_Roof", "_RoofDeck")) and part["y"] > 8.0:
+            continue
+        if not (min_x <= part["x"] <= max_x and min_z <= part["z"] <= max_z):
             continue
         width = part["sx"] if abs(math.cos(part["yaw"])) > 0.5 else part["sz"]
         depth = part["sz"] if abs(math.cos(part["yaw"])) > 0.5 else part["sx"]
@@ -146,8 +150,8 @@ def draw_world(ax, parts, manifest):
                     markersize=2.6, zorder=7)
         elif part["name"].startswith("Gate_") and part["name"].endswith("_Lintel"):
             ax.plot(part["x"], part["z"], marker="s", color="#7a5", markersize=4, zorder=7)
-    ax.set_xlim(-1200, 1200)
-    ax.set_ylim(-1500, 1320)
+    ax.set_xlim(min_x, max_x)
+    ax.set_ylim(min_z, max_z)
     ax.set_aspect("equal")
     ax.set_title("THE MUSEUM OF US - the world (squares = gates, dots = memory objects)")
     ax.set_xlabel("X")
@@ -185,7 +189,7 @@ def main():
 
     if manifest:
         figure.savefig(str(out), dpi=90)
-        world_figure, world_axis = plt.subplots(figsize=(16, 16))
+        world_figure, world_axis = plt.subplots(figsize=(18, 18))
         draw_world(world_axis, parts, manifest)
         world_figure.tight_layout()
         world_out = out.with_name("world_map.png")
