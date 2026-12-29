@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UiKit = require(ReplicatedStorage.Modules.UiKit)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
+local InputMap = require(ReplicatedStorage.Modules.InputMap)
 local Hud = require(script.Parent.Hud)
 
 local Jobs = {}
@@ -66,10 +67,16 @@ end
 function Jobs.Init()
 	Hud.AddAction({
 		id = "Jobs",
-		text = "Jobs (J)",
+		text = "Jobs",
+		actionId = "jobs",
 		order = 10,
 		onClick = Jobs.Open,
 	})
+	InputMap.OnAction("jobs", function()
+		if not Hud.IsModalOpen() then
+			Jobs.Open()
+		end
+	end)
 	return Jobs
 end
 

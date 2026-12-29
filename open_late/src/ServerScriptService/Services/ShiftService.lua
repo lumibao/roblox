@@ -14,6 +14,8 @@ local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 local Net = require(game:GetService("ReplicatedStorage").Shared.Net)
 local Security = require(script.Parent.SecurityService)
 
+local PlayerDataService = require(script.Parent.PlayerDataService)
+
 local ShiftService = {}
 
 local state = {
@@ -124,6 +126,15 @@ function ShiftService.End(actor, reason)
 		Net.FireClient(player, "Announce", "SHIFT OVER",
 			("Sales %d · served %d · abandoned %d"):format(
 				snapshot.stats.sales, snapshot.stats.served, snapshot.stats.abandoned), "shift")
+		-- A finished shift counts for the player: one shift worked, mission
+		-- progress, and the completion XP the config promises.
+		local profile = PlayerDataService.Get(player)
+		if profile then
+			profile.shifts = (profile.shifts or 0) + 1
+			PlayerDataService.AddProgress(player, "shifts", 1)
+			PlayerDataService.Award(player, 0, Config.Economy.XpPerShiftComplete, 0)
+			Net.FireClient(player, "HudUpdate", { profile = PlayerDataService.Snapshot(player) })
+		end
 	end
 	Security.Audit(actor, "shift.end", nil, "ok", tostring(reason or "stage finished"))
 	broadcast()

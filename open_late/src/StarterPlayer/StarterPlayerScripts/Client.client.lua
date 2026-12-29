@@ -9,15 +9,24 @@
 
 local Controllers = script.Parent:WaitForChild("Controllers")
 
+-- Input first: every controller below asks InputMap for its bindings, and the
+-- HUD's labels are built from the platform's real input device.
+local InputMap = require(game:GetService("ReplicatedStorage").Modules.InputMap)
+InputMap.Init()
+
 local order = {
 	"Atmosphere",
 	"Hud",
+	"Props",
+	"Animation",
+	"Menu",
 	"Interact",
 	"Customers",
 	"Jobs",
 	"ShopPanel",
 	"Emotes",
 	"Journal",
+	"Missions",
 	"Settings",
 	"AdminClient",
 }

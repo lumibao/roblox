@@ -9,10 +9,10 @@ cd open_late
 
 | step | tool | current result |
 | --- | --- | --- |
-| Luau syntax | `tools/tests/lua_syntax.py` (real Lua 5.4 parser) | 29/29 files parse |
-| Client audit | `tools/tests/client_audit.py` | 29 files, 0 problems |
-| Server rules | `tools/tests/server_tests.py` + `roblox_mock.lua` | **54 passed, 0 failed** |
-| Build | `tools/build_place.py` | 278 instances, 0.35 MB, 29 scripts |
+| Luau syntax | `tools/tests/lua_syntax.py` (real Lua 5.4 parser) | 34/34 files parse |
+| Client audit | `tools/tests/client_audit.py` | 34 files, 0 problems |
+| Server rules | `tools/tests/server_tests.py` + `roblox_mock.lua` | **60 passed, 0 failed** |
+| Build | `tools/build_place.py` | 448 instances, 0.53 MB, 34 scripts |
 | Place verification | `tools/verify_place.py` | all checks passed |
 
 The syntax check uses a real Lua parser rather than a linter, and the source
@@ -24,7 +24,7 @@ and attributes, Signals, Players, DataStore, MarketplaceService, Lighting,
 Vector3/CFrame/Color3/Random, `task`, `math.clamp` — and the tests `require` the
 **real files from `src/`**, not copies.
 
-## What the 54 tests prove
+## What the 60 tests prove
 
 Identity and ownership
 * the owner id is the documented number and the mode is `PERSONAL` /
@@ -84,7 +84,12 @@ Gameplay and data
 * the audit log records successful kicks, denials and staff changes, and flushes
   to disk without losing its memory copy;
 * customers spawn from the template, carry their state attributes, and fail safe
-  when the template is missing.
+  when the template is missing;
+* comfort settings are clamped and type-checked on the server, and an old profile
+  grows the new settings keys when it loads;
+* mission progress is bucketed per period, a claim is refused until the target is
+  met, pays exactly once, and is audited;
+* no animation, sound or pass asset id in the project is invented — all are 0.
 
 ## What is NOT tested here — and must be, in Studio
 
@@ -114,7 +119,12 @@ Playtest checklist
 12. **Performance** — 6 players, all stations busy, 10 customers, an event
     running: check the server's frame time and the client's (F9 → Performance).
 13. **Mobile** — thumb reach, prompt sizing, no text smaller than readable, no
-    panel off-screen at 3:2 and 16:9.
+    panel off-screen at 3:2 and 16:9. Use the device matrix in
+    `docs/CROSS_PLATFORM.md`.
+14. **Console** — D-pad reaches every button in every panel, the selection ring is
+    visible, B backs out of a modal, no action needs a cursor.
+15. **Input switching** — start on keyboard, pick up a controller: every label,
+    the hint bar and the layout must change without a rejoin.
 
 Known risks to look at first
 * The Control Center's layout is code-drawn and has never been seen; expect to

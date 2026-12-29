@@ -16,6 +16,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Net = require(ReplicatedStorage.Shared.Net)
 local Hud = require(script.Parent.Hud)
+local Props = require(script.Parent.Props)
+local Animation = require(script.Parent.Animation)
 
 local Interact = {}
 
@@ -48,6 +50,14 @@ function Interact.Init()
 		end
 		lastAt = now
 		Net.FireServer("Interact", stationName)
+
+		-- Local feedback: the station's own object animation and the matching
+		-- character action, both cosmetic. The reward still comes from the server.
+		local kind = prompt:GetAttribute("MoStationKind")
+		if kind then
+			Props.Pulse(kind)
+			Animation.ForStation(kind)
+		end
 	end)
 
 	return Interact

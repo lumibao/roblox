@@ -94,6 +94,8 @@ local function serve(player)
 		profile.sales = profile.sales + 1
 		profile.itemsScanned = profile.itemsScanned + served.items
 	end
+	PlayerDataService.AddProgress(player, "sales", 1)
+	PlayerDataService.AddProgress(player, "items", served.items)
 	award(player, cash, Config.Economy.XpPerSale * math.max(1, served.items), 1,
 		("$%d · %d items"):format(cash, served.items))
 	return true, "served"
@@ -177,6 +179,7 @@ function EconomyService.Interact(player, stationId)
 	end
 
 	markWorked(player, stationId)
+	PlayerDataService.AddProgress(player, "tasks", 1)
 	award(player, spec.cash or 0, spec.xp or 0, 0, spec.label)
 	return true, "done"
 end

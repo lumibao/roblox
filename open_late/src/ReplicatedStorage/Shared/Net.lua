@@ -24,6 +24,7 @@ Net.Channels = {
 	"ShopRequest",        -- (kind: string, id: string?)
 	"SettingsUpdate",     -- (settings: table)
 	"EmoteRequest",       -- (emoteId: string)
+	"MissionRequest",     -- (kind: "state"|"claim", id: string?)
 
 	-- server -> client
 	"RoleChanged",        -- (role: string, permissions: {string})
@@ -38,11 +39,13 @@ Net.Channels = {
 	"PowerState",         -- (on: boolean)
 	"Toast",              -- (text, kind)
 	"Emote",              -- (playerName, emoteId)
+	"MissionState",       -- (state: table)
 }
 
 Net.ClientToServer = {
 	AdminAction = true, StaffQuery = true, ShiftRequest = true, JobSelect = true,
 	Interact = true, ShopRequest = true, SettingsUpdate = true, EmoteRequest = true,
+	MissionRequest = true,
 }
 
 local folder

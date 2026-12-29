@@ -158,7 +158,7 @@ def make_helpers(df):
     def neon(parent, name, size, pos, colour="cyan"):
         return box(parent, name, size, pos, colour, "Neon")
 
-    def prompt(parent, part, action_text, object_text, station_name):
+    def prompt(parent, part, action_text, object_text, station_name, station_kind=""):
         """A ProximityPrompt carrying the station name the server will look up.
 
         The client never decides what a prompt is worth: it reads the prompt's
@@ -174,7 +174,11 @@ def make_helpers(df):
         node.props.append(df.xml_bool("RequiresLineOfSight", False))
         node.props.append(df.xml_token("Style", 1))
         node.props.append(df.xml_token("KeyboardKeyCode", 101))  # E
-        node.props.append(df.xml_attrs({"MoStationName": station_name}))
+        # ClickablePrompt is what makes a prompt tappable on a phone; without it
+        # the prompt is keyboard/controller only.
+        node.props.append(df.xml_bool("ClickablePrompt", True))
+        node.props.append(df.xml_attrs({"MoStationName": station_name,
+                                        "MoStationKind": station_kind}))
         parent.add(node)
         return node
 
@@ -368,13 +372,148 @@ def build_map(df, workspace):
             size = (2.0, 3.0, 2.0)
         station = box(stations, name, size, position, "cyan", "Neon", transparency=0.55,
                       cangolf=False, attrs={"MoStation": kind})
-        prompt(stations, station, action_text, object_text, name)
+        prompt(stations, station, action_text, object_text, name, kind)
 
     for name, kind, position, text, object_text in STORY_ITEMS:
         item = box(stations, name, (1.6, 1.6, 0.4), position, "purple", "Neon",
                    transparency=0.25, cangolf=False,
                    attrs={"MoStation": "story", "MoStoryId": kind, "MoStoryText": text})
-        prompt(stations, item, "Pick up", object_text, name)
+        prompt(stations, item, "Pick up", object_text, name, "story")
+
+    # ---------------------------------------------------------- art pass ----
+    props = df.folder(root, "Props")
+
+    # Merchandise: small, varied boxes sitting on each aisle run. The variation is
+    # deterministic (index-based) so a rebuild produces the same store, not a new
+    # random one every time.
+    product_colours = ["amber", "cyan", "silver", "rain", "purple"]
+    for aisle in range(4):
+        base_x = -48.0 + aisle * 12.0
+        for slot in range(6):
+            z = -30.0 + slot * 5.2 + (aisle % 2) * 0.7
+            width = 1.1 + ((aisle + slot) % 3) * 0.25
+            height = 1.0 + ((aisle * 2 + slot) % 4) * 0.18
+            colour = product_colours[(aisle * 3 + slot) % len(product_colours)]
+            box(props, "Product_%d_%d" % (aisle + 1, slot + 1),
+                (width, height, 1.4), (base_x + 0.4, 5.2 + height / 2.0, z),
+                colour, "Fabric")
+
+    # Paper and imperfection: receipts, a floor spill, a scuffed tile.
+    for index in range(7):
+        box(props, "Receipt_%d" % (index + 1), (0.9, 0.05, 1.6),
+            (18.0 + (index % 3) * 12.0, 0.46, 10.0 + (index // 3) * 5.0),
+            (222, 220, 210), "SmoothPlastic", transparency=0.05,
+            rotation=(0.0, (index * 0.7) % 3.1, 0.0))
+    box(props, "Spill", (3.4, 0.05, 2.6), (-18.0, 0.47, 6.0), (36, 40, 48),
+        "SmoothPlastic", transparency=0.35, rotation=(0.0, 0.4, 0.0))
+    box(props, "Scuff", (2.0, 0.04, 1.2), (24.0, 0.46, 30.0), (30, 34, 42),
+        "Concrete", transparency=0.2, rotation=(0.0, 1.1, 0.0))
+
+    # Store notices and a staff rota on the back wall — readable, small, and the
+    # kind of thing a real shop accumulates.
+    for index, (title, blurb, pos) in enumerate((
+        ("NOTICE", "No smoking behind the counter", (-30.0, 11.0, 19.6)),
+        ("ROTA", "Week 51 — ask for swaps", (6.0, 11.0, 19.6)),
+        ("STAFF ONLY", "Stockroom beyond this point", (54.0, 11.0, -5.4)),
+    )):
+        panel = box(props, "Notice_%d" % (index + 1), (5.0, 3.2, 0.2), pos,
+                    (226, 222, 208), "SmoothPlastic")
+        sign(props, panel, title, blurb, "amber")
+
+    # Checkout dressing: scanner light, cash drawer, receipt printer.
+    for index, x in enumerate((20.0, 32.0, 44.0)):
+        box(props, "ScannerLight_%d" % (index + 1), (1.6, 0.3, 0.6), (x, 4.6, 22.2),
+            "cyan", "Neon", attrs={"MoAnim": "scanner"})
+        box(props, "Drawer_%d" % (index + 1), (5.0, 1.0, 3.0), (x, 2.2, 26.0),
+            "silver", "Metal", attrs={"MoAnim": "drawer"})
+        box(props, "ReceiptPrinter_%d" % (index + 1), (2.4, 1.4, 2.0), (x + 3.4, 4.6, 22.4),
+            (222, 220, 210), "SmoothPlastic", attrs={"MoAnim": "printer"})
+
+    # Fridge doors and their interior lights are separate parts so the client can
+    # swing the door and switch the light without touching the fridge body.
+    for index in range(5):
+        z = -32.0 + index * 11.0
+        box(props, "FridgeDoor_%d" % (index + 1), (0.5, 6.0, 8.6),
+            (-51.5, 5.0, z), "glass", "Glass", transparency=0.45, reflectance=0.3,
+            attrs={"MoAnim": "fridge_door"})
+        box(props, "FridgeGlow_%d" % (index + 1), (0.3, 5.4, 8.0),
+            (-52.0, 5.0, z), "cyan", "Neon", transparency=0.6,
+            attrs={"MoAnim": "fridge_light"})
+
+    # Automatic entrance doors (two leaves) and the front-door chime point.
+    for side in (-1, 1):
+        box(props, "AutoDoor_%s" % ("L" if side < 0 else "R"), (5.6, 9.6, 0.3),
+            (-10.0 + side * 3.0, 5.2, 40.0), "glass", "Glass", transparency=0.55,
+            reflectance=0.35, attrs={"MoAnim": "auto_door"})
+
+    # Cameras, a wall clock with separate hands, and ceiling fixtures the blackout
+    # can visibly switch off.
+    for index, (x, y, z, yaw) in enumerate((
+        (-44.0, 13.2, -30.0, 0.6), (30.0, 13.2, 26.0, 2.4), (77.0, 12.4, 12.0, 3.9),
+    )):
+        mount = box(props, "CameraMount_%d" % (index + 1), (1.2, 0.8, 1.2), (x, y, z),
+                    "trim", "Metal")
+        box(props, "Camera_%d" % (index + 1), (1.0, 0.8, 2.4), (x, y - 0.4, z - 0.8),
+            "navy", "Metal", rotation=(0.0, yaw, 0.0), attrs={"MoAnim": "camera"})
+        neon(props, "CameraLed_%d" % (index + 1), (0.2, 0.2, 0.2), (x, y - 0.1, z - 1.6),
+             "cyan")
+
+    clock_face = box(props, "ClockFace", (6.0, 6.0, 0.3), (0.0, 11.6, 18.6),
+                     (238, 232, 216), "SmoothPlastic", rotation=(0.0, 0.0, 0.0))
+    box(props, "ClockHand_Hour", (1.6, 0.18, 0.1), (0.0, 11.6, 18.2),
+        "navy", "SmoothPlastic", rotation=(0.0, 0.0, 0.8), attrs={"MoAnim": "clock_hour"})
+    box(props, "ClockHand_Minute", (2.4, 0.14, 0.1), (0.0, 11.6, 18.0),
+        "navy", "SmoothPlastic", rotation=(0.0, 0.0, 2.1), attrs={"MoAnim": "clock_minute"})
+    neon(props, "ClockPin", (0.3, 0.3, 0.3), (0.0, 11.6, 17.9), "amber")
+
+    for index, (x, z) in enumerate(((-40.0, 0.0), (-10.0, 8.0), (20.0, -14.0), (30.0, 16.0))):
+        box(props, "CeilingFixture_%d" % (index + 1), (3.0, 0.4, 8.0), (x, 15.4, z),
+            "silver", "Metal", attrs={"MoAnim": "ceiling_light"})
+        neon(props, "CeilingTube_%d" % (index + 1), (2.2, 0.2, 7.0), (x, 15.1, z),
+             "cyan")
+
+    # ------------------------------------------------------- outside the store --
+    # Wet lot: puddles that catch the streetlights, and painted markings.
+    for index in range(9):
+        x = -52.0 + (index % 5) * 18.0
+        z = 56.0 + (index // 5) * 16.0
+        box(props, "Puddle_%d" % (index + 1), (7.0, 0.06, 5.0), (x, 0.1, z),
+            (26, 40, 54), "Glass", transparency=0.55, reflectance=0.45,
+            rotation=(0.0, index * 0.5, 0.0))
+
+    for index, (x, z) in enumerate(((-46.0, 52.0), (2.0, 52.0), (-30.0, 92.0), (20.0, 92.0))):
+        pole = box(props, "StreetLight_%d" % (index + 1), (0.8, 24.0, 0.8), (x, 12.4, z),
+                   "trim", "Metal")
+        box(props, "StreetLightHead_%d" % (index + 1), (4.0, 0.8, 1.6), (x, 24.2, z - 1.2),
+            "amber", "Neon", attrs={"MoAnim": "street_light"})
+        light = df.point_light(lights, PALETTE["amber"], 1.8, 52.0, True,
+                               "StreetLight_%d" % (index + 1))
+        light.props.append(df.xml_cf("CFrame", cf_euler(x, 23.0, z - 1.2)))
+
+    # Utility poles and sagging cable: two poles, one cable, cheap and convincing.
+    for index, x in enumerate((-58.0, -20.0)):
+        box(props, "UtilityPole_%d" % (index + 1), (1.2, 30.0, 1.2), (x, 15.4, 100.0),
+            "trim", "Wood")
+        box(props, "UtilityArm_%d" % (index + 1), (7.0, 0.5, 0.5), (x, 27.0, 100.0),
+            "trim", "Wood")
+    box(props, "Cable", (40.0, 0.2, 0.2), (-39.0, 26.4, 100.0), (24, 26, 30),
+        "SmoothPlastic", rotation=(0.0, 0.0, 0.03))
+
+    # A building across the road with lit windows: the store is on a street, not
+    # floating in an empty baseplate.
+    block = box(props, "ApartmentBlock", (80.0, 54.0, 14.0), (-10.0, 27.0, 116.0),
+                (22, 26, 36), "Concrete")
+    for row in range(5):
+        for column in range(9):
+            lit = (row * 9 + column) % 4 != 0
+            box(props, "Window_%d_%d" % (row + 1, column + 1), (3.4, 2.6, 0.2),
+                (-44.0 + column * 8.0, 8.0 + row * 9.0, 108.8),
+                "amber" if lit else "rain", "Neon" if lit else "Glass",
+                transparency=0.25 if lit else 0.6)
+
+    for index in range(5):
+        box(props, "TrafficGlow_%d" % (index + 1), (6.0, 0.5, 0.5), (-50.0 + index * 22.0, 1.4, 104.0),
+            "amber", "Neon" if index % 2 == 0 else "SmoothPlastic", transparency=0.35)
 
     # ----------------------------------------------------------- waypoints --
     for name, position in WAYPOINTS.items():

@@ -6,7 +6,7 @@ The eight stages of the brief, honestly scored:
 | --- | --- |
 | 1. Environment and map | built from source: 13 areas, lighting, 15 stations, waypoints, NPC template. Not seen in Studio. |
 | 2. Customers and jobs | ten kinds, four-state machine, queue ownership, job selection, difficulty scaling. Tested headlessly, not playtested. |
-| 3. Animation, sound, events | events real; emotes procedural; sounds configured but silent (no ids). |
+| 3. Animation, sound, events | events real; object animations real (doors, fridge, tills, clock, cameras, lights); character animations configured with placeholder ids and procedural stand-ins; sounds silent until ids are pasted in. |
 | 4. Economy and saving | stations, rewards, upgrades, XP/levels, reputation, DataStore + autosave + BindToClose. Tested. |
 | 5. Admin and staff | full dispatch table, four roles, audit log, Control Center with nine modules. Heavily tested server-side. |
 | 6. Game Passes | server-verified ownership, live prices, zero-id safety. Tested with a mock MarketplaceService. |
@@ -15,8 +15,9 @@ The eight stages of the brief, honestly scored:
 
 ## Next, in order
 
-1. **Studio playtest** (`docs/TESTING.md`) and fix what it finds. This is the
-   only item that matters until it is done.
+1. **Studio playtest + device matrix** (`docs/TESTING.md`,
+   `docs/CROSS_PLATFORM.md`) and fix what it finds. This is the only item that
+   matters until it is done.
 2. **The secret room as a real door.** Today the panel is static. Add a
    `ProximityPrompt` action that pivots the panel and sets `MoSecretOpen`, and
    gate the fifth story item on the first four being found.

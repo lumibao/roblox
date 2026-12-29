@@ -133,14 +133,32 @@ function RequestService.Init()
 		if type(settings) ~= "table" then
 			return
 		end
+		if not Security.RateLimit(player, "settings", 20, 10) then
+			return
+		end
 		local profile = PlayerDataService.Get(player)
 		if not profile then
 			return
 		end
-		for _, key in ipairs({ "music", "sfx", "ambience" }) do
+		-- Numbers are clamped to the range the interface offers; booleans are only
+		-- accepted as booleans. Nothing here can be used to send a huge value or a
+		-- string into the profile.
+		local ranges = {
+			music = { 0, 1 },
+			sfx = { 0, 1 },
+			ambience = { 0, 1 },
+			cameraSensitivity = { Config.Settings.SensitivityRange[1], Config.Settings.SensitivityRange[2] },
+			uiScale = { Config.Settings.UiScaleRange[1], Config.Settings.UiScaleRange[2] },
+		}
+		for key, range in pairs(ranges) do
 			local value = settings[key]
-			if type(value) == "number" then
-				profile.settings[key] = math.clamp(value, 0, 1)
+			if type(value) == "number" and value == value then
+				profile.settings[key] = math.clamp(value, range[1], range[2])
+			end
+		end
+		for _, key in ipairs({ "reducedMotion", "screenShake" }) do
+			if type(settings[key]) == "boolean" then
+				profile.settings[key] = settings[key]
 			end
 		end
 		hud(player)

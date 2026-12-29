@@ -32,6 +32,7 @@ local state = {
 	section = "dashboard",
 	data = {},
 	catalog = {},
+	playerQuery = "",
 	lastMessage = "",
 	lastOk = true,
 	pendingSection = nil,
@@ -344,7 +345,66 @@ sectionRenderers.players = function(parent)
 		UiKit.label(parent, { text = "asking the server…" })
 		return
 	end
+	local m = UiKit.Metrics()
+	local toolbar = UiKit.frame(parent, {
+		name = "PlayerToolbar",
+		size = UDim2.new(1, 0, 0, 46),
+		colour = UiKit.Theme.Navy,
+		stroke = UiKit.Theme.Rain,
+		strokeTransparency = 0.6,
+		padding = { 6, 10, 6, 10 },
+	})
+	toolbar.LayoutOrder = -1
+	local search = UiKit.textbox(toolbar, {
+		name = "Search",
+		placeholder = "Search name or UserId…",
+		size = UDim2.new(1, -110, 1, 0),
+		text = state.playerQuery or "",
+		textSize = UiKit.Theme.Small,
+	})
+	UiKit.button(toolbar, {
+		name = "Refresh",
+		text = "Refresh",
+		size = UDim2.fromOffset(96, math.max(32, m.targetSize - 6)),
+		position = UDim2.new(1, -96, 0.5, 0),
+		anchor = Vector2.new(0, 0.5),
+		textSize = UiKit.Theme.Small,
+		onClick = function()
+			request("players")
+		end,
+	})
+	-- Filtering toggles the rows that are already on screen. Re-rendering the
+	-- section on every keystroke would destroy the textbox the player is typing
+	-- into, which is the classic search-field bug.
+	local rows = {}
+	local emptyLabel = nil
+	local function applyFilter()
+		local needle = (state.playerQuery or ""):lower()
+		local visible = 0
+		for _, row in pairs(rows) do
+			local matches = needle == "" or row.haystack:find(needle, 1, true) ~= nil
+			row.card.Visible = matches
+			if matches then
+				visible = visible + 1
+			end
+		end
+		if emptyLabel then
+			emptyLabel.Visible = visible == 0
+		end
+	end
+	search:GetPropertyChangedSignal("Text"):Connect(function()
+		state.playerQuery = search.Text
+		applyFilter()
+	end)
+	local query = (state.playerQuery or ""):lower()
+	local shown = 0
 	for index, entry in ipairs(data.players or {}) do
+		local matches = query == ""
+			or tostring(entry.name):lower():find(query, 1, true) ~= nil
+			or tostring(entry.displayName or ""):lower():find(query, 1, true) ~= nil
+			or tostring(entry.userId):find(query, 1, true) ~= nil
+		if matches then
+		shown = shown + 1
 		local card = row(parent, 96)
 		card.LayoutOrder = index
 		UiKit.label(card, {
@@ -366,6 +426,12 @@ sectionRenderers.players = function(parent)
 			textSize = UiKit.Theme.Small,
 			colour = UiKit.Theme.Silver,
 		})
+		rows[entry.userId] = {
+			card = card,
+			haystack = (tostring(entry.name) .. " " .. tostring(entry.displayName or "")
+				.. " " .. tostring(entry.userId)):lower(),
+		}
+		card.Visible = query == "" or rows[entry.userId].haystack:find(query, 1, true) ~= nil
 		local actions = actionRow(card, {
 			{ text = "Teleport", size = UDim2.fromOffset(96, 32), textSize = UiKit.Theme.Small,
 				onClick = function() request("player.teleport", { userId = entry.userId }) end },
@@ -388,6 +454,14 @@ sectionRenderers.players = function(parent)
 			end
 		end
 	end
+	end
+	emptyLabel = UiKit.label(parent, {
+		text = "No player matches that search.",
+		size = UDim2.new(1, 0, 0, 32),
+		textSize = UiKit.Theme.Small,
+		colour = UiKit.Theme.Silver,
+	})
+	emptyLabel.Visible = shown == 0
 end
 
 sectionRenderers.shift = function(parent)
@@ -876,9 +950,10 @@ function AdminPanel.Build()
 	gui = Instance.new("ScreenGui")
 	gui.Name = "OpenLateControlCenter"
 	gui.ResetOnSpawn = false
-	gui.IgnoreGuiInset = true
 	gui.DisplayOrder = 40
 	gui.Enabled = false
+	UiKit.ApplyScreenGui(gui)
+	gui.SelectionImageObject = UiKit.SelectionImage()
 	gui.Parent = playerGui
 
 	local backdrop = UiKit.frame(gui, {

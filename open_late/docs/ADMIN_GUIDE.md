@@ -64,8 +64,8 @@ Clearing would be an owner-only, audited action if it is ever added.
 * **Dashboard** — server status, player count, staff online, shift stage and
   clock, weather, active events, recent admin activity, and quick shift buttons.
   Refreshes once a second while open.
-* **Players** — name, UserId, role, level, cash, reputation, job; Teleport,
-  Bring, Kick (confirm). Bring and Kick are greyed out for targets at or above
+* **Players** — searchable by name, display name or UserId; name, UserId, role,
+  level, cash, reputation, job; Teleport, Bring, Kick (confirm). Bring and Kick are greyed out for targets at or above
   your rank, and the server enforces the same rule.
 * **Shift** — start, pause, resume, end, reset; duration scale 0.6–1.4; set the
   in-game hour; difficulty presets.

@@ -27,6 +27,7 @@ local EconomyService = require(Mock.nodes.EconomyService)
 local EventService = require(Mock.nodes.EventService)
 local AdminService = require(Mock.nodes.AdminService)
 local RequestService = require(Mock.nodes.RequestService)
+local MissionService = require(Mock.nodes.MissionService)
 
 local passed, failed = 0, 0
 local failures = {}
@@ -132,6 +133,7 @@ ShiftService.Init()
 EconomyService.Init()
 EventService.Init()
 AdminService.Init()
+MissionService.Init()
 RequestService.Init()
 
 local OWNER_ID = ServerConfig.OwnerUserId
@@ -846,6 +848,131 @@ check("the audit log flushes to disk without dropping the memory copy", function
 	truthy(stored, "audit store written")
 	truthy(#stored > 0, "audit entries persisted")
 	truthy(#Security.AuditEntries(5) > 0, "memory copy intact")
+end)
+
+-- ------------------------------------------------------------ settings -----
+
+check("comfort settings are clamped and type-checked on the server", function()
+	clearSent()
+	local settingsRemote = Mock.ReplicatedStorage:FindFirstChild("Remotes"):FindFirstChild("SettingsUpdate")
+	truthy(settingsRemote, "settings remote")
+	local profile = PlayerDataService.Get(adminPlayer)
+	settingsRemote.OnServerEvent:Fire(adminPlayer, {
+		music = 5,
+		sfx = -3,
+		ambience = 0.4,
+		cameraSensitivity = 99,
+		uiScale = 0.01,
+		reducedMotion = true,
+		screenShake = "yes",
+	})
+	eq(profile.settings.music, 1, "music clamped high")
+	eq(profile.settings.sfx, 0, "sfx clamped low")
+	eq(profile.settings.ambience, 0.4, "ambience kept")
+	eq(profile.settings.cameraSensitivity, Config.Settings.SensitivityRange[2], "sensitivity clamped")
+	eq(profile.settings.uiScale, Config.Settings.UiScaleRange[1], "ui scale clamped")
+	eq(profile.settings.reducedMotion, true, "reduced motion accepted")
+	eq(profile.settings.screenShake, true, "a string is ignored")
+end)
+
+check("an old profile grows the new settings keys on load", function()
+	Mock.storeData[ServerConfig.PlayerStoreName .. "/player_640"] = {
+		cash = 10, xp = 0, level = 1, reputation = 50, shifts = 0, sales = 0,
+		itemsScanned = 0, secondsWorked = 0, passes = {}, cosmetics = {},
+		upgrades = {}, missions = {}, lastSeen = os.time(),
+		settings = { music = 0.2 },
+	}
+	local returning = Mock.joinPlayer(640, "OldTimer")
+	Mock.flushTasks()
+	local profile = PlayerDataService.Get(returning)
+	eq(profile.settings.music, 0.2, "existing setting kept")
+	eq(profile.settings.reducedMotion, Config.Settings.DefaultReducedMotion, "new key added")
+	eq(profile.settings.screenShake, Config.Settings.DefaultScreenShake, "second new key added")
+	Mock.leavePlayer(returning)
+end)
+
+-- ------------------------------------------------------------ missions -----
+
+check("mission progress is counted per period and per counter", function()
+	local profile = PlayerDataService.Get(adminPlayer)
+	profile.missions = { progress = {}, claimed = {} }
+	PlayerDataService.AddProgress(adminPlayer, "sales", 3)
+	PlayerDataService.AddProgress(adminPlayer, "items", 7)
+	PlayerDataService.AddProgress(adminPlayer, "tasks", 2)
+	PlayerDataService.AddProgress(adminPlayer, "shifts", 1)
+	local state = PlayerDataService.MissionState(adminPlayer)
+	truthy(state and #state.missions > 0, "mission state")
+	local byId = {}
+	for _, mission in ipairs(state.missions) do
+		byId[mission.id] = mission
+	end
+	eq(byId.till_10.progress, 3, "daily sales progress")
+	eq(byId.till_100.progress, 3, "weekly sales progress uses the same counter")
+	eq(byId.items_250.progress, 7, "item progress")
+	eq(byId.restock_5.progress, 2, "task progress")
+	eq(byId.shift_1.progress, 1, "shift progress")
+	falsy(byId.till_10.complete, "not complete at 3/10")
+	falsy(byId.till_10.claimed, "nothing claimed")
+end)
+
+check("a mission pays once, only when it is finished", function()
+	local profile = PlayerDataService.Get(adminPlayer)
+	profile.missions = { progress = {}, claimed = {} }
+	profile.cash = 0
+	local ok, message = PlayerDataService.ClaimMission(adminPlayer, "till_10")
+	falsy(ok, "claim before finishing")
+	eq(message, "not finished yet", "refusal message")
+
+	PlayerDataService.AddProgress(adminPlayer, "sales", 10)
+	ok, message = PlayerDataService.ClaimMission(adminPlayer, "till_10")
+	truthy(ok, "claim when finished: " .. tostring(message))
+	eq(profile.cash, 60, "mission cash paid")
+
+	ok, message = PlayerDataService.ClaimMission(adminPlayer, "till_10")
+	falsy(ok, "second claim")
+	eq(message, "already claimed this period", "second claim refused")
+
+	falsy((PlayerDataService.ClaimMission(adminPlayer, "no_such_mission")), "unknown mission")
+	eq(#Config.Missions, 6, "six missions configured")
+end)
+
+check("the mission remote answers with state and audits the claim", function()
+	local profile = PlayerDataService.Get(adminPlayer)
+	profile.missions = { progress = {}, claimed = {} }
+	clearSent()
+	send("MissionRequest", adminPlayer, { "state" })
+	local payload = lastSent("MissionState", 303)
+	truthy(payload, "mission state sent")
+	truthy(#payload.args[1].missions >= 6, "six rows")
+
+	PlayerDataService.AddProgress(adminPlayer, "tasks", 5)
+	send("MissionRequest", adminPlayer, { "claim", "restock_5" })
+	local toast = lastSent("Toast", 303)
+	truthy(toast, "claim answered")
+	local found = false
+	for _, entry in ipairs(Security.AuditEntries(40)) do
+		if entry.action == "mission.claim" and entry.actorUserId == 303 then
+			found = true
+		end
+	end
+	truthy(found, "claim audited")
+end)
+
+check("no asset, product or animation id in the project is invented", function()
+	for _, animation in ipairs(Config.Animations) do
+		eq(animation.assetId, 0, animation.id .. " animation id")
+	end
+	for _, cue in ipairs(Config.Audio) do
+		eq(cue.soundId, 0, cue.id .. " sound id")
+	end
+	for _, pass in ipairs(Config.Passes) do
+		eq(pass.passId, 0, pass.id .. " pass id")
+	end
+	truthy(#Config.Animations >= 20, "player and NPC animation entries exist")
+	truthy(#Config.Missions >= 6, "missions exist")
+	for _, mission in ipairs(Config.Missions) do
+		truthy(mission.cash > 0 and mission.xp > 0, mission.id .. " pays something")
+	end
 end)
 
 -- ------------------------------------------------------------- summary -----

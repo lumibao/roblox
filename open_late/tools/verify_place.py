@@ -204,6 +204,34 @@ def main():
                 not re.search(r"require\s*\([^)]*" + forbidden, text),
                 "{} (client-readable) requires server-only {}".format(rel, forbidden))
 
+    # --- animated props and touch-friendly prompts -----------------------
+    anim_kinds = {}
+    prompt_attrs = []
+    for node, _ in instances:
+        if node.get("class") == "ProximityPrompt":
+            prompt_attrs.append(decode_attributes(node))
+        attrs = decode_attributes(node)
+        if "MoAnim" in attrs:
+            anim_kinds[attrs["MoAnim"]] = anim_kinds.get(attrs["MoAnim"], 0) + 1
+    for kind in ("camera", "clock_hour", "clock_minute", "fridge_door", "auto_door",
+                 "scanner", "drawer", "ceiling_light", "street_light"):
+        checker.check(kind in anim_kinds, "no prop marked MoAnim={} for the client to animate".format(kind))
+    checker.note("{} animated props: {}".format(sum(anim_kinds.values()),
+        ", ".join("{}×{}".format(k, v) for k, v in sorted(anim_kinds.items()))))
+
+    for attrs in prompt_attrs:
+        checker.check("MoStationName" in attrs, "a prompt has no MoStationName")
+        checker.check("MoStationKind" in attrs, "a prompt has no MoStationKind for the client animator")
+    clickable = [node for node, _ in instances if node.get("class") == "ProximityPrompt"
+                 and node.find("Properties/bool[@name='ClickablePrompt']") is not None]
+    checker.check(len(clickable) == len(prompt_attrs),
+                  "prompts without ClickablePrompt cannot be tapped on a phone: {}".format(
+                      len(prompt_attrs) - len(clickable)))
+
+    for outside in ("Puddle_1", "StreetLightHead_1", "ApartmentBlock", "UtilityPole_1",
+                    "Camera_1", "ClockFace"):
+        checker.check(outside in parts, "missing environment prop {}".format(outside))
+
     # --- client bootstrap placement --------------------------------------
     # A LocalScript under a *Folder* called StarterPlayerScripts never runs. The
     # class has to be the real one, which is easy to get wrong from a builder.

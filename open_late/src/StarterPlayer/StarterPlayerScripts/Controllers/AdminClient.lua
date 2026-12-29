@@ -13,6 +13,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local UiKit = require(ReplicatedStorage.Modules.UiKit)
 local Net = require(ReplicatedStorage.Shared.Net)
+local InputMap = require(ReplicatedStorage.Modules.InputMap)
 local AdminPanel = require(ReplicatedStorage.Modules.AdminPanel)
 local Hud = require(script.Parent.Hud)
 
@@ -29,6 +30,7 @@ local function ensureButton()
 	button = Hud.AddAction({
 		id = "Admin",
 		text = "Control Center",
+		actionId = "admin",
 		order = 100,
 		colour = UiKit.Theme.Purple,
 		strokeColour = UiKit.Theme.Purple,
@@ -57,12 +59,18 @@ function AdminClient.Init()
 	-- Asking is not a privilege; answering with a role is the server's decision.
 	Net.FireServer("StaffQuery")
 
-	UserInputService.InputBegan:Connect(function(input, processed)
-		if processed then
-			return
-		end
-		if input.KeyCode == Enum.KeyCode.F2 and role then
+	-- Keyboard F2, controller View/Select, or the on-screen button: one binding,
+	-- decided by InputMap from the player's real input device.
+	InputMap.OnAction("admin", function()
+		if role then
 			AdminPanel.Toggle()
+		end
+	end)
+	InputMap.OnAction("back", function()
+		if AdminPanel.IsOpen() then
+			AdminPanel.Close()
+		elseif Hud.IsModalOpen() then
+			Hud.CloseModal()
 		end
 	end)
 

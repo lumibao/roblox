@@ -11,8 +11,12 @@
 	  * text is never smaller than 12px at 1080p, and buttons are at least 40px.
 ]]
 
+local GuiService = game:GetService("GuiService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local InputMap = require(script.Parent.InputMap)
 
 local UiKit = {}
 
@@ -347,7 +351,11 @@ function UiKit.divider(parent, spec)
 end
 
 function UiKit.tween(instance, properties, duration, style, delay)
-	local info = TweenInfo.new(duration or 0.25, style or Enum.EasingStyle.Quad,
+	local length = duration or 0.25
+	if UiKit.ReducedMotion then
+		length = 0
+	end
+	local info = TweenInfo.new(length, style or Enum.EasingStyle.Quad,
 		Enum.EasingDirection.Out, 0, false, delay or 0)
 	local tween = TweenService:Create(instance, info, properties)
 	tween:Play()
@@ -459,6 +467,189 @@ function UiKit.confirm(screenGui, spec, onConfirm)
 end
 
 -- --------------------------------------------------------------- helpers ----
+
+-- ------------------------------------------------------------- platform ----
+
+--[[
+	Metrics are recomputed on demand (a viewport change or an input change) and
+	never cached across a frame, because a phone can rotate mid-interaction.
+
+	  compact  — a phone, or a narrow window: stack, hide the rail, big targets
+	  regular  — laptop / tablet landscape: the default layout
+	  wide     — 1400px and up: room for a side rail and two columns
+
+	`touch`, `gamepad` and `keyboard` come from the player's real last input
+	type, not from the device class, because a tablet with a controller is a
+	controller player.
+]]
+function UiKit.Metrics()
+	local camera = Workspace.CurrentCamera
+	local viewport = camera and camera.ViewportSize or Vector2.new(1280, 720)
+	local width, height = viewport.X, viewport.Y
+	local mode = InputMap.Mode()
+	local portrait = height > width
+	local compact = width < 760 or (portrait and width < 900)
+	local wide = width >= 1400 and not portrait
+	return {
+		width = width,
+		height = height,
+		viewport = viewport,
+		portrait = portrait,
+		compact = compact,
+		wide = wide,
+		regular = not compact and not wide,
+		mode = mode,
+		touch = mode == "touch",
+		gamepad = mode == "gamepad",
+		keyboard = mode == "keyboard",
+		targetSize = (mode == "touch") and 48 or ((mode == "gamepad") and 44 or 38),
+		margin = compact and 10 or 16,
+		columns = compact and 1 or (wide and 3 or 2),
+	}
+end
+
+-- ScreenGuis must respect notches, punch-holes and TV overscan. DeviceSafeInsets
+-- is what Roblox recommends for interfaces that touch the screen edge.
+function UiKit.ApplyScreenGui(gui)
+	gui.IgnoreGuiInset = false
+	pcall(function()
+		gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+	end)
+	gui.ClipToDeviceSafeArea = true
+	pcall(function()
+		gui.SafeAreaCompatibility = Enum.SafeAreaCompatibility.FullscreenExtension
+	end)
+	return gui
+end
+
+-- Roblox draws this around the gamepad-selected button. A rounded outline in the
+-- accent colour gives controller focus a visible, consistent state without a
+-- single line of manual navigation code.
+function UiKit.SelectionImage(parent)
+	local image = Instance.new("Frame")
+	image.Name = "SelectionRing"
+	image.BackgroundTransparency = 1
+	image.Size = UDim2.fromScale(1, 1)
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = UiKit.Theme.Cyan
+	stroke.Thickness = 2
+	stroke.Transparency = 0
+	stroke.Parent = image
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 12)
+	corner.Parent = image
+	if parent then
+		image.Parent = parent
+	end
+	return image
+end
+
+-- Marks a container as one focus group so the D-pad cannot wander into a panel
+-- that is behind a modal, and sets the navigation ring on its buttons.
+function UiKit.FocusGroup(container)
+	container.SelectionGroup = true
+	for _, child in ipairs(container:GetDescendants()) do
+		if child:IsA("GuiButton") then
+			child.Selectable = true
+			child.SelectionOrder = child.LayoutOrder
+		end
+	end
+	return container
+end
+
+-- Chains a list of buttons so Up/Down (or Left/Right) move predictably instead of
+-- following whatever order the layout happened to create them in.
+function UiKit.ChainFocus(buttons, direction)
+	local property = (direction == "horizontal") and "NextSelectionRight" or "NextSelectionDown"
+	local reverse = (direction == "horizontal") and "NextSelectionLeft" or "NextSelectionUp"
+	for index, button in ipairs(buttons) do
+		local nextButton = buttons[index + 1] or buttons[1]
+		local previous = buttons[index - 1] or buttons[#buttons]
+		button[property] = nextButton
+		button[reverse] = previous
+	end
+	return buttons
+end
+
+-- The little "E" / "X" / "TAP" chip the HUD prints next to hints.
+function UiKit.hintChip(parent, actionId, size)
+	local text = InputMap.Hint(actionId)
+	local chip = UiKit.frame(parent, {
+		name = "Hint_" .. actionId,
+		size = size or UDim2.fromOffset(math.max(28, #tostring(text) * 8 + 14), 22),
+		colour = UiKit.Theme.Navy,
+		stroke = UiKit.Theme.Silver,
+		strokeTransparency = 0.6,
+		radius = UDim.new(0, 6),
+	})
+	UiKit.label(chip, {
+		text = tostring(text),
+		size = UDim2.fromScale(1, 1),
+		font = UiKit.Theme.FontBold,
+		textSize = 11,
+		colour = UiKit.Theme.Silver,
+		align = Enum.TextXAlignment.Center,
+	})
+	return chip
+end
+
+-- A single line of "E work · TAB bag · F2 control center" that rebuilds when the
+-- player picks up a controller. Keyboard players get keys, touch players get tap
+-- words, controller players get face buttons.
+function UiKit.hintBar(parent, actions)
+	local bar = UiKit.frame(parent, {
+		name = "HintBar",
+		size = UDim2.new(0, 0, 0, 26),
+		colour = UiKit.Theme.Ink,
+		transparency = 1,
+		corner = false,
+		layout = { padding = 6, direction = Enum.FillDirection.Horizontal },
+	})
+	local function rebuild()
+		UiKit.clearLayoutChildren(bar)
+		local mode = InputMap.Mode()
+		for _, actionId in ipairs(actions) do
+			local text
+			if mode == "touch" then
+				text = ("%s · %s"):format(InputMap.Hint(actionId), InputMap.Label(actionId))
+			else
+				text = ("%s  %s"):format(InputMap.Hint(actionId), InputMap.Label(actionId))
+			end
+			UiKit.label(bar, {
+				text = text,
+				size = UDim2.fromOffset(math.max(64, #text * 7), 22),
+				textSize = 11,
+				colour = UiKit.Theme.Silver,
+				font = mode == "touch" and UiKit.Theme.FontBold or UiKit.Theme.FontMono,
+			})
+		end
+	end
+	rebuild()
+	InputMap.OnModeChanged(rebuild)
+	return bar, rebuild
+end
+
+-- --------------------------------------------------------- comfort flags ----
+
+-- Settings writes these; every animation in the interface checks them first.
+UiKit.ReducedMotion = false
+UiKit.ScreenShakeEnabled = true
+UiKit.UiScale = 1.0
+
+function UiKit.ApplyComfort(settings)
+	if type(settings) ~= "table" then
+		return
+	end
+	if settings.reducedMotion ~= nil then
+		UiKit.ReducedMotion = settings.reducedMotion == true
+	end
+	if settings.screenShake ~= nil then
+		UiKit.ScreenShakeEnabled = settings.screenShake == true
+	end
+	if type(settings.uiScale) == "number" then
+		UiKit.UiScale = math.clamp(settings.uiScale, 0.8, 1.3)
+	end
+end
 
 function UiKit.clearLayoutChildren(container)
 	for _, child in ipairs(container:GetChildren()) do

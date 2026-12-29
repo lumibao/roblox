@@ -18,7 +18,8 @@ Workspace
 ReplicatedStorage
   Shared/Config.lua               palette, jobs, shift stages, economy, passes, audio, emotes
   Shared/Net.lua                  19 named channels, one RemoteEvent each
-  Modules/UiKit.lua               theme + widgets
+  Modules/InputMap.lua            actions -> keyboard/gamepad/touch, live mode
+  Modules/UiKit.lua               theme, widgets, metrics, safe area, focus
   Modules/AdminPanel.lua          the Control Center
   Remotes/                        AdminAction, ShiftState, HudUpdate, … (created by Net.Init)
 ServerScriptService
@@ -36,14 +37,15 @@ ServerScriptService
     EventService.lua              random + forced events, world attributes
     AdminService.lua              the action dispatch table and the /command parser
     RequestService.lua            gameplay remotes (job, interact, shop, settings, emote)
+    MissionService.lua            daily/weekly mission state and claims
 ServerStorage
   NPCTemplates/CustomerTemplate   cloned by CustomerService, never visible to clients
 StarterPlayer
   StarterPlayerScripts            real class (not a Folder)
     Client.client.lua             boot
-    Controllers/                  Atmosphere, Hud, Interact, Customers, Jobs,
-                                  ShopPanel, Emotes, Journal, Settings, Audio,
-                                  AdminClient
+    Controllers/                  Atmosphere, Hud, Props, Animation, Menu, Interact,
+                                  Customers, Jobs, ShopPanel, Emotes, Journal,
+                                  Missions, Settings, Audio, AdminClient
 StarterGui                        (empty: every screen is built from code)
 Lighting                          night palette, Atmosphere, Bloom, ColorCorrection
 ```
@@ -122,7 +124,7 @@ Center can force, cancel or reset them.
 
 | store | key | contents |
 | --- | --- | --- |
-| `OpenLate_Players_v1` | `player_<userId>` | cash, xp, level, reputation, sales, passes, cosmetics, upgrades, settings, missions |
+| `OpenLate_Players_v1` | `player_<userId>` | cash, xp, level, reputation, sales, passes, cosmetics, upgrades, settings (audio, camera, comfort), story discoveries, per-period mission progress |
 | `OpenLate_Staff_v1` | `roster` | `{ ["<userId>"] = { role, addedAt, addedBy } }` |
 | `OpenLate_Audit_v1` | `log` | ≤400 entries on disk, ≤120 in memory |
 
@@ -134,6 +136,9 @@ to it.
 
 * Client code has never run in a real Roblox client. See `docs/TESTING.md`.
 * Emotes are procedural (floating label + hop), not uploaded animations.
+* `Config.Animations` holds 28 entries (17 player, 11 NPC) with `assetId = 0`:
+  the action labels, marker timings and sound hooks are wired, the authored rig
+  animations are not — see `docs/EXPANSION.md`.
 * Sounds are silent until ids are pasted into `Config.Audio`.
 * The store is one floor; the "Upgrades" system changes rewards, not geometry.
 * The journal (`THE LAST EMPLOYEE`) reads the five story entries from

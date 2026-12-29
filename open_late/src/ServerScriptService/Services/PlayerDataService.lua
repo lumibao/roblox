@@ -50,8 +50,15 @@ local function blankProfile()
 			music = Config.Settings.DefaultMusicVolume,
 			sfx = Config.Settings.DefaultSfxVolume,
 			ambience = Config.Settings.DefaultAmbienceVolume,
+			cameraSensitivity = Config.Settings.DefaultCameraSensitivity,
+			uiScale = Config.Settings.DefaultUiScale,
+			reducedMotion = Config.Settings.DefaultReducedMotion,
+			screenShake = Config.Settings.DefaultScreenShake,
 		},
-		missions = {},        -- [missionId] = count
+		missions = {          -- story discoveries: ["story_<id>"] = 1
+			progress = {},    -- [scope] = { stamp, sales, items, tasks, shifts }
+			claimed = {},     -- ["<scope>:<missionId>"] = stamp it was claimed in
+		},
 		lastSeen = os.time(),
 	}
 end
@@ -64,6 +71,21 @@ local function migrate(profile)
 	for key, value in pairs(base) do
 		if profile[key] == nil or type(profile[key]) ~= type(value) then
 			profile[key] = value
+		end
+	end
+	-- Nested tables need their own pass: a profile saved before the comfort
+	-- options existed has a settings table, just without the new keys.
+	if type(profile.missions) ~= "table" then
+		profile.missions = base.missions
+	else
+		profile.missions.progress = type(profile.missions.progress) == "table" and profile.missions.progress or {}
+		profile.missions.claimed = type(profile.missions.claimed) == "table" and profile.missions.claimed or {}
+	end
+	if type(profile.settings) == "table" then
+		for key, value in pairs(base.settings) do
+			if profile.settings[key] == nil or type(profile.settings[key]) ~= type(value) then
+				profile.settings[key] = value
+			end
 		end
 	end
 	return profile
@@ -143,6 +165,108 @@ function PlayerDataService.Award(player, cash, xp, reputation)
 		profile.level = profile.level + 1
 	end
 	return profile
+end
+
+--[[
+	Mission progress.
+
+	Counters live per scope ("daily" / "weekly") and carry the stamp of the
+	period they belong to. When the period rolls over the counters start again —
+	the server compares stamps, the client never sends one.
+
+	The counters are the ones the game already records: sales, items scanned,
+	tasks completed and shifts finished.
+]]
+local function periodStamp(scope)
+	local now = os.time()
+	if scope == "weekly" then
+		-- ISO-ish week: days since the epoch divided by seven, so the week rolls
+		-- over at the same moment for every server.
+		return "w" .. tostring(math.floor(now / 604800))
+	end
+	return "d" .. tostring(math.floor(now / 86400))
+end
+
+local function scopeBucket(profile, scope)
+	if type(profile.missions) ~= "table" then
+		profile.missions = { progress = {}, claimed = {} }
+	end
+	profile.missions.progress = profile.missions.progress or {}
+	local bucket = profile.missions.progress[scope]
+	local stamp = periodStamp(scope)
+	if type(bucket) ~= "table" or bucket.stamp ~= stamp then
+		bucket = { stamp = stamp, sales = 0, items = 0, tasks = 0, shifts = 0 }
+		profile.missions.progress[scope] = bucket
+	end
+	return bucket
+end
+
+function PlayerDataService.AddProgress(player, counter, amount)
+	local profile = PlayerDataService.Get(player)
+	if not profile then
+		return
+	end
+	for _, scope in ipairs({ "daily", "weekly" }) do
+		local bucket = scopeBucket(profile, scope)
+		bucket[counter] = (bucket[counter] or 0) + (amount or 1)
+	end
+end
+
+function PlayerDataService.MissionState(player)
+	local profile = PlayerDataService.Get(player)
+	if not profile then
+		return nil
+	end
+	local rows = {}
+	for _, scope in ipairs({ "daily", "weekly" }) do
+		local bucket = scopeBucket(profile, scope)
+		profile.missions.claimed = profile.missions.claimed or {}
+		for _, mission in ipairs(Config.Missions) do
+			if mission.scope == scope then
+				local progress = math.min(bucket[mission.counter] or 0, mission.target)
+				local claimKey = scope .. ":" .. mission.id
+				local claimedIn = profile.missions.claimed[claimKey]
+				table.insert(rows, {
+					id = mission.id,
+					scope = scope,
+					label = mission.label,
+					blurb = mission.blurb,
+					progress = progress,
+					target = mission.target,
+					cash = mission.cash,
+					xp = mission.xp,
+					complete = progress >= mission.target,
+					claimed = claimedIn == bucket.stamp,
+					resets = bucket.stamp,
+				})
+			end
+		end
+	end
+	return { missions = rows }
+end
+
+function PlayerDataService.ClaimMission(player, missionId)
+	local profile = PlayerDataService.Get(player)
+	if not profile then
+		return false, "no profile"
+	end
+	for _, mission in ipairs(Config.Missions) do
+		if mission.id == missionId then
+			local bucket = scopeBucket(profile, mission.scope)
+			profile.missions.claimed = profile.missions.claimed or {}
+			local claimKey = mission.scope .. ":" .. mission.id
+			if profile.missions.claimed[claimKey] == bucket.stamp then
+				return false, "already claimed this period"
+			end
+			if (bucket[mission.counter] or 0) < mission.target then
+				return false, "not finished yet"
+			end
+			profile.missions.claimed[claimKey] = bucket.stamp
+			PlayerDataService.Award(player, mission.cash, mission.xp, 0)
+			return true, ("+$%d, +%d XP"):format(mission.cash, mission.xp)
+		end
+	end
+	return false, "unknown mission"
 end
 
 function PlayerDataService.Set(player, key, value)

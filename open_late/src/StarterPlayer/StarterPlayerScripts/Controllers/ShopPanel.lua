@@ -13,6 +13,7 @@ local MarketplaceService = game:GetService("MarketplaceService")
 local UiKit = require(ReplicatedStorage.Modules.UiKit)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
+local InputMap = require(ReplicatedStorage.Modules.InputMap)
 local Hud = require(script.Parent.Hud)
 
 local ShopPanel = {}
@@ -22,13 +23,43 @@ local closeModal
 local tab = "passes"
 local lastData = { passes = nil, upgrades = nil }
 
+-- Each pass gets its own accent so the three cards read as a collection rather
+-- than three copies of the same template.
+local PASS_ACCENTS = {
+	vip = UiKit.Theme.Amber,
+	executive = UiKit.Theme.Cyan,
+	lucky = UiKit.Theme.Purple,
+}
+
 local function renderPasses(data)
+	local header = UiKit.card(body, {
+		name = "CollectionHeader",
+		size = UDim2.new(1, 0, 0, 66),
+		stroke = UiKit.Theme.Amber,
+		strokeTransparency = 0.4,
+	})
+	header.LayoutOrder = -1
+	UiKit.label(header, {
+		text = "THE AFTER HOURS COLLECTION",
+		size = UDim2.new(1, 0, 0, 22),
+		font = UiKit.Theme.FontBold,
+		textSize = UiKit.Theme.Title,
+		colour = UiKit.Theme.Amber,
+	})
+	UiKit.label(header, {
+		text = "Three looks for the late shift. Cosmetic only — nothing here makes a shift easier.",
+		position = UDim2.new(0, 0, 0, 24),
+		size = UDim2.new(1, 0, 0, 18),
+		textSize = UiKit.Theme.Small,
+		colour = UiKit.Theme.Silver,
+	})
 	for index, pass in ipairs(data.passes or {}) do
+		local accent = PASS_ACCENTS[pass.id] or UiKit.Theme.Amber
 		local card = UiKit.card(body, {
 			name = "Pass_" .. pass.id,
-			size = UDim2.new(1, 0, 0, 118),
-			stroke = UiKit.Theme.Amber,
-			strokeTransparency = 0.55,
+			size = UDim2.new(1, 0, 0, 150),
+			stroke = accent,
+			strokeTransparency = 0.45,
 		})
 		card.LayoutOrder = index
 		UiKit.label(card, {
@@ -36,7 +67,7 @@ local function renderPasses(data)
 			size = UDim2.new(1, -120, 0, 20),
 			font = UiKit.Theme.FontBold,
 			textSize = UiKit.Theme.Body,
-			colour = UiKit.Theme.Amber,
+			colour = accent,
 		})
 		UiKit.badge(card, pass.owned and "OWNED" or (pass.purchasable and "AVAILABLE" or "NOT CREATED"),
 			pass.owned and UiKit.Theme.Good or (pass.purchasable and UiKit.Theme.Cyan or UiKit.Theme.Rain),
@@ -48,10 +79,26 @@ local function renderPasses(data)
 			textSize = UiKit.Theme.Small,
 			colour = UiKit.Theme.Silver,
 		})
+		-- Reward preview: the first cosmetic perks as chips, then the rest as
+		-- text, so a player can see what they are buying without reading a list.
+		local preview = UiKit.frame(card, {
+			name = "Preview",
+			size = UDim2.new(1, -120, 0, 24),
+			position = UDim2.new(0, 0, 0, 42),
+			colour = UiKit.Theme.Ink,
+			transparency = 1,
+			corner = false,
+			layout = { padding = 4, direction = Enum.FillDirection.Horizontal },
+		})
+		for perkIndex = 1, math.min(3, #(pass.perks or {})) do
+			local chip = UiKit.badge(preview, pass.perks[perkIndex], accent,
+				UDim2.fromOffset(math.min(160, #(pass.perks[perkIndex]) * 8 + 16), 20))
+			chip.LayoutOrder = perkIndex
+		end
 		UiKit.label(card, {
 			text = table.concat(pass.perks or {}, "  ·  "),
-			position = UDim2.new(0, 0, 0, 40),
-			size = UDim2.new(1, -120, 0, 36),
+			position = UDim2.new(0, 0, 0, 68),
+			size = UDim2.new(1, -120, 0, 40),
 			textSize = 11,
 			colour = UiKit.Theme.Silver,
 			valign = Enum.TextYAlignment.Top,
@@ -59,8 +106,8 @@ local function renderPasses(data)
 		local priceText = pass.purchasable and ("R$ " .. tostring(pass.price)) or "unavailable"
 		local buy = UiKit.button(card, {
 			text = pass.owned and "Owned" or priceText,
-			size = UDim2.new(0, 110, 0, 34),
-			position = UDim2.new(1, -110, 0, 60),
+			size = UDim2.new(0, 110, 0, 36),
+			position = UDim2.new(1, -110, 0, 104),
 			colour = pass.owned and UiKit.Theme.Rain or UiKit.Theme.Cyan,
 			textColour = pass.owned and UiKit.Theme.Silver or UiKit.Theme.Ink,
 			onClick = function()
@@ -177,7 +224,7 @@ end
 
 function ShopPanel.Open()
 	tab = "passes"
-	body, closeModal = Hud.Modal("STORE  ·  PASSES & UPGRADES", 600, 520)
+	body, closeModal = Hud.Modal("THE AFTER HOURS COLLECTION", 600, 560)
 	if not body then
 		return
 	end
@@ -186,7 +233,13 @@ function ShopPanel.Open()
 end
 
 function ShopPanel.Init()
-	Hud.AddAction({ id = "Shop", text = "Shop (B)", order = 20, onClick = ShopPanel.Open })
+	Hud.AddAction({ id = "Shop", text = "Shop", actionId = "shop", order = 20,
+		onClick = ShopPanel.Open })
+	InputMap.OnAction("shop", function()
+		if not Hud.IsModalOpen() then
+			ShopPanel.Open()
+		end
+	end)
 	Net.OnClientEvent("ShopData", function(data)
 		if type(data) ~= "table" then
 			return

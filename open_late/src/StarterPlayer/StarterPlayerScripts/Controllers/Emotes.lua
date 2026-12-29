@@ -16,6 +16,7 @@ local Workspace = game:GetService("Workspace")
 local UiKit = require(ReplicatedStorage.Modules.UiKit)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
+local InputMap = require(ReplicatedStorage.Modules.InputMap)
 local Hud = require(script.Parent.Hud)
 
 local Emotes = {}
@@ -97,7 +98,13 @@ function Emotes.Open()
 end
 
 function Emotes.Init()
-	Hud.AddAction({ id = "Emotes", text = "Emotes (M)", order = 30, onClick = Emotes.Open })
+	Hud.AddAction({ id = "Emotes", text = "Emotes", actionId = "emotes", order = 30,
+		onClick = Emotes.Open })
+	InputMap.OnAction("emotes", function()
+		if not Hud.IsModalOpen() then
+			Emotes.Open()
+		end
+	end)
 	Net.OnClientEvent("Emote", Emotes.Play)
 	return Emotes
 end

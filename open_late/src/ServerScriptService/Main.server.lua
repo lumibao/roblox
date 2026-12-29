@@ -51,6 +51,7 @@ local order = {
 	{ "GamePass", Services.GamePassService },
 	{ "Shift", Services.ShiftService },
 	{ "Economy", Services.EconomyService },
+	{ "Missions", Services.MissionService },
 	{ "Events", Services.EventService },
 	{ "Customers", Services.CustomerService },
 	{ "Admin", Services.AdminService },

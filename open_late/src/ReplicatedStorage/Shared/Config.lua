@@ -223,11 +223,110 @@ Config.AdminModules = {
 	"announce", "staff", "logs", "console",
 }
 
+--[[
+	Animation configuration.
+
+	Every id is ZERO. No animation asset ids are invented anywhere in this
+	project: an entry with `assetId = 0` is played procedurally (or not at all,
+	for the ones that need a real rig), and the client says so once in the output.
+	`markers` are the moments a sound or an object tween should be synchronised
+	with — the scanner beep fires at "scan", not when the button is pressed.
+]]
+Config.Animations = {
+	-- player
+	{ id = "idle", rig = "player", assetId = 0, looped = true, priority = "Idle",
+		label = "Idle", markers = {} },
+	{ id = "walk", rig = "player", assetId = 0, looped = true, priority = "Movement",
+		label = "Walk", markers = { "footstep_left", "footstep_right" } },
+	{ id = "run", rig = "player", assetId = 0, looped = true, priority = "Movement",
+		label = "Run", markers = { "footstep_left", "footstep_right" } },
+	{ id = "carry", rig = "player", assetId = 0, looped = true, priority = "Action",
+		label = "Carrying a box", markers = {} },
+	{ id = "scan", rig = "player", assetId = 0, looped = false, priority = "Action",
+		label = "Scanning", markers = { "scan", "beep" } },
+	{ id = "bag", rig = "player", assetId = 0, looped = false, priority = "Action",
+		label = "Bagging", markers = { "bag" } },
+	{ id = "mop", rig = "player", assetId = 0, looped = true, priority = "Action",
+		label = "Mopping", markers = { "swish" } },
+	{ id = "sweep", rig = "player", assetId = 0, looped = true, priority = "Action",
+		label = "Sweeping", markers = { "swish" } },
+	{ id = "cook", rig = "player", assetId = 0, looped = true, priority = "Action",
+		label = "Preparing food", markers = { "sizzle" } },
+	{ id = "pour", rig = "player", assetId = 0, looped = false, priority = "Action",
+		label = "Pouring coffee", markers = { "pour" } },
+	{ id = "cctv", rig = "player", assetId = 0, looped = true, priority = "Action",
+		label = "Watching cameras", markers = {} },
+	{ id = "fridge", rig = "player", assetId = 0, looped = false, priority = "Action",
+		label = "Opening a fridge", markers = { "door" } },
+	{ id = "pickup", rig = "player", assetId = 0, looped = false, priority = "Action",
+		label = "Picking something up", markers = { "pickup" } },
+	{ id = "look", rig = "player", assetId = 0, looped = false, priority = "Action",
+		label = "Looking around", markers = {} },
+	{ id = "scared", rig = "player", assetId = 0, looped = false, priority = "Action",
+		label = "Reacting", markers = {} },
+	{ id = "celebrate", rig = "player", assetId = 0, looped = false, priority = "Action",
+		label = "Celebrating", markers = { "cheer" } },
+
+	-- NPC
+	{ id = "npc_walk", rig = "npc", assetId = 0, looped = true, priority = "Movement",
+		label = "Walking", markers = { "footstep" } },
+	{ id = "npc_idle", rig = "npc", assetId = 0, looped = true, priority = "Idle",
+		label = "Waiting", markers = {} },
+	{ id = "npc_browse", rig = "npc", assetId = 0, looped = false, priority = "Action",
+		label = "Looking at products", markers = {} },
+	{ id = "npc_pickup", rig = "npc", assetId = 0, looped = false, priority = "Action",
+		label = "Taking an item", markers = { "pickup" } },
+	{ id = "npc_talk", rig = "npc", assetId = 0, looped = false, priority = "Action",
+		label = "Talking", markers = {} },
+	{ id = "npc_pay", rig = "npc", assetId = 0, looped = false, priority = "Action",
+		label = "Paying", markers = { "drawer" } },
+	{ id = "npc_turn", rig = "npc", assetId = 0, looped = false, priority = "Action",
+		label = "Turning", markers = {} },
+	{ id = "npc_suspicious", rig = "npc", assetId = 0, looped = true, priority = "Action",
+		label = "Standing too still", markers = {} },
+}
+
+Config.AnimationById = {}
+for _, animation in ipairs(Config.Animations) do
+	Config.AnimationById[animation.id] = animation
+end
+
+--[[
+	Missions.
+
+	Progress is already recorded by the server (sales, items scanned, shifts
+	worked, tasks). A mission is a goal over those counters plus a reward the
+	server pays. `scope` lets the same definition run daily and weekly: the
+	counter is stored under `<scope>:<id>` and rolls over when the stamp changes.
+]]
+Config.Missions = {
+	{ id = "till_10", scope = "daily", label = "Ten at the till",
+		blurb = "Serve ten customers.", counter = "sales", target = 10, cash = 60, xp = 30 },
+	{ id = "restock_5", scope = "daily", label = "Fill the shelves",
+		blurb = "Restock five times.", counter = "tasks", target = 5, cash = 50, xp = 25 },
+	{ id = "shift_1", scope = "daily", label = "One night, done",
+		blurb = "Finish a shift.", counter = "shifts", target = 1, cash = 80, xp = 40 },
+	{ id = "till_100", scope = "weekly", label = "The regulars know you",
+		blurb = "Serve a hundred customers.", counter = "sales", target = 100, cash = 400, xp = 150 },
+	{ id = "items_250", scope = "weekly", label = "Two hundred and fifty items",
+		blurb = "Scan 250 items.", counter = "items", target = 250, cash = 350, xp = 140 },
+	{ id = "shifts_5", scope = "weekly", label = "Five nights",
+		blurb = "Finish five shifts.", counter = "shifts", target = 5, cash = 500, xp = 200 },
+}
+
 Config.Settings = {
 	DefaultMusicVolume = 0.5,
 	DefaultSfxVolume = 0.7,
 	DefaultAmbienceVolume = 0.6,
+	DefaultCameraSensitivity = 1.0,
+	DefaultUiScale = 1.0,
 	CameraMaxZoom = 30,
+	-- Comfort options. Reduced motion removes the flicker, the camera shake and
+	-- the sliding panel transitions; none of them are ever required to play.
+	DefaultReducedMotion = false,
+	DefaultScreenShake = true,
+	SensitivityRange = { 0.4, 2.0 },
+	UiScaleRange = { 0.8, 1.25 },
 }
 
 function Config.PassById(id)

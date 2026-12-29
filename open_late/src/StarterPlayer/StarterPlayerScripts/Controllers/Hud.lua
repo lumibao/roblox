@@ -15,6 +15,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local UiKit = require(ReplicatedStorage.Modules.UiKit)
+local InputMap = require(ReplicatedStorage.Modules.InputMap)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 
@@ -29,6 +30,7 @@ local cashLabel, levelLabel, xpBar, repLabel, passLabel
 local jobChip, jobChipLabel
 local toastStack, banner, bannerTitle, bannerBody
 local buttonColumn
+local hintBar
 local modalLayer
 
 local state = {
@@ -367,11 +369,35 @@ function Hud.SetJob(jobId)
 	end
 end
 
--- Adds a button to the bottom-right column. `order` keeps the order stable.
+local actionButtons = {}
+
+-- The label is a function of the current input mode: "Jobs (J)" on a keyboard,
+-- "Jobs" plus a face button on a controller, just "Jobs" on a phone.
+local function actionLabel(spec)
+	if not spec.actionId then
+		return spec.text
+	end
+	local mode = InputMap.Mode()
+	if mode == "touch" then
+		return spec.text
+	end
+	return ("%s   %s"):format(spec.text, InputMap.Hint(spec.actionId))
+end
+
+local function refreshActionLabels()
+	for _, entry in ipairs(actionButtons) do
+		if entry.button.Parent then
+			entry.button.Text = actionLabel(entry.spec)
+		end
+	end
+end
+
+-- Adds a button to the bottom-right column. `order` keeps the order stable;
+-- `actionId` ties its label to the platform's real binding.
 function Hud.AddAction(spec)
 	local button = UiKit.button(buttonColumn, {
 		name = "Action_" .. (spec.id or spec.text),
-		text = spec.text,
+		text = actionLabel(spec),
 		size = UDim2.new(1, 0, 0, spec.tall and 44 or 38),
 		textSize = UiKit.Theme.Body,
 		colour = spec.colour or UiKit.Theme.Navy,
@@ -381,6 +407,9 @@ function Hud.AddAction(spec)
 		onClick = spec.onClick,
 	})
 	button.LayoutOrder = spec.order or 0
+	button.Selectable = true
+	button.SelectionOrder = spec.order or 0
+	table.insert(actionButtons, { button = button, spec = spec })
 	return button
 end
 
@@ -444,39 +473,47 @@ function Hud.ApplyResponsive()
 	if not gui then
 		return
 	end
-	local viewport = Workspace.CurrentCamera and Workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
-	local compact = viewport.X < 760
-	UiKit.IsSmallScreen = compact
-	if compact then
-		-- Narrow screens: the two cards stack, the button column narrows, and the
-		-- banner stops being wider than the phone.
-		shiftCard.Size = fixedSize(210, 88)
+	local m = UiKit.Metrics()
+	local margin = m.margin
+	local scale = m.touch and 1.05 or 1
+	if m.compact then
+		shiftCard.Size = fixedSize(206 * scale, 86 * scale)
 		shiftBlurb.TextSize = 11
-		shiftCard.Position = UDim2.new(0, 10, 0, 10)
+		shiftCard.Position = UDim2.new(0, margin, 0, margin)
 		buttonColumn.Size = fixedSize(124, 0)
-		toastStack.Size = fixedSize(200, 0)
-		toastStack.Position = UDim2.new(1, -10, 0.5, 0)
-		banner.Size = UDim2.fromScale(0.92, 0)
-		banner.Size = UDim2.new(0.92, 0, 0, 64)
-		jobChip.Size = fixedSize(150, 38)
+		buttonColumn.Position = UDim2.new(1, -margin, 1, -margin - (m.touch and 26 or 0))
+		toastStack.Size = fixedSize(190, 0)
+		toastStack.Position = UDim2.new(1, -margin, 0.42, 0)
+		banner.Size = UDim2.new(1, -margin * 2, 0, 64)
+		banner.Position = UDim2.new(0.5, 0, 0, margin)
+		jobChip.Size = fixedSize(148, 36)
+		jobChip.Position = UDim2.new(0, margin, 1, -margin)
+		hintBar.Visible = false
 	else
-		shiftCard.Size = fixedSize(268, 96)
+		shiftCard.Size = fixedSize(m.wide and 292 or 268, 96)
 		shiftBlurb.TextSize = UiKit.Theme.Small
-		shiftCard.Position = UDim2.new(0, 14, 0, 14)
-		buttonColumn.Size = fixedSize(150, 0)
+		shiftCard.Position = UDim2.new(0, margin, 0, margin)
+		buttonColumn.Size = fixedSize(m.wide and 168 or 150, 0)
+		buttonColumn.Position = UDim2.new(1, -margin, 1, -margin - 26)
 		toastStack.Size = fixedSize(300, 0)
-		toastStack.Position = UDim2.new(1, -14, 0.5, 0)
-		banner.Size = fixedSize(430, 62)
+		toastStack.Position = UDim2.new(1, -margin, 0.5, 0)
+		banner.Size = fixedSize(m.wide and 520 or 430, 62)
+		banner.Position = UDim2.new(0.5, 0, 0, margin)
 		jobChip.Size = fixedSize(190, 40)
+		jobChip.Position = UDim2.new(0, margin, 1, -margin)
+		hintBar.Visible = true
+		hintBar.Position = UDim2.new(0.5, 0, 1, -margin)
 	end
+	UiKit.IsSmallScreen = m.compact
 end
 
 function Hud.Init()
 	gui = Instance.new("ScreenGui")
 	gui.Name = "OpenLateHUD"
 	gui.ResetOnSpawn = false
-	gui.IgnoreGuiInset = true
 	gui.DisplayOrder = 10
+	UiKit.ApplyScreenGui(gui)
+	gui.SelectionImageObject = UiKit.SelectionImage()
 	gui.Parent = playerGui
 
 	local root = UiKit.frame(gui, {
@@ -503,8 +540,18 @@ function Hud.Init()
 		zindex = 20,
 	})
 
+	-- One hint line, built from the real bindings and rebuilt when the player
+	-- switches from keyboard to controller to touch.
+	hintBar = UiKit.hintBar(root, { "interact", "jobs", "inventory", "shop", "journal", "settings" })
+	hintBar.Position = UDim2.new(0.5, 0, 1, -18)
+	hintBar.AnchorPoint = Vector2.new(0.5, 1)
+
 	Hud.ApplyResponsive()
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(Hud.ApplyResponsive)
+	InputMap.OnModeChanged(function()
+		refreshActionLabels()
+		Hud.ApplyResponsive()
+	end)
 
 	Net.OnClientEvent("ShiftState", Hud.SetShift)
 	Net.OnClientEvent("HudUpdate", function(payload)

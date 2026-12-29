@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local UiKit = require(ReplicatedStorage.Modules.UiKit)
 local Config = require(ReplicatedStorage.Shared.Config)
+local InputMap = require(ReplicatedStorage.Modules.InputMap)
 local Hud = require(script.Parent.Hud)
 
 local Journal = {}
@@ -96,7 +97,13 @@ function Journal.Open()
 end
 
 function Journal.Init()
-	Hud.AddAction({ id = "Journal", text = "Journal (N)", order = 40, onClick = Journal.Open })
+	Hud.AddAction({ id = "Journal", text = "Journal", actionId = "journal", order = 40,
+		onClick = Journal.Open })
+	InputMap.OnAction("journal", function()
+		if not Hud.IsModalOpen() then
+			Journal.Open()
+		end
+	end)
 	Hud.OnProfile(function(profile)
 		if type(profile) == "table" and type(profile.missions) == "table" then
 			missions = profile.missions
