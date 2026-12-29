@@ -414,6 +414,13 @@ action("console", "console.command", function(actor, payload)
 	return runCommand(actor, payload.line)
 end)
 
+-- The chat bridge uses this exact function, so there is one permission path for
+-- commands on both surfaces. `Security.Require` inside `runCommand` is what
+-- decides, never the caller.
+function AdminService.RunCommand(actor, line)
+	return runCommand(actor, line)
+end
+
 -- ------------------------------------------------------------- dispatch ----
 
 function AdminService.StateFor(player)

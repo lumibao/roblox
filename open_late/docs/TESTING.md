@@ -9,10 +9,10 @@ cd open_late
 
 | step | tool | current result |
 | --- | --- | --- |
-| Luau syntax | `tools/tests/lua_syntax.py` (real Lua 5.4 parser) | 38/38 files parse |
+| Luau syntax | `tools/tests/lua_syntax.py` (real Lua 5.4 parser) | 41/41 files parse |
 | Client audit | `tools/tests/client_audit.py` | 37 files, 0 problems |
-| Server rules | `tools/tests/server_tests.py` + `roblox_mock.lua` | **60 passed, 0 failed** |
-| Build | `tools/build_place.py` | 452 instances, 0.57 MB, 38 scripts |
+| Server rules | `tools/tests/server_tests.py` + `roblox_mock.lua` | **63 passed, 0 failed** |
+| Build | `tools/build_place.py` | 459 instances, 0.59 MB, 41 scripts |
 | Place verification | `tools/verify_place.py` | all checks passed |
 
 The syntax check uses a real Lua parser rather than a linter, and the source
@@ -97,7 +97,7 @@ Nothing below has been run. Treat each line as a task, not a claim.
 
 Playtest checklist
 1. **Join and spawn** — you appear in the entrance, HUD draws, no output errors.
-2. **Job select** — pick each of the five jobs; the chip updates.
+2. **Job select** — pick each of the seven jobs; the chip updates.
 3. **Shift** — start a shift; watch all five stages with the clock moving 22:00 →
    06:00; pause/resume; end; results.
 4. **Stations** — walk to each of the 15 station parts and press E: register (with

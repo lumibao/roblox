@@ -18,7 +18,7 @@ nothing would be a review that did not look.
 ## Game design review
 
 The loop is legible: clock in, work a stage, see a report, spend money. The risk
-is that five jobs across twelve minutes is a lot of surface for a solo player, so
+is that seven jobs across twelve minutes is a lot of surface for a solo player, so
 difficulty scales with headcount and no job is mandatory to finish a shift. Open
 question that only a playtest can answer: whether the strange hours arrive too
 late to be noticed by someone who plays one shift.

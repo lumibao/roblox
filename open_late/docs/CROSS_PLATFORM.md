@@ -120,7 +120,7 @@ staff, logs, console), a confirm dialog, and a Game Pass purchase prompt.
 
 Verified here: the layout code compiles, the input map is declared once and used
 everywhere, the server clamps comfort settings (60 tests), the place builds with
-all 34 animated props and 20 touch-capable prompts.
+all 34 animated props and 22 touch-capable prompts.
 
 **Not verified:** none of this has been rendered on a real device or in Studio.
 Emulator and real-device passes are the next step, and `docs/TESTING.md` lists

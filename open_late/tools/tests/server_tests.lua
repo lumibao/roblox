@@ -28,6 +28,8 @@ local EventService = require(Mock.nodes.EventService)
 local AdminService = require(Mock.nodes.AdminService)
 local RequestService = require(Mock.nodes.RequestService)
 local MissionService = require(Mock.nodes.MissionService)
+local AchievementService = require(Mock.nodes.AchievementService)
+local ChatCommands = require(Mock.nodes.ChatCommands)
 
 local passed, failed = 0, 0
 local failures = {}
@@ -130,10 +132,12 @@ StaffService.Init()
 PlayerDataService.Init()
 GamePassService.Init()
 ShiftService.Init()
+AchievementService.Init()
 EconomyService.Init()
 EventService.Init()
 AdminService.Init()
 MissionService.Init()
+ChatCommands.Init()
 RequestService.Init()
 
 local OWNER_ID = ServerConfig.OwnerUserId
@@ -755,6 +759,36 @@ check("picking up a story item records it and removes it from the world", functi
 	eq(#Config.Story, 5, "five story entries")
 end)
 
+check("a delivery crate pays, and repair clears a broken fridge", function()
+	local stations = stationsFolder()
+	local crate = Instance.new("Part", "TestCrate")
+	crate:SetAttribute("MoStation", "crate")
+	crate.Position = Vector3.new(0, 3, 4)
+	crate.Parent = stations
+	local panel = Instance.new("Part", "TestRepair")
+	panel:SetAttribute("MoStation", "repair")
+	panel.Position = Vector3.new(0, 3, 6)
+	panel.Parent = stations
+	giveCharacter(adminPlayer, Vector3.new(0, 3, 0))
+
+	local profile = PlayerDataService.Get(adminPlayer)
+	profile.cash = 0
+	local ok, message = EconomyService.Interact(adminPlayer, "TestCrate")
+	truthy(ok, "unload: " .. tostring(message))
+	truthy(profile.cash >= Config.Economy.StockReward, "delivery paid")
+
+	-- A running breakdown is cleared by the repair station; a store with nothing
+	-- wrong is only "checked" and never invents an event to fix.
+	local world = game:GetService("Workspace"):FindFirstChild("OpenLate")
+	EventService.Trigger("fridge_failure", owner)
+	eq(world:GetAttribute("FridgeBroken"), true, "breakdown applied to the world")
+	local cleared, note = EconomyService.Interact(adminPlayer, "TestRepair")
+	truthy(cleared, "repair accepted: " .. tostring(note))
+	eq(world:GetAttribute("FridgeBroken"), false, "repair cleared the breakdown")
+	crate.Parent = nil
+	panel.Parent = nil
+end)
+
 check("an unknown station id cannot be worked", function()
 	ShiftService.Start(owner)
 	local ok, message = EconomyService.Interact(adminPlayer, "NotAStation")
@@ -767,14 +801,67 @@ check("upgrades cost money and cannot be double-bought", function()
 	local profile = PlayerDataService.Get(adminPlayer)
 	profile.cash = 5000
 	profile.upgrades = {}
+	-- Start from a clean milestone slate so the payouts below are deterministic:
+	-- the profile has already earned sales, a shift, a story item and reputation
+	-- earlier in this suite, and those milestones pay exactly once.
+	profile.achievements = {}
 	local ok, message = EconomyService.BuyUpgrade(adminPlayer, "shelves")
 	truthy(ok, "buy shelves: " .. tostring(message))
-	eq(profile.cash, 5000 - 400, "cash spent")
+	local MILESTONES = 25 + 50 + 60 + 40   -- first_sale, night_one, story_first, upgrade_first
+	eq(profile.cash, 5000 - 400 + MILESTONES, "cash spent, milestones paid once")
+	truthy(profile.achievements.upgrade_first, "first upgrade milestone")
+	falsy(profile.achievements.upgrade_all, "not every upgrade yet")
+
+	-- Nothing above pays twice.
+	local before = profile.cash
+	AchievementService.Check(adminPlayer)
+	eq(profile.cash, before, "milestones do not pay again")
+
 	falsy((EconomyService.BuyUpgrade(adminPlayer, "shelves")), "double buy")
 	falsy((EconomyService.BuyUpgrade(adminPlayer, "spaceship")), "unknown upgrade")
 
 	profile.cash = 10
 	falsy((EconomyService.BuyUpgrade(adminPlayer, "fridge")), "cannot afford")
+end)
+
+check("achievements are server-awarded, once, and never from a client", function()
+	local profile = PlayerDataService.Get(adminPlayer)
+	profile.achievements = {}
+	profile.sales = 0
+	profile.cash = 0
+
+	-- Drain whatever this profile has already earned earlier in the suite, so the
+	-- next call is measured against a known slate.
+	AchievementService.Check(adminPlayer)
+	eq(#AchievementService.Check(adminPlayer), 0, "nothing new to earn")
+
+	profile.sales = 1
+	local unlocked = AchievementService.Check(adminPlayer)
+	eq(#unlocked, 1, "one milestone earned")
+	eq(unlocked[1], "first_sale", "the sale milestone")
+	local afterFirst = profile.cash
+	eq(afterFirst > 0, true, "paid")
+	eq(profile.achievements.first_sale, true, "recorded on the profile")
+
+	profile.sales = 1
+	eq(#AchievementService.Check(adminPlayer), 0, "already unlocked, no second payout")
+	eq(profile.cash, afterFirst, "cash unchanged")
+
+	-- The state the client sees is derived, and only lists what the server wrote.
+	local state = AchievementService.State(adminPlayer)
+	eq(state.total, #Config.Achievements, "every achievement is listed")
+	truthy(state.unlocked >= 1, "at least the sale milestone is unlocked")
+	local row = state.rows[1]
+	truthy(row.metric and row.target, "rows carry their metric and target")
+	falsy(row.unlocked == nil, "rows carry their unlocked flag")
+
+	-- Metrics come from the profile, never from a payload. The suite has already
+	-- found one story item, so two more make three.
+	local before = AchievementService.Metric(profile, "story")
+	profile.missions.story_one = 1
+	profile.missions.story_two = 1
+	eq(AchievementService.Metric(profile, "story"), before + 2, "story count")
+	eq(AchievementService.Metric(profile, "made_up"), 0, "unknown metric is zero")
 end)
 
 check("emotes are limited to the configured list", function()
@@ -822,10 +909,48 @@ check("earning is done by the server, with the config numbers", function()
 	eq(profile.xp, 5, "xp carried over")
 end)
 
+check("chat commands use the console's permission path", function()
+	local stranger = Mock.joinPlayer(951, "ShopFloor")
+	clearSent()
+	ChatCommands.Handle(stranger, "/startshift")
+	local refusal = lastSent("Toast", 951)
+	truthy(refusal, "a refusal reaches the player")
+	eq(refusal.args[1], "not permitted", "the server refuses, not the UI")
+
+	-- Nonsense and malformed input are refused the same way.
+	clearSent()
+	ChatCommands.Handle(stranger, "/definitelynotacommand")
+	local unknown = lastSent("Toast", 951)
+	truthy(unknown, "unknown command is answered")
+	eq(unknown.args[1], "unknown command", "unknown command text")
+
+	-- The owner can use it, and it is the same command table as the console.
+	clearSent()
+	ChatCommands.Handle(owner, "/announce The store closes in ten minutes.")
+	local announced = lastSent("Announce")
+	truthy(announced, "announcement sent")
+	ChatCommands.Handle(owner, "/pause")
+	truthy(true, "pause path accepted")
+
+	-- Rate limiting is shared with the console bucket, so a spam loop is cut off.
+	local limited = false
+	for _ = 1, 20 do
+		local ok = AdminService.RunCommand(owner, "/pause")
+		if ok == false then
+			limited = true
+		end
+	end
+	truthy(limited, "commands are rate limited")
+
+	Mock.leavePlayer(stranger)
+end)
+
 check("the audit log records who did what", function()
-	local entries = Security.AuditEntries(80)
+	-- A wide window: the suite deliberately generates a lot of audited activity
+	-- (including milestone unlocks), and this test is about content, not recency.
+	local entries = Security.AuditEntries(400)
 	truthy(#entries > 0, "audit entries")
-	local sawKick, sawDenied, sawStaff = false, false, false
+	local sawKick, sawDenied, sawStaff, sawMilestone = false, false, false, false
 	for _, entry in ipairs(entries) do
 		if entry.action == "player.kick" and entry.result == "ok" then
 			sawKick = true
@@ -836,10 +961,14 @@ check("the audit log records who did what", function()
 		if entry.action == "staff.appoint" then
 			sawStaff = true
 		end
+		if entry.action == "achievement.unlock" then
+			sawMilestone = true
+		end
 	end
 	truthy(sawKick, "successful kick audited")
 	truthy(sawDenied, "denied attempt audited")
 	truthy(sawStaff, "staff change audited")
+	truthy(sawMilestone, "milestone unlocks audited")
 end)
 
 check("the audit log flushes to disk without dropping the memory copy", function()

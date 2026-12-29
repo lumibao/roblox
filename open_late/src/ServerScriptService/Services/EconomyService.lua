@@ -20,6 +20,7 @@ local Security = require(script.Parent.SecurityService)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 local ShiftService = require(script.Parent.ShiftService)
 local CustomerService = require(script.Parent.CustomerService)
+local AchievementService = require(script.Parent.AchievementService)
 
 local EconomyService = {}
 
@@ -119,6 +120,9 @@ local STATIONS = {
 		label = "Cameras checked" },
 	door = { cooldown = 2.0, label = "Door" },
 	phone = { cooldown = 12.0, label = "Phone" },
+	repair = { cooldown = 9.0, cash = 90, xp = Config.Economy.XpPerTask, label = "Fridge repaired" },
+	crate = { cooldown = 8.0, cash = Config.Economy.StockReward + 10, xp = Config.Economy.XpPerTask,
+		label = "Delivery unloaded" },
 	story = { cooldown = 3.0, label = "Something left behind" },
 }
 
@@ -146,6 +150,9 @@ function EconomyService.Interact(player, stationId)
 		local served, message = serve(player)
 		if served then
 			markWorked(player, stationId)
+			-- Anything that could have moved a lifetime metric is followed by a
+			-- check; it costs a few integer comparisons and never pays twice.
+			AchievementService.Check(player)
 		end
 		return served, message
 	end
@@ -156,6 +163,7 @@ function EconomyService.Interact(player, stationId)
 		part:SetAttribute("MoAnomaly", false)
 		markWorked(player, stationId)
 		award(player, spec.cash, spec.xp, 0, anomaly and "There was someone in aisle four." or spec.label)
+		AchievementService.Check(player)
 		return true, "checked"
 	end
 
@@ -169,7 +177,25 @@ function EconomyService.Interact(player, stationId)
 		end
 		markWorked(player, stationId)
 		part.Parent = nil
+		AchievementService.Check(player)
 		return true, "found"
+	end
+
+	if kind == "repair" then
+		-- Repairing is the only station that changes an event: a working fridge
+		-- cancels a breakdown, and the event service is the one that owns that
+		-- state, so it is asked rather than overruled.
+		markWorked(player, stationId)
+		local cleared = false
+		local ok, EventService = pcall(require, script.Parent.EventService)
+		if ok and EventService then
+			local cancelled = EventService.Cancel("fridge_failure", player)
+			cleared = cancelled == true
+		end
+		award(player, spec.cash or 90, spec.xp or 12, 0,
+			cleared and "Fridge repaired" or "Nothing to repair")
+		AchievementService.Check(player)
+		return true, cleared and "repaired" or "checked"
 	end
 
 	if kind == "phone" then
@@ -181,6 +207,7 @@ function EconomyService.Interact(player, stationId)
 	markWorked(player, stationId)
 	PlayerDataService.AddProgress(player, "tasks", 1)
 	award(player, spec.cash or 0, spec.xp or 0, 0, spec.label)
+	AchievementService.Check(player)
 	return true, "done"
 end
 
@@ -203,6 +230,7 @@ function EconomyService.BuyUpgrade(player, upgradeId)
 			Net.FireClient(player, "Toast", upgrade.label .. " installed.", "reward")
 			Security.Audit(player, "upgrade.buy", nil, "ok",
 				("%s for %d"):format(upgradeId, upgrade.cost))
+			AchievementService.Check(player)
 			return true, "bought"
 		end
 	end

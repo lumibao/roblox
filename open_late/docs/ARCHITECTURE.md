@@ -38,6 +38,8 @@ ServerScriptService
     AdminService.lua              the action dispatch table and the /command parser
     RequestService.lua            gameplay remotes (job, interact, shop, settings, emote)
     MissionService.lua            daily/weekly mission state and claims
+    AchievementService.lua        13 lifetime milestones, server-awarded once
+    ChatCommands.lua              slash commands in chat → AdminService.RunCommand
 ServerStorage
   NPCTemplates/CustomerTemplate   cloned by CustomerService, never visible to clients
 StarterPlayer
@@ -45,9 +47,9 @@ StarterPlayer
     Client.client.lua             boot
     Loading.lua                   boot card; progress driven by real init count
     Controllers/                  Atmosphere, Hud, Props, Animation, Menu, Haunting,
-                                  Inventory, Interact, Customers, Jobs, ShopPanel,
-                                  Emotes, Journal, Missions, Settings, Audio,
-                                  AdminClient
+                                  Inventory, Profile, Interact, Customers, Jobs,
+                                  ShopPanel, Emotes, Journal, Missions, Settings,
+                                  Audio, AdminClient
 StarterGui                        (empty: every screen is built from code)
 Lighting                          night palette, Atmosphere, Bloom, ColorCorrection
 ```

@@ -45,6 +45,6 @@ request, not trusted from an attribute or a payload.
 ## Verification status
 
 * Owner recognition, staff refusal and "only the Owner manages staff" are covered
-  by the mock-server test suite (`60 passed`), including a test that a
+  by the mock-server test suite (`63 passed`), including a test that a
   non-owner cannot appoint, remove or set a role.
 * **Not verified against the live Roblox API** — no account access here.

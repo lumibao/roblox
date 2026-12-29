@@ -49,10 +49,10 @@ never through jumpscares, gore or screen shake that a player cannot switch off.
 | # | Milestone | Status |
 | --- | --- | --- |
 | 1 | Foundation: place build, layout, interaction framework | Implemented · Statically verified |
-| 2 | Playable gameplay: customers, five jobs, shift clock | Implemented · Statically verified · Not runtime-tested |
+| 2 | Playable gameplay: customers, seven jobs, shift clock | Implemented · Statically verified · Not runtime-tested |
 | 3 | Immersion: props, object animation, atmosphere, events | Implemented · Statically verified · Not runtime-tested |
 | 4 | Progression: cash, XP, levels, upgrades, missions, journal | Implemented · Statically verified |
-| 5 | Administration: owner, staff, Control Center, commands, logs | Implemented · Statically verified (60 mock-server tests) |
+| 5 | Administration: owner, staff, Control Center, commands, logs | Implemented · Statically verified (63 mock-server tests) |
 | 6 | Monetization: pass shop, server verification, owned state | Implemented · Statically verified · **blocked**: passes are unpublished (ids 0) |
 | 7 | Cross-platform: input map, responsive layouts, safe areas | Implemented · Statically verified · Not runtime-tested |
 | 8 | Story and expansion: THE LAST EMPLOYEE, secret room, mystery NPCs | Partially implemented: 5 story items, secret room, 5 mystery encounters; no authored cutscenes |
@@ -91,10 +91,10 @@ verified; and `TESTING.md` records those runs with dates.
 ## 8. Current gate results
 
 ```
-lua_syntax      38/38 files parse
-client_audit    38 files audited, 0 problems
-server_tests    60 passed, 0 failed
-build           452 instances / 0.57 MB / 38 scripts / 20 stations / 13 areas
+lua_syntax      41/41 files parse
+client_audit    41 files audited, 0 problems
+server_tests    63 passed, 0 failed
+build           459 instances / 0.59 MB / 41 scripts / 22 stations / 13 areas
 verify          all checks passed (incl. 34 animated props, touch prompts)
 ```
 

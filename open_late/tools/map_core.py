@@ -78,6 +78,8 @@ STATIONS = [
     ("CCTV_1", "cctv", (77.0, 3.0, 50.0), "Check cameras", "Cameras"),
     ("Door_1", "door", (-10.0, 3.0, 40.0), "Open door", "Front door"),
     ("Phone_1", "phone", (77.0, 3.0, 30.0), "Answer phone", "Phone"),
+    ("Crate_1", "crate", (70.0, 3.0, -26.0), "Unload delivery", "Deliveries"),
+    ("Repair_1", "repair", (-44.0, 3.0, 6.0), "Repair fridge", "Fridge panel"),
 ]
 
 STORY_ITEMS = [

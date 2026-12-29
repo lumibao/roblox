@@ -6,14 +6,14 @@
 | --- | --- |
 | Shift length | ~12 minutes of stage time (5 stages: 60 / 240 / 220 / 150 / 45 s, scaled 0.6–1.4× by difficulty) |
 | Stages | Preparation → Normal Hours → Strange Hours → The Last Customer → Shift Results |
-| Jobs | 5: cashier, stocker, cleaner, food attendant, security |
-| Stations | 20 prompts across 13 areas |
+| Jobs | 7: cashier, stocker, cleaner, food attendant, security, deliveries, maintenance |
+| Stations | 22 prompts across 13 areas |
 | Customers | template-driven, 6 archetypes + 5 mystery encounters |
 | Events | 7 random events, weighted, timed, server-owned |
 | Story | THE LAST EMPLOYEE — 5 discoverable items + a secret room |
-| Progression | cash, XP, level, reputation, 5 upgrades, 6 missions, journal |
+| Progression | cash, XP, level, reputation, 5 upgrades, 6 missions, 13 milestones, journal |
 
-## The five jobs
+## The seven jobs
 
 | job | station kind | what the player actually does | failure cost |
 | --- | --- | --- | --- |
@@ -22,6 +22,8 @@
 | Cleaner | `mop` | spills and tracked-in rain on the floor | reputation drops |
 | Food Attendant | `cook` | coffee, noodles, transfer to the counter | food orders time out |
 | Security | `cctv` | watch cameras, log anomalies | anomaly event runs unchecked |
+| Deliveries | `crate` | unload the crates in the stockroom | shelves stay empty |
+| Maintenance | `repair` | repair a broken fridge (clears the event) | breakdown runs its full 80 s |
 
 Jobs are chosen with a picker, not assigned by the server, and a player can
 switch mid-shift. The HUD shows the current job and its next task.
@@ -78,6 +80,17 @@ profile, opens a journal entry and nudges the night's tone. The secret room
 Upgrades: Wider Shelves ($400), Faster Till ($650), New Fridges ($800), Bigger
 Sign ($1200), Better Coffee ($900). All five are permanent, per player, and
 never grant an advantage another player cannot earn.
+
+**Milestones** (13) are lifetime, not per-shift: first sale, fifty sales, five
+hundred scans, one night, ten nights, level 5, level 10, reputation 100, first
+story item, all five, first upgrade, all five upgrades, ten hours worked. Each
+pays cash once, is written to the profile by the server, and is audited.
+
+**Commands** work on two surfaces — the Control Center console and chat — through
+the same function and the same permission table: `/startshift`, `/endshift`,
+`/pause`, `/resume`, `/resetshift`, `/settime`, `/weather`, `/blackout`,
+`/restore`, `/event`, `/spawncustomer`, `/announce`, `/bring`, `/kick`. A
+non-staff player typing one gets `not permitted` and an audit entry.
 
 Missions rotate on fixed periods (daily = one day bucket, weekly = 604800 s
 bucket) and pay once. Counters: `sales`, `items`, `tasks`, `shifts`.

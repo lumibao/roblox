@@ -24,6 +24,7 @@ local order = {
 	"Menu",
 	"Haunting",
 	"Inventory",
+	"Profile",
 	"Interact",
 	"Customers",
 	"Jobs",

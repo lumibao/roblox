@@ -40,6 +40,7 @@ Net.Channels = {
 	"Toast",              -- (text, kind)
 	"Emote",              -- (playerName, emoteId)
 	"MissionState",       -- (state: table)
+	"AchievementState",   -- (state: table)
 }
 
 Net.ClientToServer = {

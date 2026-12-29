@@ -42,6 +42,8 @@ Config.Jobs = {
 	{ id = "cleaner", label = "Cleaner", station = "mop", blurb = "Spills cost reputation." },
 	{ id = "food", label = "Food Attendant", station = "cook", blurb = "The coffee machine is older than you." },
 	{ id = "security", label = "Security", station = "cctv", blurb = "Watch the cameras. Notice what changes." },
+	{ id = "delivery", label = "Deliveries", station = "crate", blurb = "The crates do not unload themselves." },
+	{ id = "maintenance", label = "Maintenance", station = "repair", blurb = "Everything in here is older than you." },
 }
 
 Config.Shift = {
@@ -308,6 +310,48 @@ end
 	server pays. `scope` lets the same definition run daily and weekly: the
 	counter is stored under `<scope>:<id>` and rolls over when the stamp changes.
 ]]
+--[[
+	Achievements.
+
+	Lifetime, not per-shift: `metric` names a value already on the profile (or one
+	derived from it) and `target` is the number that earns the badge. The server
+	checks them after anything that could move a metric, pays once, and records the
+	unlock on the profile. The client only ever sees the result.
+]]
+Config.Achievements = {
+	{ id = "first_sale", label = "First Customer", metric = "sales", target = 1,
+		blurb = "Ring up your first sale.", cash = 25, xp = 10 },
+	{ id = "till_50", label = "Fifty Through the Till", metric = "sales", target = 50,
+		blurb = "Serve fifty customers.", cash = 150, xp = 60 },
+	{ id = "items_500", label = "Five Hundred Scans", metric = "itemsScanned", target = 500,
+		blurb = "Scan five hundred items.", cash = 300, xp = 120 },
+	{ id = "night_one", label = "One Night Done", metric = "shifts", target = 1,
+		blurb = "Finish a shift.", cash = 50, xp = 25 },
+	{ id = "night_ten", label = "The Regular", metric = "shifts", target = 10,
+		blurb = "Finish ten shifts.", cash = 400, xp = 200 },
+	{ id = "level_5", label = "Shift Lead", metric = "level", target = 5,
+		blurb = "Reach level 5.", cash = 200, xp = 0 },
+	{ id = "level_10", label = "Assistant Manager", metric = "level", target = 10,
+		blurb = "Reach level 10.", cash = 500, xp = 0 },
+	{ id = "rep_100", label = "A Clean Store", metric = "reputation", target = 100,
+		blurb = "Reach 100 reputation.", cash = 180, xp = 80 },
+	{ id = "story_first", label = "Something Left Behind", metric = "story", target = 1,
+		blurb = "Find the first thing the last employee left.", cash = 60, xp = 40 },
+	{ id = "story_all", label = "The Last Employee", metric = "story", target = 5,
+		blurb = "Find everything.", cash = 600, xp = 300 },
+	{ id = "upgrade_first", label = "New Fittings", metric = "upgrades", target = 1,
+		blurb = "Install your first upgrade.", cash = 40, xp = 20 },
+	{ id = "upgrade_all", label = "The Whole Store", metric = "upgrades", target = 5,
+		blurb = "Install every upgrade.", cash = 350, xp = 150 },
+	{ id = "veteran", label = "Ten Hours of Night", metric = "secondsWorked", target = 36000,
+		blurb = "Work ten hours of store time.", cash = 450, xp = 250 },
+}
+
+Config.AchievementById = {}
+for _, entry in ipairs(Config.Achievements) do
+	Config.AchievementById[entry.id] = entry
+end
+
 Config.Missions = {
 	{ id = "till_10", scope = "daily", label = "Ten at the till",
 		blurb = "Serve ten customers.", counter = "sales", target = 10, cash = 60, xp = 30 },

@@ -39,6 +39,8 @@ InputMap.Actions = {
 		hint = { keyboard = "M", gamepad = "D↓", touch = "EMOTE" }, label = "Emotes" },
 	missions = { keyboard = Enum.KeyCode.K, gamepad = Enum.KeyCode.ButtonR1,
 		hint = { keyboard = "K", gamepad = "RB", touch = "MISSIONS" }, label = "Missions" },
+	profile = { keyboard = Enum.KeyCode.U, gamepad = Enum.KeyCode.ButtonL1,
+		hint = { keyboard = "U", gamepad = "LB", touch = "PROFILE" }, label = "Profile" },
 	settings = { keyboard = Enum.KeyCode.P, gamepad = Enum.KeyCode.ButtonStart,
 		hint = { keyboard = "P", gamepad = "START", touch = "MENU" }, label = "Settings" },
 	admin = { keyboard = Enum.KeyCode.F2, gamepad = Enum.KeyCode.ButtonSelect,
