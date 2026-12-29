@@ -43,6 +43,9 @@ Color3 = {}
 function Color3.fromRGB(r, g, b)
 	return { R = r / 255, G = g / 255, B = b / 255 }
 end
+function Color3.new(r, g, b)
+	return { R = r, G = g, B = b }
+end
 Vector2 = {}
 function Vector2.new(x, z)
 	return { X = x, Y = 0, Z = z, Magnitude = math.sqrt(x * x + z * z) }

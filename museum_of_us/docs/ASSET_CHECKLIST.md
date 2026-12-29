@@ -51,7 +51,7 @@ These are in the building on purpose. They are not bugs.
 - **Year Two** — needs: One photograph from year two.
 - **Year Three** — needs: One photograph from year three.
 
-## 3. Audio — 13 cues
+## 3. Audio — 29 cues
 
 Roblox audio must be uploaded by the owner of the experience. Paste ids into
 `src/ReplicatedStorage/Shared/Audio.lua`.
@@ -59,18 +59,117 @@ Roblox audio must be uploaded by the owner of the experience. Paste ids into
 | Cue | What it is | Mode | Status |
 | --- | --- | --- | --- |
 | amb_archive | Lower archive room tone | looped | **missing** |
+| amb_city | City air, a tram, three conversations | looped | **missing** |
+| amb_date | Water under a pier, string lights humming | looped | **missing** |
+| amb_fog | Fog: almost nothing, which is the point | looped | **missing** |
+| amb_garden | Night air, water, three hundred insects | looped | **missing** |
+| amb_home | A street with a lawnmower somewhere | looped | **missing** |
+| amb_longarchive | Stone air, one pair of shoes | looped | **missing** |
+| amb_otherworld | A room tone that has never existed | looped | **missing** |
+| amb_park | Rain on leaves, a pond | looped | **missing** |
+| amb_plaza | Grounds air, fountains, footsteps | looped | **missing** |
+| amb_rain | Rain falling on everything | looped | **missing** |
 | amb_rotunda | Rotunda room tone | looped | **missing** |
+| amb_school | Corridor air, a bell far away | looped | **missing** |
+| amb_storm | Heavy rain and a distant rumble | looped | **missing** |
 | amb_vestibule | Entrance hall air | looped | **missing** |
 | amb_year1 | Year One room tone | looped | **missing** |
 | amb_year2 | Year Two room tone | looped | **missing** |
 | amb_year3 | Year Three room tone | looped | **missing** |
 | music_finale | Finale theme | one shot | **missing** |
+| music_garden | The garden theme | one shot | **missing** |
 | music_intro | Opening theme | one shot | **missing** |
 | music_wing | Wing arrival theme | one shot | **missing** |
+| sfx_discover | A memory object answering | one shot | **missing** |
 | sfx_frame | Frame opening | one shot | **missing** |
 | sfx_letter | Letter unfolding | one shot | **missing** |
 | sfx_lid | Stone lid | one shot | **missing** |
+| sfx_secret | A hidden place noticing you | one shot | **missing** |
 | sfx_star | Brass star collected | one shot | **missing** |
+| sfx_weather | Weather turning over | one shot | **missing** |
+
+## 3b. The open world — 9 districts, 35 memory objects
+
+Each of these is an object standing in the world. Fill `photo` or `voice` for
+its key in `Media.World` (same file as the photographs above) and it stops
+saying AWAITING PHOTOGRAPH the next time you build.
+
+| Key | District | Memory | The object | Photo |
+| --- | --- | --- | --- | --- |
+| w_plaza_1 | plaza | The Way In | a small frame on a plinth | **missing** |
+| w_plaza_2 | plaza | The Fountain | a frame beside the fountain | **missing** |
+| w_plaza_3 | plaza | The Long Approach | a frame on the axis | **missing** |
+| w_school_1 | school | The Gate | a frame by the school gate | **missing** |
+| w_school_2 | school | The Lockers | a frame under the covered walkway | **missing** |
+| w_school_3 | school | The Court | a frame by the basketball court | **missing** |
+| w_school_4 | school | The Bleachers | a frame below the bleachers | **missing** |
+| w_home_1 | residential | The Porch Light | a frame on the first porch | **missing** |
+| w_home_2 | residential | The Playground | a frame by the swings | **missing** |
+| w_home_3 | residential | The Community Garden | a frame between the beds | **missing** |
+| w_home_4 | residential | The Street | a frame on the pavement | **missing** |
+| w_city_1 | city | The Square | a frame at the fountain | **missing** |
+| w_city_2 | city | The Corner Table | a frame outside the cafe | **missing** |
+| w_city_3 | city | The Cinema | a frame under the marquee | **missing** |
+| w_city_4 | city | The Trams | a frame by the rails | **missing** |
+| w_city_5 | city | The Flowers | a frame at the stall | **missing** |
+| w_date_1 | firstdate | The Table | a frame in the courtyard | **missing** |
+| w_date_2 | firstdate | The Bench | a frame facing the water | **missing** |
+| w_date_3 | firstdate | The End of the Pier | a frame at the pier's end | **missing** |
+| w_park_1 | rainypark | The Shelter | a frame under the shelter | **missing** |
+| w_park_2 | rainypark | The Pond | a frame at the pond edge | **missing** |
+| w_park_3 | rainypark | The Gazebo | a frame inside the gazebo | **missing** |
+| w_park_4 | rainypark | The Swings | a frame by the playground | **missing** |
+| w_archive_1 | archive | The First Year | a frame in the colonnade | **missing** |
+| w_archive_2 | archive | The Second Year | a frame in the colonnade | **missing** |
+| w_archive_3 | archive | The Third Year | a frame in the colonnade | **missing** |
+| w_archive_4 | archive | The Months That Waited | a frame at the far end | **missing** |
+| w_fantasy_1 | fantasy | The Gate of Years | a frame at the gate | **missing** |
+| w_fantasy_2 | fantasy | The Wishing Well | a frame at the well | **missing** |
+| w_fantasy_3 | fantasy | The Crystal Grove | a frame among the crystals | **missing** |
+| w_fantasy_4 | fantasy | The Terrace | a frame on the terrace | **missing** |
+| w_fantasy_5 | fantasy | The Maze | a frame in the hedge maze | **missing** |
+| w_garden_1 | garden | The Lanterns | a frame among the lanterns | **missing** |
+| w_garden_2 | garden | The Reflecting Pool | a frame at the pool | **missing** |
+| w_garden_3 | garden | The Letter | a frame at the lectern | **missing** |
+
+### Districts
+
+| Id | Name | What it is | Objects |
+| --- | --- | --- | --- |
+| plaza | Museum Grounds | The forecourt, the fountains, and the way in. | 3 |
+| school | The School District | Corridors, a yard, and a bell nobody rings any more. | 4 |
+| residential | The Neighbourhood | Porch lights, hedges, and a street that knows your footsteps. | 4 |
+| city | The City | Trams, neon, and one table that is always free. | 5 |
+| firstdate | Where It Started | One restaurant, one bench, one pier, one evening. | 3 |
+| rainypark | The Rainy Park | Puddles, a pond, and a shelter that has heard everything. | 4 |
+| archive | The Long Archive | A colonnade of years, kept cool and quiet. | 4 |
+| fantasy | The Other World | Crystal, a wishing well, and a terrace above the fog. | 5 |
+| garden | The Final Garden | Twenty-eight lanterns, one letter, and a night sky that waits. | 3 |
+
+### Hidden places
+
+- **Behind the Bleachers** in `school` — A gap of about a metre, and a whole other school inside it.
+- **Under the Pier** in `firstdate` — The water sounds completely different from underneath.
+- **The End of the Maze** in `fantasy` — The hedge opens on nothing at all, which is the reward.
+- **Behind the Colonnade** in `archive` — A service gap between the piers. Cool air, and the sound of your own steps.
+- **Under the Willows** in `rainypark` — The branches hang low enough to make a room, and the ground is dry underneath.
+- **Beyond the Arches** in `garden` — Past the last arch the lanterns stop, and the sky does the lighting.
+
+### People
+
+| Who | Where | Lines |
+| --- | --- | --- |
+| The Archivist | the long archive | 3 |
+| The Busker | the square | 3 |
+| The Caretaker | the school walkway | 3 |
+| The Florist | the flower stall | 3 |
+| The Groundskeeper | the park | 3 |
+| The Guide | the museum door | 4 |
+| The Keeper | the other world | 3 |
+| The Neighbour | the street | 3 |
+| The Postman | the street | 3 |
+| A Student | the yard | 3 |
+| The Waiter | the first table | 3 |
 
 ## 4. Text that is still a template
 
@@ -107,6 +206,44 @@ be shorter, stranger and much better.
 - **Distance That Was Only a Schedule** (`ar_03`) — Replace with the real logistics — the months when schedule, not feeling, was the problem.
 - **What We Learned to Say Instead** (`ar_04`) — Add the real phrase. The one you both actually use.
 
+### Open-world text
+
+- **The Way In** (`w_plaza_1`) — A photograph of the two of you arriving somewhere — any doorway will do.
+- **The Fountain** (`w_plaza_2`) — A photograph taken next to running water, or the story of one you both remember.
+- **The Long Approach** (`w_plaza_3`) — Whatever the two of you were doing the first time you went somewhere together on purpose.
+- **The Gate** (`w_school_1`) — A school photograph, a uniform, an ID, or a memory of a corridor.
+- **The Lockers** (`w_school_2`) — Something from that era you are willing to show: a notebook, a note, a photograph.
+- **The Court** (`w_school_3`) — A photograph of a game, a practice, or a day you were made to run.
+- **The Bleachers** (`w_school_4`) — The story of who you sat with, and what you were actually watching.
+- **The Porch Light** (`w_home_1`) — A photograph of a house, a street, or a window at night.
+- **The Playground** (`w_home_2`) — A photograph from any playground, at any age.
+- **The Community Garden** (`w_home_3`) — Something grown, given, or carried home in a pot.
+- **The Street** (`w_home_4`) — The route you know by heart, and one photograph taken on it.
+- **The Square** (`w_city_1`) — A photograph of a city, a trip, a day that ran later than planned.
+- **The Corner Table** (`w_city_2`) — A photograph at a table, or the receipt you both remember.
+- **The Cinema** (`w_city_3`) — The film you saw, or the ticket, or the argument about the ending.
+- **The Trams** (`w_city_4`) — A ride you both remember, and where it was going.
+- **The Flowers** (`w_city_5`) — The photograph of the flowers, or the reason for them.
+- **The Table** (`w_date_1`) — Any photograph of that evening, or the shape of the place you actually went.
+- **The Bench** (`w_date_2`) — What you talked about when nobody was performing any more.
+- **The End of the Pier** (`w_date_3`) — A photograph of the water, the sky, or the two of you not looking at the camera.
+- **The Shelter** (`w_park_1`) — A photograph taken during rain, or the story of one you got caught in.
+- **The Pond** (`w_park_2`) — A quiet afternoon, and what you did with it.
+- **The Gazebo** (`w_park_3`) — A photograph from under a roof that was not yours.
+- **The Swings** (`w_park_4`) — Who was there, and what was said when one of you went higher than the other.
+- **The First Year** (`w_archive_1`) — The photograph from year one that you would put on a wall.
+- **The Second Year** (`w_archive_2`) — One ordinary-week photograph: a room, a meal, a bad haircut, anything real.
+- **The Third Year** (`w_archive_3`) — The most recent photograph you both like, imperfect included.
+- **The Months That Waited** (`w_archive_4`) — The thing you are proudest of getting through, said plainly.
+- **The Gate of Years** (`w_fantasy_1`) — The private joke, the nickname, the universe only the two of you built.
+- **The Wishing Well** (`w_fantasy_2`) — The wish, or the promise of one.
+- **The Crystal Grove** (`w_fantasy_3`) — Whatever your version of this place is: a game, a book, a film, a night that felt invented.
+- **The Terrace** (`w_fantasy_4`) — A view you shared, and who pointed at what first.
+- **The Maze** (`w_fantasy_5`) — A time you were lost together and did not mind.
+- **The Lanterns** (`w_garden_1`) — Nothing. This one is complete when the lanterns are lit.
+- **The Reflecting Pool** (`w_garden_2`) — The photograph you would want reflected back at you.
+- **The Letter** (`w_garden_3`) — Nothing. The letter is in Letter.lua, waiting for your real words.
+
 ## 5. Before you give it to her
 
 | Check | How | Status |
@@ -120,6 +257,12 @@ be shorter, stranger and much better.
 | Collect all twelve stars | they hide in obvious-but-untouched places | not done yet |
 | Finish all 28 exhibits | lid lifts, film plays, line appears, letter opens | not done yet |
 | Read the letter | paragraph by paragraph, close only at the end | not done yet |
-| Mobile test | Studio → Test → Device, thumb reach on prompts | not done yet |
+| Walk all nine districts | roads, trails, the river bridge, both museum flanks | not done yet |
+| Cross the garden bridge | the only way over the river; check the railings | not done yet |
+| Read the garden letter | finale film, letter panel, lanterns lit behind you | not done yet |
+| Test the sky | wait for a rain preset; check the night lights come on | not done yet |
+| Call the companion | H, then G to hold hands, Y to hug, K to sit | not done yet |
+| Check streaming | fly from the plaza to the garden and watch nothing pop in late | not done yet |
+| Mobile test | Studio → Test → Device, thumb reach on prompts, journal layout | not done yet |
 | Replace the letter | `src/ReplicatedStorage/Shared/Letter.lua` | **not done** |
 | Publish | Game Settings → Permissions: private, or Friends only | not done yet |

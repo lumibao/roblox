@@ -19,6 +19,17 @@ Net.Channels = {
 	"FinaleStage",    -- server -> client : stage name
 	"Toast",          -- server -> client : text
 	"RequestState",   -- client -> server : (refresh)
+
+	-- the open world
+	"WorldState",     -- server -> client : discoveries, districts, secrets, quests
+	"Discover",       -- client -> server : memory key
+	"VisitDistrict",  -- client -> server : district id
+	"FindSecret",     -- client -> server : secret id
+	"TalkNpc",        -- client -> server : npc id (asks for the next line)
+	"NpcLine",        -- server -> client : npc id, line, index, total
+	"WorldClock",     -- server -> client : hour, weather key
+	"QuestDone",      -- server -> client : quest id
+	"GardenRead",     -- client -> server : the garden letter was read
 }
 
 function Net.Server()

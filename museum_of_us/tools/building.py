@@ -833,7 +833,9 @@ def build_details(df, museum):
 
 
 def build_all(df, ws):
-    museum = df.folder(ws, "Museum")
+    # a Model, not a Folder, so the whole building can be marked Persistent and
+    # survive instance streaming: the museum must never pop in around you
+    museum = df.model(ws, "Museum", attrs={"MoPersistent": True})
     build_vestibule(df, museum)
     rotunda = build_rotunda(df, museum)
     build_gallery(df, museum, "year1", "x", -1, "YEAR ONE  ·  2024 — 2025", AMBER,

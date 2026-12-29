@@ -236,7 +236,6 @@ local function build()
 	})
 	photoArea:SetAttribute("Pending", true)
 
-	backdrop.InputBegan = nil
 	return screen
 end
 

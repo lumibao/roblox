@@ -1,12 +1,33 @@
 # MEDIA AND AUDIO
 
-How to put real photographs, a clip, and your own music into the building.
+How to put real photographs, a clip, your own voice, and your own music into the
+building and into the world outside it.
 
 Everything here is a *slot*. A slot with nothing in it says so — in the frame, in
 the reader, and in the catalogue — so you can add material in any order and the
 museum never lies about what it holds.
 
 ---
+
+## 0. Two kinds of slot
+
+There are now **63 photograph slots**: the museum's 28 frames, and 35 outside.
+
+| Where | Lives in | Shows up as | Checked by |
+| --- | --- | --- | --- |
+| Museum frames | `Media.<key>` (28 entries) | `Frame_<n>_Photo`, the reader, the catalogue | `verify_place.py` |
+| World objects | `Media.World.<key>` (35 entries) | the object's frame, its card, its journal entry | `verify_place.py` |
+| Voice notes | `Media.World.<key>.voice` | plays on first discovery only | `verify_place.py` |
+
+The 35 world keys follow the districts:
+
+`w_plaza_1..3`, `w_school_1..4`, `w_home_1..4`, `w_city_1..5`,
+`w_date_1..3`, `w_park_1..4`, `w_archive_1..4`, `w_fantasy_1..5`,
+`w_garden_1..3`.
+
+Every one is empty. That is the point: a frame with nothing in it says
+`AWAITING PHOTOGRAPH` in brass letters, on a plinth, in the world, which is a
+sentence you can answer, rather than a fake photograph of somebody else's life.
 
 ## 1. Photographs
 

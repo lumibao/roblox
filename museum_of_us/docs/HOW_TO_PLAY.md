@@ -17,6 +17,37 @@ walk in:
 - **The doors are already open.** Nothing in this museum is locked, gated, or
   timed. You cannot get this wrong.
 
+## Outside
+
+The front doors open onto the museum grounds: two reflecting pools, a fountain,
+statues, a kiosk, and four gates. Everything you can see from the steps is
+somewhere you can walk to.
+
+| Gate | What is out there |
+| --- | --- |
+| West | The school district, then the long archive past the museum's west wall |
+| East | The neighbourhood, and the path north to the other world |
+| South | The city: shops, a café, a cinema, a tram line |
+| North | The garden, across the river, over one stone bridge |
+
+There is no order. The city leads west to where it started and east to the rainy
+park; the archive and the other world both lead north; the garden is at the end of
+the only bridge and there is no other way to it.
+
+### Things to find outside
+
+- **35 memory objects** — small brass stands with empty frames, one per district
+  cluster. `E` reads one; it marks itself found and remembers you.
+- **11 people** — a guide, a caretaker, a student, a neighbour, a postman, a
+  florist, a busker, a waiter, a groundskeeper, an archivist, a keeper. `E` talks.
+- **6 hidden places** — not marked on anything. The school bleachers, the end of
+  the pier, the middle of the maze, a shelf in the archive, under the willows, and
+  the garden itself.
+- **4 optional jobs** — walk all nine districts, read all 28 exhibits, find the
+  twelve stars, find all 35 objects. The journal (`J`) counts them.
+- **The sky** — a 40-minute day, six weathers, street lights at dusk, rain that
+  follows you and clouds that move.
+
 ## The building
 
 From the rotunda there are three ways out and one way down:
@@ -38,6 +69,11 @@ are close — that is the museum being quiet, not a puzzle.
 | Read an exhibit | `E` on a lit frame | tap the prompt |
 | Next / previous in the wing | `→` / `←` | buttons in the reader |
 | Close the reader | `E` or `Esc` | CLOSE |
+| Open the journal | `J` | JOURNAL button |
+| Call / dismiss your companion | `H` | not available on touch |
+| Hold hands | `G` (with her beside you) | not available on touch |
+| Hug | `Y` | not available on touch |
+| Sit together | `K` | not available on touch |
 | Catalogue (progress, replay, stars) | `TAB` | the counter, top right |
 | Skip a film | `SPACE` | the SKIP button |
 | Take a brass star | `E` | tap |

@@ -14,11 +14,13 @@ import sys
 
 from rbxlx_core import DomFactory, Node, cf_euler
 import building
+import world as openworld
 from museum_core import deg
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
 OUT = ROOT / "MuseumOfUs.rbxlx"
+WORLD_MAP = ROOT / "assets" / "world_map.json"
 
 SERVICE_ORDER = ["ReplicatedFirst", "ReplicatedStorage", "ServerScriptService",
                  "ServerStorage", "StarterGui", "StarterPack", "StarterPlayer",
@@ -99,7 +101,13 @@ def build_lighting(df):
 def build_workspace(df):
     ws = Node("Workspace", df.next_ref())
     ws.props.append(df.xml_str("Name", "Workspace"))
-    ws.props.append(df.xml_bool("StreamingEnabled", False))
+    # Instance streaming on: the world is large and the player only ever needs
+    # the part of it they can see. The museum is streamed Persistently (set below)
+    # because a building that pops in around you breaks the whole illusion.
+    ws.props.append(df.xml_bool("StreamingEnabled", True))
+    ws.props.append(df.xml_float("StreamingPauseMode", 0))
+    ws.props.append(df.xml_float("StreamingMinRadius", 512.0))
+    ws.props.append(df.xml_float("StreamingTargetRadius", 1024.0))
     ws.props.append(df.xml_float("Gravity", 180.0))
     terrain = Node("Terrain", df.next_ref())
     terrain.props.append(df.xml_str("Name", "Terrain"))
@@ -148,6 +156,10 @@ def build():
     df = DomFactory()
     ws = build_workspace(df)
     museum = building.build_all(df, ws)
+    # ModelStreamingMode 2 = Persistent: always present on every client
+    museum.props.append(df.xml_token("ModelStreamingMode", 2))
+    world_root, manifest = openworld.build_world(df, ws)
+    openworld.write_manifest(manifest, WORLD_MAP)
     lighting = build_lighting(df)
 
     services = {"Workspace": ws}
@@ -181,6 +193,9 @@ def build():
     print("  instances : {:,}".format(df.total_instances))
     print("  size      : {:.2f} MB".format(size_mb))
     print("  scripts   : {} source files embedded".format(len(embedded)))
+    print("  world     : {} districts, {} memories, {} connectors".format(
+        len(manifest["districts"]), manifest["memory_count"],
+        len(manifest["connectors"])))
     return 0
 
 

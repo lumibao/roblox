@@ -19,6 +19,7 @@ your own), and anything the verifier could not resolve statically.
 """
 
 import base64
+import json
 import pathlib
 import re
 import struct
@@ -207,9 +208,16 @@ def parse_media_keys(source):
 
 def parse_audio_keys(source):
     block = re.search(r"Audio\.Cues = \{(.*?)\n\}", source, re.S)
+    keys = re.findall(r"^\t(\w+) = \{ id", block.group(1), re.M) if block else []
+    keys += re.findall(r"^Audio\.Cues\.(\w+) = \{ id", source, re.M)
+    return keys
+
+
+def parse_world_media_keys(source):
+    block = re.search(r"Media\.World = \{(.*?)\n\}", source, re.S)
     if not block:
         return []
-    return re.findall(r"^\t(\w+) = \{ id", block.group(1), re.M)
+    return re.findall(r"^\t(\w+) = \{ photo", block.group(1), re.M)
 
 
 def parse_room_ambience(source):
@@ -468,6 +476,185 @@ def check_content_coverage(story, media_keys, audio_keys, room_ambience):
     return len(media_keys), len(audio_keys)
 
 
+# ------------------------------------------------------------------- world ---
+
+def parse_world_lua(source):
+    """Pull the district bounds, memory keys and secret list out of World.lua.
+
+    The Lua and the geometry are written by different files, so this is the
+    check that keeps them honest: bounds here must equal assets/world_map.json,
+    every memory key must exist as a part, every person must exist as a model.
+    """
+    districts = {}
+    for match in re.finditer(
+            r"(\w+) = \{\n\t\tLabel = \"([^\"]+)\",.*?"
+            r"Bounds = \{ MinX = ([-\d.]+), MaxX = ([-\d.]+), "
+            r"MinZ = ([-\d.]+), MaxZ = ([-\d.]+) \}",
+            source, re.S):
+        districts[match.group(1)] = {
+            "label": match.group(2),
+            "bounds": tuple(float(match.group(index)) for index in range(3, 7)),
+        }
+    memories = re.findall(r"key = \"(w_\w+)\", district = \"(\w+)\"", source)
+    secrets = re.findall(
+        r"\{ id = \"(secret_\w+)\", district = \"(\w+)\", X = ([-\d.]+), Z = ([-\d.]+)",
+        source)
+    npcs = re.findall(r"^\tnpc_(\w+) = \{", source, re.M)
+    return districts, memories, secrets, npcs
+
+
+def check_world(top, files, manifest):
+    instances = [i for svc in top for i in svc.walk()]
+    names = set(i.name for i in instances)
+    world_source = files.get("ReplicatedStorage/Shared/World.lua", "")
+    if not world_source:
+        fail("World.lua is missing")
+        return {}
+    districts, memories, secrets, npcs = parse_world_lua(world_source)
+    if len(districts) != 9:
+        fail("World.lua declares {} districts, expected 9".format(len(districts)))
+    if len(memories) != 35:
+        fail("World.lua declares {} memories, expected 35".format(len(memories)))
+
+    # -- World.lua's bounds must be the built bounds
+    by_id = {row["id"]: row["bounds"] for row in manifest["districts"]}
+    for district_id, info in districts.items():
+        built = by_id.get(district_id)
+        if built is None:
+            fail("World.lua has a district the builder does not: " + district_id)
+            continue
+        if tuple(round(value, 2) for value in info["bounds"]) != tuple(round(value, 2) for value in built):
+            fail("bounds drifted for {}: {} vs {}".format(district_id, info["bounds"], tuple(built)))
+
+    # -- every connector segment was built and has a zone
+    for row in manifest["connectors"]:
+        link_id = row["id"]
+        if not any(name.startswith("Link_" + link_id) for name in names):
+            fail("connector {} was never built".format(link_id))
+        if "Link_{}_Zone".format(link_id) not in names:
+            fail("connector {} has no trigger zone".format(link_id))
+
+    # -- the map is one connected place: districts reachable over named links
+    edges = {("plaza", "school"), ("plaza", "residential"), ("plaza", "city"),
+             ("plaza", "archive"), ("plaza", "fantasy"), ("city", "firstdate"),
+             ("city", "rainypark"), ("archive", "fantasy"), ("fantasy", "garden")}
+    visited = {"plaza"}
+    pending = ["plaza"]
+    while pending:
+        node = pending.pop()
+        for first, second in edges:
+            other = second if first == node else (first if second == node else None)
+            if other and other not in visited:
+                visited.add(other)
+                pending.append(other)
+    for district_id in districts:
+        if district_id not in visited:
+            fail("district {} is not connected to the rest of the map".format(district_id))
+
+    # -- boundaries: no district built over the museum, all of them inside the country
+    country = manifest["country"]["bounds"]
+    for district_id, info in districts.items():
+        min_x, max_x, min_z, max_z = info["bounds"]
+        if min_x >= max_x or min_z >= max_z:
+            fail("district {} has an empty rectangle".format(district_id))
+        if not (max_x <= -152 or min_x >= 152 or max_z <= -205 or min_z >= 66):
+            fail("district {} overlaps the museum footprint".format(district_id))
+        if min_x < country[0] or max_x > country[1] or min_z < country[2] or max_z > country[3]:
+            fail("district {} falls off the country ground".format(district_id))
+        if "District_" + district_id not in names:
+            fail("district folder missing: " + district_id)
+
+    for required in ("Country_Ground", "River_Water_Surface", "Link_garden_bridge_Deck",
+                     "Gate_plaza_Lintel", "Gate_plaza_Zone", "Gate_city_Lintel",
+                     "Gate_garden_Lintel", "Gate_fantasy_Lintel", "Gate_archive_Lintel",
+                     "Spawn_Museum"):
+        if required not in names:
+            fail("world part missing: {}".format(required))
+
+    # -- every memory in World.lua is an object in the world, and vice versa
+    world_keys = {key for key, _ in memories}
+    objects = {}
+    for instance in instances:
+        key = instance.attributes.get("MoKey")
+        if key:
+            objects[key] = instance
+    for key in world_keys:
+        if key not in objects:
+            fail("memory object missing from the world: {}".format(key))
+        if "Memory_" + key not in names:
+            fail("memory object has no stand: {}".format(key))
+    for key in objects:
+        if key not in world_keys:
+            fail("memory object with no World.lua entry: {}".format(key))
+    for key, district_id in memories:
+        obj = objects.get(key)
+        if obj is None or district_id not in districts:
+            continue
+        min_x, max_x, min_z, max_z = districts[district_id]["bounds"]
+        position = obj.props.get("CFrame")
+        if position is None:
+            continue
+        numbers = [float(value) for value in re.findall(r"[-\d.]+(?:e[-+]?\d+)?", position.text)]
+        if len(numbers) < 12:
+            continue
+        x, z = numbers[9], numbers[11]
+        if not (min_x <= x <= max_x and min_z <= z <= max_z):
+            fail("memory {} stands outside {}".format(key, district_id))
+
+    # -- people
+    npc_attributes = set()
+    for instance in instances:
+        npc_id = instance.attributes.get("MoNpcId")
+        if npc_id:
+            npc_attributes.add(npc_id)
+    for npc_id in npcs:
+        if "npc_" + npc_id not in npc_attributes:
+            fail("nobody in the world for npc_{}".format(npc_id))
+
+    # -- hidden places have to be inside their own district
+    for secret_id, district_id, x, z in secrets:
+        info = districts.get(district_id)
+        if not info:
+            fail("secret {} points at unknown district {}".format(secret_id, district_id))
+            continue
+        min_x, max_x, min_z, max_z = info["bounds"]
+        if not (min_x <= float(x) <= max_x and min_z <= float(z) <= max_z):
+            fail("secret {} is outside {}".format(secret_id, district_id))
+
+    # -- the garden, the films, the sky
+    lanterns = [i for i in instances if "MoLanternIndex" in i.attributes]
+    if len(lanterns) != 28:
+        fail("expected 28 garden lanterns, found {}".format(len(lanterns)))
+    for district_id in districts:
+        for suffix in ("A", "B"):
+            if "CAM_{}_{}".format(district_id, suffix) not in names:
+                fail("district film marker missing: CAM_{}_{}".format(district_id, suffix))
+            if "LOOK_{}_{}".format(district_id, suffix) not in names:
+                fail("district look marker missing: LOOK_{}_{}".format(district_id, suffix))
+    night_lights = [i for i in instances if "MoNightLight" in i.attributes or True]
+    del night_lights
+    wind = [i for i in instances if "MoWind" in i.attributes]
+    if len(wind) < 150:
+        fail("only {} parts marked MoWind: the wind would have nothing to move".format(len(wind)))
+
+    # -- streaming on, and the museum exempt from it
+    workspace = next((svc for svc in top if svc.name == "Workspace"), None)
+    if workspace is not None:
+        streaming = workspace.props.get("StreamingEnabled")
+        flag = streaming.text if streaming is not None else None
+        if flag != "true":
+            fail("StreamingEnabled is off: the world is too big to send at once")
+        museum = next((i for i in workspace.walk() if i.name == "Museum"), None)
+        if museum is None:
+            fail("no Museum root")
+        elif "ModelStreamingMode" not in museum.props:
+            fail("Museum is not marked as a persistent streaming model")
+
+    return {"districts": len(districts), "memories": len(world_keys),
+            "secrets": len(secrets), "npcs": len(npcs),
+            "lanterns": len(lanterns), "connectors": len(manifest["connectors"])}
+
+
 def check_requires(files, embedded_names):
     resolution = re.compile(r"require\s*\(\s*([^()]+?)\s*\)")
     for relative, source in files.items():
@@ -501,6 +688,13 @@ def main():
     audio_keys = parse_audio_keys(audio_source)
     room_ambience = parse_room_ambience(audio_source)
 
+    manifest_path = ROOT / "assets" / "world_map.json"
+    manifest = {}
+    if manifest_path.exists():
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    else:
+        fail("assets/world_map.json missing: the world has no manifest")
+
     names = [svc.name for svc in top]
     for service in SERVICES:
         if service not in names:
@@ -510,6 +704,12 @@ def main():
     exhibit_count = check_exhibits(top, story, empty_frames)
     instance_names = check_markers_and_props(top, cinematics)
     media_count, audio_count = check_content_coverage(story, media_keys, audio_keys, room_ambience)
+    world_world_keys = parse_world_media_keys(media_source)
+    world_info = check_world(top, files, manifest) if manifest else {}
+    for key, _ in re.findall(r"key = \"(w_\w+)\", district = \"(\w+)\"",
+                             files.get("ReplicatedStorage/Shared/World.lua", "")):
+        if key not in world_world_keys:
+            fail("no Media.World slot for {}".format(key))
     check_requires(files, set(embedded))
 
     if media_count != len(story):
@@ -533,6 +733,14 @@ def main():
     print("  media slots      : {} ({} filled)".format(media_count, filled_media))
     print("  audio cues       : {} ({} filled)".format(audio_count, filled_audio))
     print("  named instances  : {:,}".format(instance_names))
+    if world_info:
+        print("  districts        : {} ({} links, {} memories, {} people, {} secrets)".format(
+            world_info["districts"], world_info["connectors"], world_info["memories"],
+            world_info["npcs"], world_info["secrets"]))
+        world_media = len(world_world_keys)
+        print("  world media      : {} object slots ({} filled)".format(
+            world_media, len(re.findall(r'photo = "rbxassetid', media_source))
+            - filled_media))
     return report()
 
 

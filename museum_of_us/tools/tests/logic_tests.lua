@@ -280,7 +280,7 @@ check(Media.For("nope") == nil, "unknown media key must return nil")
 -------------------------------------------------------------------- audio
 
 local audioSummary = Audio.Summary()
-checkEqual(audioSummary.total, 13, "audio cue count")
+checkEqual(audioSummary.total, 29, "audio cue count (13 interior + 16 world)")
 checkEqual(audioSummary.filled, 0, "no audio ids should be claimed before upload")
 for _, roomId in ipairs(roomIds) do
 	local cue = Audio.RoomAmbience[roomId]
@@ -347,6 +347,149 @@ for _, memory in ipairs(Story.Memories) do
 	check(Story.Cinematics[memory.room] ~= nil,
 		"wing has no arrival film: " .. memory.room)
 end
+
+
+--------------------------------------------------------------------- world
+-- The open world's data has to be as honest as the museum's: every memory
+-- has something to replace, every district has bounds, every person has
+-- something to say, every hidden place is inside its own district.
+
+local World = loadModule(SHARED .. "World.lua")
+local DayNight = loadModule(SHARED .. "DayNight.lua")
+
+checkEqual(World.TotalDistricts, 9, "nine districts")
+checkEqual(World.TotalMemories, 35, "thirty-five discoverable memories")
+checkEqual(#World.DistrictOrder, 9, "district order lists all nine")
+checkEqual(#World.Memories, 35, "memory table length matches the total")
+checkEqual(#World.Secrets, 6, "six hidden places")
+checkEqual(#World.Quests, 4, "four optional quests")
+
+local foundDistricts = {}
+for _, id in ipairs(World.DistrictOrder) do
+	local district = World.Districts[id]
+	check(district ~= nil, "district missing from table: " .. id)
+	if district then
+		foundDistricts[id] = true
+		check(#district.Label > 0, "district has no label: " .. id)
+		check(#district.Subtitle > 0, "district has no subtitle: " .. id)
+		check(#district.Arrival > 0, "district has no arrival line: " .. id)
+		check(district.Bounds.MinX < district.Bounds.MaxX,
+			"district has an empty x rectangle: " .. id)
+		check(district.Bounds.MinZ < district.Bounds.MaxZ,
+			"district has an empty z rectangle: " .. id)
+		check(district.Film ~= nil and district.Soundscape ~= nil,
+			"district has no film or soundscape: " .. id)
+		check(Audio.Get(district.Soundscape) ~= nil,
+			"district soundscape has no cue: " .. id)
+	end
+end
+
+local memoryKeys = {}
+for _, memory in ipairs(World.Memories) do
+	check(memoryKeys[memory.key] == nil, "duplicate memory key: " .. tostring(memory.key))
+	memoryKeys[memory.key] = true
+	check(foundDistricts[memory.district] == true,
+		"memory in unknown district: " .. tostring(memory.key))
+	check(#memory.title > 0, "memory has no title: " .. tostring(memory.key))
+	check(#memory.body > 40, "memory body is too thin: " .. tostring(memory.key))
+	check(#memory.needs > 10, "memory does not say what to replace: " .. tostring(memory.key))
+	check(#memory.object > 3, "memory does not say what the object is: " .. tostring(memory.key))
+	check(Media.World[memory.key] ~= nil,
+		"memory has no photograph slot: " .. tostring(memory.key))
+end
+checkEqual(World.Memory("w_garden_1") ~= nil, true, "World.Memory finds a key")
+checkEqual(World.Memory("nope"), nil, "World.Memory rejects an unknown key")
+
+-- every district with objects has at least three of them
+for _, id in ipairs(World.DistrictOrder) do
+	check(#World.MemoriesIn(id) >= 3,
+		"district has fewer than three memory objects: " .. id)
+end
+
+-- people
+local npcCount = 0
+for id, npc in pairs(World.Npcs) do
+	npcCount = npcCount + 1
+	check(#npc.Title > 0, "npc has no title: " .. id)
+	check(#npc.Where > 0, "npc does not say where it stands: " .. id)
+	check(#npc.Lines >= 3, "npc has fewer than three things to say: " .. id)
+	for _, line in ipairs(npc.Lines) do
+		check(#line > 10, "npc line is too short in " .. id)
+	end
+end
+checkEqual(npcCount, 11, "eleven people in the world")
+
+-- hidden places: inside their district, with a radius and something to say
+for _, secret in ipairs(World.Secrets) do
+	local district = World.Districts[secret.district]
+	check(district ~= nil, "secret in unknown district: " .. secret.id)
+	if district then
+		local b = district.Bounds
+		check(secret.X >= b.MinX and secret.X <= b.MaxX
+			and secret.Z >= b.MinZ and secret.Z <= b.MaxZ,
+			"secret is outside its district: " .. secret.id)
+	end
+	check(secret.Radius >= 10, "secret radius is too small: " .. secret.id)
+	check(#secret.title > 0 and #secret.body > 0, "secret is empty: " .. secret.id)
+end
+checkEqual(World.Secret("secret_pier") ~= nil, true, "World.Secret finds an id")
+
+-- quests
+local questKinds = { districts = true, exhibits = true, stars = true, memories = true }
+for _, quest in ipairs(World.Quests) do
+	check(questKinds[quest.kind] == true, "quest has an unknown kind: " .. quest.id)
+	check(#quest.desc > 10 and #quest.reward > 5, "quest is under-written: " .. quest.id)
+end
+checkEqual(World.Quest("the_long_way") ~= nil, true, "World.Quest finds an id")
+
+-- district arithmetic
+checkEqual(World.DistrictAt(0, 1200), nil, "open country is not a district")
+checkEqual(World.DistrictAt(0, 150), "plaza", "the forecourt is the plaza")
+checkEqual(World.DistrictAt(-470, 300), "school", "the school is where the school is")
+checkEqual(World.DistrictAt(0, -1200), "garden", "the garden is at the end")
+
+-- films: every district has at least two shots, and the garden finale has three
+for _, id in ipairs(World.DistrictOrder) do
+	local film = World.Cinematics[id]
+	check(film ~= nil, "district has no film: " .. id)
+	if film then
+		check(#film.shots >= 2, "district film has fewer than two shots: " .. id)
+		for _, shot in ipairs(film.shots) do
+			check(type(shot.from) == "string" and type(shot.look) == "string",
+				"shot has no camera or look marker in " .. id)
+			check(shot.duration ~= nil and shot.duration > 1.0,
+				"shot duration is wrong in " .. id)
+		end
+	end
+end
+check(#World.GardenFinale.Shots >= 3, "the garden finale is at least three shots")
+check(#World.GardenFinale.Letter.Body > 60, "the garden letter has no body")
+
+-- weather and the clock
+for _, key in ipairs(World.Weather.Order) do
+	check(World.Weather.Presets[key] ~= nil, "weather preset missing: " .. key)
+	check(World.WeatherLines[key] ~= nil, "weather has no line: " .. key)
+end
+check(World.Clock.SecondsPerHour > 0, "the clock has no speed")
+check(World.Clock.NightFrom > World.Clock.NightTo, "the night window is inverted")
+
+-- the sky has to be finite at every hour, or Lighting gets NaN
+for hour = 0, 23 do
+	for _, key in ipairs(World.Weather.Order) do
+		local props = DayNight.Properties(hour + 0.5, World.Weather.Presets[key])
+		check(props.ClockTime == hour + 0.5, "clock time drifted")
+		check(props.Brightness == props.Brightness and props.Brightness >= 0,
+			"brightness is not a number at " .. tostring(hour))
+		check(props.FogStart < props.FogEnd, "fog is inverted at hour " .. tostring(hour))
+		check(props.Ambient.R >= 0 and props.Ambient.R <= 1,
+			"ambient colour out of range at hour " .. tostring(hour))
+	end
+end
+checkEqual(DayNight.IsNight(22), true, "22:00 is night")
+checkEqual(DayNight.IsNight(12), false, "noon is not night")
+checkEqual(DayNight.Label(9.5), "09:30", "clock labels read 24-hour time")
+check(DayNight.SunHeight(12) > 0.9, "the sun is highest at noon")
+checkEqual(DayNight.SunHeight(2), 0, "no sun at two in the morning")
 
 -------------------------------------------------------------------- report
 

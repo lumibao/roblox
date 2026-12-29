@@ -1,6 +1,9 @@
 > **Current deliverable:** *THE MUSEUM OF US* lives in
 > [`museum_of_us/`](museum_of_us/README.md) — open
 > [`museum_of_us/MuseumOfUs.rbxlx`](museum_of_us/MuseumOfUs.rbxlx) in Roblox Studio.
+> It is now an open world: nine connected districts around the museum, 35 memory
+> objects, eleven people, six hidden places and a night garden at the far end.
+> Map and rules in [`museum_of_us/docs/WORLD.md`](museum_of_us/docs/WORLD.md).
 > Everything below this note documents the earlier ASTERIA prototype, kept for reference.
 
 # ASTERIA: The World I Built for You

@@ -58,6 +58,22 @@ local function handle(prompt)
 		if handlers.onLetter then
 			handlers.onLetter()
 		end
+	elseif kind == "Npc" then
+		local npcId = prompt:GetAttribute("MoNpcId")
+		if handlers.onNpc then
+			handlers.onNpc(npcId, prompt.Parent)
+		end
+		Net.Fire("TalkNpc", npcId)
+	elseif kind == "Discovery" then
+		local key = prompt:GetAttribute("MoKey")
+		if handlers.onDiscovery then
+			handlers.onDiscovery(key, prompt.Parent)
+		end
+		Net.Fire("Discover", key)
+	elseif kind == "GardenLetter" then
+		if handlers.onGardenLetter then
+			handlers.onGardenLetter()
+		end
 	elseif kind ~= nil then
 		warn("[Museum] unknown prompt kind: " .. tostring(kind))
 	end
@@ -82,15 +98,20 @@ end
 function PromptRouter.Init(modules)
 	handlers = modules or {}
 
-	local root = Workspace:WaitForChild("Museum", 30)
-	if not root then
-		warn("[Museum] no Museum folder - prompts are not bound")
-		return
+	-- Two roots: the building and the open world. With instance streaming on,
+	-- the world arrives and leaves as you walk, so DescendantAdded is the only
+	-- reliable way to bind prompts out there.
+	for _, name in ipairs({ "Museum", "World" }) do
+		local root = Workspace:FindFirstChild(name) or Workspace:WaitForChild(name, 30)
+		if root then
+			for _, descendant in ipairs(root:GetDescendants()) do
+				bind(descendant)
+			end
+			root.DescendantAdded:Connect(bind)
+		else
+			warn("[Museum] no " .. name .. " folder - its prompts are not bound")
+		end
 	end
-	for _, descendant in ipairs(root:GetDescendants()) do
-		bind(descendant)
-	end
-	root.DescendantAdded:Connect(bind)
 end
 
 -- Taking a star should visibly remove it for this player only.
