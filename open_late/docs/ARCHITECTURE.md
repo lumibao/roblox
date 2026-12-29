@@ -43,6 +43,7 @@ ServerStorage
 StarterPlayer
   StarterPlayerScripts            real class (not a Folder)
     Client.client.lua             boot
+    Loading.lua                   boot card; progress driven by real init count
     Controllers/                  Atmosphere, Hud, Props, Animation, Menu, Haunting,
                                   Inventory, Interact, Customers, Jobs, ShopPanel,
                                   Emotes, Journal, Missions, Settings, Audio,

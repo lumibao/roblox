@@ -8,12 +8,12 @@ this environment**, so "runtime" is never claimed.
 
 | gate | command | result |
 | --- | --- | --- |
-| Luau syntax | `tools/tests/lua_syntax.py` (real Lua 5.4 parser) | **37/37 files parse** |
-| Client API audit | `tools/tests/client_audit.py` | **37 files audited, 0 problems** |
+| Luau syntax | `tools/tests/lua_syntax.py` (real Lua 5.4 parser) | **38/38 files parse** |
+| Client API audit | `tools/tests/client_audit.py` | **38 files audited, 0 problems** |
 | Server rules | `tools/tests/server_tests.py` + `roblox_mock.lua` | **60 passed, 0 failed** |
-| Place build | `tools/build_place.py` | **451 instances / 0.56 MB / 37 scripts / 20 stations / 13 areas** |
+| Place build | `tools/build_place.py` | **452 instances / 0.57 MB / 38 scripts / 20 stations / 13 areas** |
 | Place verify | `tools/verify_place.py` | **all checks passed** — 34 animated props, 20 touch-capable prompts, story items, waypoints, client bootstrap placement |
-| Source package | `tools/make_source_zip.py` | 57 files |
+| Source package | `tools/make_source_zip.py` | 66 files |
 
 ## Acceptance criteria
 
@@ -22,7 +22,7 @@ external asset/configuration** · **⛔ not done**
 
 | criterion | status | evidence |
 | --- | --- | --- |
-| Main environment implemented | ✅ | 451 instances, 13 areas, verify gate |
+| Main environment implemented | ✅ | 452 instances, 13 areas, verify gate |
 | Players can enter and navigate | ✅ static | spawn waypoint `WP_Spawn`, 8 waypoints, walkable layout |
 | Main gameplay loop | ✅ static | ShiftService 5 stages, JobSelect → EconomyService rewards |
 | NPC customers behave properly | ✅ static | CustomerService state machine + mock tests; no live pathfinding run |

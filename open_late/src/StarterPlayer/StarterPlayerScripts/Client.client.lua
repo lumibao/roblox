@@ -12,7 +12,9 @@ local Controllers = script.Parent:WaitForChild("Controllers")
 -- Input first: every controller below asks InputMap for its bindings, and the
 -- HUD's labels are built from the platform's real input device.
 local InputMap = require(game:GetService("ReplicatedStorage").Modules.InputMap)
+local Loading = require(script.Parent.Loading)
 InputMap.Init()
+Loading.Start()
 
 local order = {
 	"Atmosphere",
@@ -46,6 +48,7 @@ for _, name in ipairs(order) do
 		end)
 		if ok then
 			started = started + 1
+		Loading.Step(started, #order)
 		else
 			warn(("[OpenLate] client controller %s failed: %s"):format(name, tostring(result)))
 		end
@@ -53,3 +56,4 @@ for _, name in ipairs(order) do
 end
 
 print(("[OpenLate] %d/%d client controllers running"):format(started, #order))
+Loading.Finish()

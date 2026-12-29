@@ -9,10 +9,10 @@ cd open_late
 
 | step | tool | current result |
 | --- | --- | --- |
-| Luau syntax | `tools/tests/lua_syntax.py` (real Lua 5.4 parser) | 37/37 files parse |
+| Luau syntax | `tools/tests/lua_syntax.py` (real Lua 5.4 parser) | 38/38 files parse |
 | Client audit | `tools/tests/client_audit.py` | 37 files, 0 problems |
 | Server rules | `tools/tests/server_tests.py` + `roblox_mock.lua` | **60 passed, 0 failed** |
-| Build | `tools/build_place.py` | 451 instances, 0.56 MB, 37 scripts |
+| Build | `tools/build_place.py` | 452 instances, 0.57 MB, 38 scripts |
 | Place verification | `tools/verify_place.py` | all checks passed |
 
 The syntax check uses a real Lua parser rather than a linter, and the source

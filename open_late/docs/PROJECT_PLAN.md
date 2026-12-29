@@ -91,10 +91,10 @@ verified; and `TESTING.md` records those runs with dates.
 ## 8. Current gate results
 
 ```
-lua_syntax      37/37 files parse
-client_audit    37 files audited, 0 problems
+lua_syntax      38/38 files parse
+client_audit    38 files audited, 0 problems
 server_tests    60 passed, 0 failed
-build           451 instances / 0.56 MB / 37 scripts / 20 stations / 13 areas
+build           452 instances / 0.57 MB / 38 scripts / 20 stations / 13 areas
 verify          all checks passed (incl. 34 animated props, touch prompts)
 ```
 
