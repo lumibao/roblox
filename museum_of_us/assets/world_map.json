@@ -1,0 +1,980 @@
+{
+  "country": {
+    "bounds": [
+      -1560.0,
+      2160.0,
+      -1520.0,
+      1720.0
+    ],
+    "river": [
+      -1560.0,
+      2160.0,
+      -985.0,
+      -935.0
+    ]
+  },
+  "districts": [
+    {
+      "id": "plaza",
+      "label": "MUSEUM GROUNDS",
+      "bounds": [
+        -200,
+        200,
+        66,
+        300
+      ],
+      "memories": [
+        "w_plaza_1",
+        "w_plaza_2",
+        "w_plaza_3"
+      ]
+    },
+    {
+      "id": "school",
+      "label": "THE SCHOOL DISTRICT",
+      "bounds": [
+        -680,
+        -260,
+        100,
+        560
+      ],
+      "memories": [
+        "w_school_1",
+        "w_school_2",
+        "w_school_3",
+        "w_school_4"
+      ]
+    },
+    {
+      "id": "residential",
+      "label": "THE NEIGHBOURHOOD",
+      "bounds": [
+        260,
+        680,
+        100,
+        560
+      ],
+      "memories": [
+        "w_home_1",
+        "w_home_2",
+        "w_home_3",
+        "w_home_4"
+      ]
+    },
+    {
+      "id": "city",
+      "label": "THE CITY",
+      "bounds": [
+        -300,
+        300,
+        562,
+        980
+      ],
+      "memories": [
+        "w_city_1",
+        "w_city_2",
+        "w_city_3",
+        "w_city_4",
+        "w_city_5"
+      ]
+    },
+    {
+      "id": "firstdate",
+      "label": "WHERE IT STARTED",
+      "bounds": [
+        -1100,
+        -380,
+        700,
+        1100
+      ],
+      "memories": [
+        "w_date_1",
+        "w_date_2",
+        "w_date_3"
+      ]
+    },
+    {
+      "id": "rainypark",
+      "label": "THE RAINY PARK",
+      "bounds": [
+        380,
+        820,
+        720,
+        1140
+      ],
+      "memories": [
+        "w_park_1",
+        "w_park_2",
+        "w_park_3",
+        "w_park_4"
+      ]
+    },
+    {
+      "id": "archive",
+      "label": "THE LONG ARCHIVE",
+      "bounds": [
+        -380,
+        -220,
+        -640,
+        -280
+      ],
+      "memories": [
+        "w_archive_1",
+        "w_archive_2",
+        "w_archive_3",
+        "w_archive_4"
+      ]
+    },
+    {
+      "id": "fantasy",
+      "label": "THE OTHER WORLD",
+      "bounds": [
+        -212,
+        300,
+        -920,
+        -580
+      ],
+      "memories": [
+        "w_fantasy_1",
+        "w_fantasy_2",
+        "w_fantasy_3",
+        "w_fantasy_4",
+        "w_fantasy_5"
+      ]
+    },
+    {
+      "id": "garden",
+      "label": "THE FINAL GARDEN",
+      "bounds": [
+        -460,
+        460,
+        -1400,
+        -1000
+      ],
+      "memories": [
+        "w_garden_1",
+        "w_garden_2",
+        "w_garden_3"
+      ]
+    },
+    {
+      "id": "beginning",
+      "label": "THE BEGINNING OF US",
+      "bounds": [
+        -1060,
+        -750,
+        380,
+        660
+      ],
+      "memories": [
+        "w_begin_1",
+        "w_begin_2",
+        "w_begin_3"
+      ]
+    },
+    {
+      "id": "conversations",
+      "label": "THE CONVERSATIONS",
+      "bounds": [
+        -1450,
+        -1120,
+        100,
+        420
+      ],
+      "memories": [
+        "w_talk_1",
+        "w_talk_2",
+        "w_talk_3"
+      ]
+    },
+    {
+      "id": "atelier",
+      "label": "THE ANIMATION ATELIER",
+      "bounds": [
+        -1450,
+        -1000,
+        -450,
+        -100
+      ],
+      "memories": [
+        "w_atelier_1",
+        "w_atelier_2",
+        "w_atelier_3"
+      ]
+    },
+    {
+      "id": "sound",
+      "label": "THE SOUND GARDEN",
+      "bounds": [
+        -1000,
+        -600,
+        -750,
+        -350
+      ],
+      "memories": [
+        "w_sound_1",
+        "w_sound_2",
+        "w_sound_3"
+      ]
+    },
+    {
+      "id": "monthsary",
+      "label": "THE MONTHSARY BOULEVARD",
+      "bounds": [
+        -300,
+        300,
+        1200,
+        1520
+      ],
+      "memories": [
+        "w_month_1",
+        "w_month_2",
+        "w_month_3"
+      ]
+    },
+    {
+      "id": "theater",
+      "label": "THE MEMORY THEATER",
+      "bounds": [
+        -800,
+        -380,
+        1200,
+        1540
+      ],
+      "memories": [
+        "w_theater_1",
+        "w_theater_2",
+        "w_theater_3"
+      ]
+    },
+    {
+      "id": "festival",
+      "label": "THE FESTIVAL OF MEMORIES",
+      "bounds": [
+        380,
+        980,
+        1180,
+        1620
+      ],
+      "memories": [
+        "w_fest_1",
+        "w_fest_2",
+        "w_fest_3"
+      ]
+    },
+    {
+      "id": "distance",
+      "label": "THE DISTANCE BETWEEN US",
+      "bounds": [
+        820,
+        1400,
+        60,
+        460
+      ],
+      "memories": [
+        "w_distance_1",
+        "w_distance_2",
+        "w_distance_3"
+      ]
+    },
+    {
+      "id": "citylights",
+      "label": "THE CITY OF LIGHTS",
+      "bounds": [
+        900,
+        1500,
+        560,
+        1020
+      ],
+      "memories": [
+        "w_lights_1",
+        "w_lights_2",
+        "w_lights_3"
+      ]
+    },
+    {
+      "id": "seasons",
+      "label": "THE VALLEY OF SEASONS",
+      "bounds": [
+        950,
+        1550,
+        -520,
+        -60
+      ],
+      "memories": [
+        "w_season_1",
+        "w_season_2",
+        "w_season_3",
+        "w_season_4"
+      ]
+    },
+    {
+      "id": "observatory",
+      "label": "THE OBSERVATORY OF OUR YEARS",
+      "bounds": [
+        1600,
+        2100,
+        620,
+        1100
+      ],
+      "memories": [
+        "w_star_1",
+        "w_star_2",
+        "w_star_3"
+      ]
+    },
+    {
+      "id": "infinite",
+      "label": "THE INFINITE ARCHIVE",
+      "bounds": [
+        600,
+        1150,
+        -880,
+        -520
+      ],
+      "memories": [
+        "w_infinite_1",
+        "w_infinite_2",
+        "w_infinite_3"
+      ]
+    }
+  ],
+  "connectors": [
+    {
+      "id": "plaza_city",
+      "kind": "road",
+      "a": [
+        0.0,
+        300.0
+      ],
+      "b": [
+        0.0,
+        540.0
+      ],
+      "links": [
+        "plaza",
+        "city"
+      ]
+    },
+    {
+      "id": "plaza_school",
+      "kind": "road",
+      "a": [
+        -200.0,
+        230.0
+      ],
+      "b": [
+        -260.0,
+        230.0
+      ],
+      "links": [
+        "plaza",
+        "school"
+      ]
+    },
+    {
+      "id": "plaza_home",
+      "kind": "road",
+      "a": [
+        200.0,
+        230.0
+      ],
+      "b": [
+        260.0,
+        230.0
+      ],
+      "links": [
+        "plaza",
+        "residential"
+      ]
+    },
+    {
+      "id": "city_date",
+      "kind": "road",
+      "a": [
+        -300.0,
+        820.0
+      ],
+      "b": [
+        -380.0,
+        820.0
+      ],
+      "links": [
+        "city",
+        "firstdate"
+      ]
+    },
+    {
+      "id": "city_park",
+      "kind": "road",
+      "a": [
+        300.0,
+        748.0
+      ],
+      "b": [
+        380.0,
+        748.0
+      ],
+      "links": [
+        "city",
+        "rainypark"
+      ]
+    },
+    {
+      "id": "west_north",
+      "kind": "trail",
+      "a": [
+        -190.0,
+        66.0
+      ],
+      "b": [
+        -190.0,
+        -270.0
+      ],
+      "links": [
+        "plaza",
+        "junction_west"
+      ]
+    },
+    {
+      "id": "west_archive",
+      "kind": "trail",
+      "a": [
+        -190.0,
+        -270.0
+      ],
+      "b": [
+        -300.0,
+        -270.0
+      ],
+      "links": [
+        "junction_west",
+        "archive"
+      ]
+    },
+    {
+      "id": "north_junction",
+      "kind": "trail",
+      "a": [
+        190.0,
+        66.0
+      ],
+      "b": [
+        190.0,
+        -560.0
+      ],
+      "links": [
+        "plaza",
+        "junction_north"
+      ]
+    },
+    {
+      "id": "north_gate",
+      "kind": "trail",
+      "a": [
+        190.0,
+        -560.0
+      ],
+      "b": [
+        0.0,
+        -560.0
+      ],
+      "links": [
+        "junction_north",
+        "fantasy"
+      ]
+    },
+    {
+      "id": "archive_north",
+      "kind": "trail",
+      "a": [
+        -300.0,
+        -600.0
+      ],
+      "b": [
+        -300.0,
+        -560.0
+      ],
+      "links": [
+        "archive",
+        "junction_arc"
+      ]
+    },
+    {
+      "id": "archive_gate",
+      "kind": "trail",
+      "a": [
+        -300.0,
+        -560.0
+      ],
+      "b": [
+        0.0,
+        -560.0
+      ],
+      "links": [
+        "junction_arc",
+        "junction_north"
+      ]
+    },
+    {
+      "id": "garden_approach",
+      "kind": "trail",
+      "a": [
+        0.0,
+        -588.0
+      ],
+      "b": [
+        0.0,
+        -905.0
+      ],
+      "links": [
+        "fantasy",
+        "junction_garden"
+      ]
+    },
+    {
+      "id": "garden_bridge",
+      "kind": "bridge",
+      "a": [
+        0.0,
+        -905.0
+      ],
+      "b": [
+        0.0,
+        -1015.0
+      ],
+      "links": [
+        "junction_garden",
+        "garden"
+      ]
+    },
+    {
+      "id": "school_beginning",
+      "kind": "road",
+      "a": [
+        -660.0,
+        470.0
+      ],
+      "b": [
+        -1080.0,
+        470.0
+      ],
+      "links": [
+        "school",
+        "beginning"
+      ]
+    },
+    {
+      "id": "beginning_date",
+      "kind": "trail",
+      "a": [
+        -900.0,
+        630.0
+      ],
+      "b": [
+        -900.0,
+        730.0
+      ],
+      "links": [
+        "beginning",
+        "firstdate"
+      ]
+    },
+    {
+      "id": "school_conversations",
+      "kind": "road",
+      "a": [
+        -660.0,
+        250.0
+      ],
+      "b": [
+        -1140.0,
+        250.0
+      ],
+      "links": [
+        "school",
+        "conversations"
+      ]
+    },
+    {
+      "id": "atelier_link",
+      "kind": "trail",
+      "a": [
+        -1250.0,
+        80.0
+      ],
+      "b": [
+        -1250.0,
+        -120.0
+      ],
+      "links": [
+        "conversations",
+        "atelier"
+      ]
+    },
+    {
+      "id": "sound_archive",
+      "kind": "trail",
+      "a": [
+        -620.0,
+        -470.0
+      ],
+      "b": [
+        -340.0,
+        -470.0
+      ],
+      "links": [
+        "sound",
+        "archive"
+      ]
+    },
+    {
+      "id": "home_station",
+      "kind": "road",
+      "a": [
+        660.0,
+        260.0
+      ],
+      "b": [
+        840.0,
+        260.0
+      ],
+      "links": [
+        "residential",
+        "distance"
+      ]
+    },
+    {
+      "id": "station_seasons",
+      "kind": "road",
+      "a": [
+        1150.0,
+        40.0
+      ],
+      "b": [
+        1150.0,
+        -80.0
+      ],
+      "links": [
+        "distance",
+        "seasons"
+      ]
+    },
+    {
+      "id": "seasons_infinite",
+      "kind": "trail",
+      "a": [
+        1050.0,
+        -480.0
+      ],
+      "b": [
+        1050.0,
+        -560.0
+      ],
+      "links": [
+        "seasons",
+        "infinite"
+      ]
+    },
+    {
+      "id": "park_nights",
+      "kind": "road",
+      "a": [
+        800.0,
+        820.0
+      ],
+      "b": [
+        920.0,
+        820.0
+      ],
+      "links": [
+        "rainypark",
+        "citylights"
+      ]
+    },
+    {
+      "id": "station_nights",
+      "kind": "road",
+      "a": [
+        1150.0,
+        440.0
+      ],
+      "b": [
+        1150.0,
+        580.0
+      ],
+      "links": [
+        "distance",
+        "citylights"
+      ]
+    },
+    {
+      "id": "nights_observatory",
+      "kind": "road",
+      "a": [
+        1480.0,
+        800.0
+      ],
+      "b": [
+        1620.0,
+        800.0
+      ],
+      "links": [
+        "citylights",
+        "observatory"
+      ]
+    },
+    {
+      "id": "city_monthsary",
+      "kind": "road",
+      "a": [
+        0.0,
+        960.0
+      ],
+      "b": [
+        0.0,
+        1220.0
+      ],
+      "links": [
+        "city",
+        "monthsary"
+      ]
+    },
+    {
+      "id": "monthsary_theater",
+      "kind": "road",
+      "a": [
+        -280.0,
+        1320.0
+      ],
+      "b": [
+        -400.0,
+        1320.0
+      ],
+      "links": [
+        "monthsary",
+        "theater"
+      ]
+    },
+    {
+      "id": "monthsary_festival",
+      "kind": "road",
+      "a": [
+        280.0,
+        1300.0
+      ],
+      "b": [
+        400.0,
+        1300.0
+      ],
+      "links": [
+        "monthsary",
+        "festival"
+      ]
+    }
+  ],
+  "cameras": {
+    "plaza": [
+      "CAM_plaza_A",
+      "CAM_plaza_B"
+    ],
+    "school": [
+      "CAM_school_A",
+      "CAM_school_B"
+    ],
+    "residential": [
+      "CAM_residential_A",
+      "CAM_residential_B"
+    ],
+    "city": [
+      "CAM_city_A",
+      "CAM_city_B"
+    ],
+    "firstdate": [
+      "CAM_firstdate_A",
+      "CAM_firstdate_B"
+    ],
+    "rainypark": [
+      "CAM_rainypark_A",
+      "CAM_rainypark_B"
+    ],
+    "archive": [
+      "CAM_archive_A",
+      "CAM_archive_B"
+    ],
+    "fantasy": [
+      "CAM_fantasy_A",
+      "CAM_fantasy_B"
+    ],
+    "garden": [
+      "CAM_garden_A",
+      "CAM_garden_B"
+    ],
+    "beginning": [
+      "CAM_beginning_A",
+      "CAM_beginning_B"
+    ],
+    "conversations": [
+      "CAM_conversations_A",
+      "CAM_conversations_B"
+    ],
+    "atelier": [
+      "CAM_atelier_A",
+      "CAM_atelier_B"
+    ],
+    "sound": [
+      "CAM_sound_A",
+      "CAM_sound_B"
+    ],
+    "monthsary": [
+      "CAM_monthsary_A",
+      "CAM_monthsary_B"
+    ],
+    "theater": [
+      "CAM_theater_A",
+      "CAM_theater_B"
+    ],
+    "festival": [
+      "CAM_festival_A",
+      "CAM_festival_B"
+    ],
+    "distance": [
+      "CAM_distance_A",
+      "CAM_distance_B"
+    ],
+    "citylights": [
+      "CAM_citylights_A",
+      "CAM_citylights_B"
+    ],
+    "seasons": [
+      "CAM_seasons_A",
+      "CAM_seasons_B"
+    ],
+    "observatory": [
+      "CAM_observatory_A",
+      "CAM_observatory_B"
+    ],
+    "infinite": [
+      "CAM_infinite_A",
+      "CAM_infinite_B"
+    ]
+  },
+  "story_props": [
+    {
+      "district": "school",
+      "name": "Story_Chalk",
+      "caption": "hopscotch, chalk, half washed away"
+    },
+    {
+      "district": "school",
+      "name": "Story_Ball",
+      "caption": "a ball nobody came back for"
+    },
+    {
+      "district": "residential",
+      "name": "Story_Umbrella",
+      "caption": "left under the street lamp"
+    },
+    {
+      "district": "residential",
+      "name": "Story_Bike",
+      "caption": "a bicycle on its side"
+    },
+    {
+      "district": "city",
+      "name": "Story_Note",
+      "caption": "a note left on the bench"
+    },
+    {
+      "district": "city",
+      "name": "Story_Coins",
+      "caption": "coins at the bottom of the fountain"
+    },
+    {
+      "district": "rainypark",
+      "name": "Story_Boat",
+      "caption": "a paper boat that survived"
+    },
+    {
+      "district": "rainypark",
+      "name": "Story_Swing",
+      "caption": "one swing still moving"
+    },
+    {
+      "district": "firstdate",
+      "name": "Story_Glasses",
+      "caption": "two glasses, one table"
+    },
+    {
+      "district": "firstdate",
+      "name": "Story_Shell",
+      "caption": "a shell from the tideline"
+    },
+    {
+      "district": "fantasy",
+      "name": "Story_Wish",
+      "caption": "a coin on the ledge of the well"
+    },
+    {
+      "district": "garden",
+      "name": "Story_Stone",
+      "caption": "a name-shaped stone, blank"
+    },
+    {
+      "district": "beginning",
+      "name": "Story_Chairs",
+      "caption": "two chairs facing each other"
+    },
+    {
+      "district": "monthsary",
+      "name": "Story_Ribbon",
+      "caption": "a ribbon tied to a pavilion post"
+    },
+    {
+      "district": "distance",
+      "name": "Story_Suitcase",
+      "caption": "a suitcase nobody claimed"
+    },
+    {
+      "district": "festival",
+      "name": "Story_Lantern",
+      "caption": "a lantern still lit at noon"
+    },
+    {
+      "district": "observatory",
+      "name": "Story_Chart",
+      "caption": "a star chart with one star circled"
+    },
+    {
+      "district": "seasons",
+      "name": "Story_Coat",
+      "caption": "a coat left on an autumn bench"
+    }
+  ],
+  "npcs": [
+    "npc_guide",
+    "npc_caretaker",
+    "npc_student",
+    "npc_neighbour",
+    "npc_postman",
+    "npc_florist",
+    "npc_busker",
+    "npc_waiter",
+    "npc_groundskeeper",
+    "npc_archivist",
+    "npc_keeper",
+    "npc_witness",
+    "npc_reader",
+    "npc_animator",
+    "npc_composer",
+    "npc_planner",
+    "npc_usher",
+    "npc_vendor",
+    "npc_conductor",
+    "npc_neon",
+    "npc_herbalist",
+    "npc_astronomer",
+    "npc_librarian"
+  ],
+  "memory_count": 72
+}

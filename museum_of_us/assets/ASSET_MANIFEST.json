@@ -1,0 +1,2074 @@
+{
+  "generated_by": "tools/generate_manifest.py",
+  "title": "THE MUSEUM OF US",
+  "subtitle": "In Every Lifetime, I Would Still Find You.",
+  "anniversary": "February 25, 2027",
+  "counts": {
+    "exhibits": 28,
+    "empty_frames": 3,
+    "wings": 6,
+    "keepsakes": 12,
+    "films": 6,
+    "camera_shots": 12,
+    "media_slots": 28,
+    "audio_cues": 45,
+    "exhibit_words": 1545,
+    "letter_paragraphs": 14,
+    "letter_words": 517,
+    "districts": 21,
+    "world_memories": 72,
+    "world_media_slots": 72,
+    "secrets": 12,
+    "npcs": 23,
+    "quests": 5,
+    "district_shots": 42
+  },
+  "districts": [
+    {
+      "id": "plaza",
+      "label": "Museum Grounds",
+      "subtitle": "The forecourt, the fountains, and the way in.",
+      "arrival": "Everything in this place was built to be walked toward.",
+      "memories": 3,
+      "bounds": [
+        -200,
+        200,
+        66,
+        300
+      ]
+    },
+    {
+      "id": "beginning",
+      "label": "The Beginning of Us",
+      "subtitle": "A meadow, two chairs, and a wall with nothing written on it yet.",
+      "arrival": "Before there was any of this, there was the first time you did not want to leave.",
+      "memories": 3,
+      "bounds": [
+        -1060,
+        -750,
+        380,
+        660
+      ]
+    },
+    {
+      "id": "conversations",
+      "label": "The Conversations",
+      "subtitle": "Twelve terminals, twelve blank highlights, one long warm room.",
+      "arrival": "Everything that was ever worked out between you was worked out in words.",
+      "memories": 3,
+      "bounds": [
+        -1450,
+        -1120,
+        100,
+        420
+      ]
+    },
+    {
+      "id": "atelier",
+      "label": "The Animation Atelier",
+      "subtitle": "A rig on a turntable, a timeline of keys, and four easing curves.",
+      "arrival": "Someone had to teach the characters how to walk before they could walk to you.",
+      "memories": 3,
+      "bounds": [
+        -1450,
+        -1000,
+        -450,
+        -100
+      ]
+    },
+    {
+      "id": "sound",
+      "label": "The Sound Garden",
+      "subtitle": "An acoustic shell, eight music boxes, and a fountain you can hear think.",
+      "arrival": "Some memories are not pictures at all. They are a sound, and you are standing in it.",
+      "memories": 3,
+      "bounds": [
+        -1000,
+        -600,
+        -750,
+        -350
+      ]
+    },
+    {
+      "id": "school",
+      "label": "The School District",
+      "subtitle": "Corridors, a yard, and a bell nobody rings any more.",
+      "arrival": "Some rooms you only remember by the sound of the bell leaving them.",
+      "memories": 4,
+      "bounds": [
+        -680,
+        -260,
+        100,
+        560
+      ]
+    },
+    {
+      "id": "residential",
+      "label": "The Neighbourhood",
+      "subtitle": "Porch lights, hedges, and a street that knows your footsteps.",
+      "arrival": "Ordinary streets are where most of a life actually happens.",
+      "memories": 4,
+      "bounds": [
+        260,
+        680,
+        100,
+        560
+      ]
+    },
+    {
+      "id": "city",
+      "label": "The City",
+      "subtitle": "Trams, neon, and one table that is always free.",
+      "arrival": "Cities are loud so that the quiet between two people can be louder.",
+      "memories": 5,
+      "bounds": [
+        -300,
+        300,
+        562,
+        980
+      ]
+    },
+    {
+      "id": "firstdate",
+      "label": "Where It Started",
+      "subtitle": "One restaurant, one bench, one pier, one evening.",
+      "arrival": "You do not remember the food. You remember being careful with your hands.",
+      "memories": 3,
+      "bounds": [
+        -1100,
+        -380,
+        700,
+        1100
+      ]
+    },
+    {
+      "id": "rainypark",
+      "label": "The Rainy Park",
+      "subtitle": "Puddles, a pond, and a shelter that has heard everything.",
+      "arrival": "It rains here more than it should. Nobody has ever complained.",
+      "memories": 4,
+      "bounds": [
+        380,
+        820,
+        720,
+        1140
+      ]
+    },
+    {
+      "id": "archive",
+      "label": "The Long Archive",
+      "subtitle": "A colonnade of years, kept cool and quiet.",
+      "arrival": "Not every year gets a room. These got a corridor.",
+      "memories": 4,
+      "bounds": [
+        -380,
+        -220,
+        -640,
+        -280
+      ]
+    },
+    {
+      "id": "infinite",
+      "label": "The Infinite Archive",
+      "subtitle": "Three floors of shelves, a stair between each, one room marked NOT YET.",
+      "arrival": "An archive is a promise that the ordinary days will not be thrown away.",
+      "memories": 3,
+      "bounds": [
+        600,
+        1150,
+        -880,
+        -520
+      ]
+    },
+    {
+      "id": "fantasy",
+      "label": "The Other World",
+      "subtitle": "Crystal, a wishing well, and a terrace above the fog.",
+      "arrival": "Every love story keeps one room that is not for anybody else.",
+      "memories": 5,
+      "bounds": [
+        -212,
+        300,
+        -920,
+        -580
+      ]
+    },
+    {
+      "id": "garden",
+      "label": "The Final Garden",
+      "subtitle": "Twenty-eight lanterns, one letter, and a night sky that waits.",
+      "arrival": "Everything you read is out here, lit.",
+      "memories": 3,
+      "bounds": [
+        -460,
+        460,
+        -1400,
+        -1000
+      ]
+    },
+    {
+      "id": "monthsary",
+      "label": "The Monthsary Boulevard",
+      "subtitle": "Twelve pavilions, six a side, each one waiting for its own month.",
+      "arrival": "A boulevard is a calendar you can walk down.",
+      "memories": 3,
+      "bounds": [
+        -300,
+        300,
+        1200,
+        1520
+      ]
+    },
+    {
+      "id": "theater",
+      "label": "The Memory Theater",
+      "subtitle": "A screen, eight rows, one private room upstairs, one long lobby.",
+      "arrival": "Sit anywhere. The film has been waiting a long time to start.",
+      "memories": 3,
+      "bounds": [
+        -800,
+        -380,
+        1200,
+        1540
+      ]
+    },
+    {
+      "id": "festival",
+      "label": "The Festival of Memories",
+      "subtitle": "A wheel, a carousel, six stalls, and a thousand lights that only work at night.",
+      "arrival": "Every festival is a small argument that the year deserves a party in the middle of it.",
+      "memories": 3,
+      "bounds": [
+        380,
+        980,
+        1180,
+        1620
+      ]
+    },
+    {
+      "id": "distance",
+      "label": "The Distance Between Us",
+      "subtitle": "Two platforms, one train that is not leaving, and a bridge with a view.",
+      "arrival": "This is not a trip either of you took. It is the shape of the waiting.",
+      "memories": 3,
+      "bounds": [
+        820,
+        1400,
+        60,
+        460
+      ]
+    },
+    {
+      "id": "citylights",
+      "label": "The City of Lights",
+      "subtitle": "Six towers, six neon names, one rooftop with a table for two.",
+      "arrival": "The city at night is the only place that looks better the less you can see.",
+      "memories": 3,
+      "bounds": [
+        900,
+        1500,
+        560,
+        1020
+      ]
+    },
+    {
+      "id": "seasons",
+      "label": "The Valley of Seasons",
+      "subtitle": "Spring, summer, autumn and winter, one quadrant each, all at once.",
+      "arrival": "Time does not pass here. It stands in four corners and lets you choose.",
+      "memories": 4,
+      "bounds": [
+        950,
+        1550,
+        -520,
+        -60
+      ]
+    },
+    {
+      "id": "observatory",
+      "label": "The Observatory of Our Years",
+      "subtitle": "Three constellations on the floor, a dome of forty stars, four telescopes.",
+      "arrival": "Three years, drawn as three shapes in the same sky.",
+      "memories": 3,
+      "bounds": [
+        1600,
+        2100,
+        620,
+        1100
+      ]
+    }
+  ],
+  "world_memories": [
+    {
+      "key": "w_plaza_1",
+      "district": "plaza",
+      "title": "The Way In",
+      "object": "a small frame on a plinth",
+      "words": 30,
+      "photo": "",
+      "voice": "",
+      "needs": "A photograph of the two of you arriving somewhere — any doorway will do.",
+      "has_photo": false
+    },
+    {
+      "key": "w_plaza_2",
+      "district": "plaza",
+      "title": "The Fountain",
+      "object": "a frame beside the fountain",
+      "words": 31,
+      "photo": "",
+      "voice": "",
+      "needs": "A photograph taken next to running water, or the story of one you both remember.",
+      "has_photo": false
+    },
+    {
+      "key": "w_plaza_3",
+      "district": "plaza",
+      "title": "The Long Approach",
+      "object": "a frame on the axis",
+      "words": 24,
+      "photo": "",
+      "voice": "",
+      "needs": "Whatever the two of you were doing the first time you went somewhere together on purpose.",
+      "has_photo": false
+    },
+    {
+      "key": "w_school_1",
+      "district": "school",
+      "title": "The Gate",
+      "object": "a frame by the school gate",
+      "words": 26,
+      "photo": "",
+      "voice": "",
+      "needs": "A school photograph, a uniform, an ID, or a memory of a corridor.",
+      "has_photo": false
+    },
+    {
+      "key": "w_school_2",
+      "district": "school",
+      "title": "The Lockers",
+      "object": "a frame under the covered walkway",
+      "words": 25,
+      "photo": "",
+      "voice": "",
+      "needs": "Something from that era you are willing to show: a notebook, a note, a photograph.",
+      "has_photo": false
+    },
+    {
+      "key": "w_school_3",
+      "district": "school",
+      "title": "The Court",
+      "object": "a frame by the basketball court",
+      "words": 21,
+      "photo": "",
+      "voice": "",
+      "needs": "A photograph of a game, a practice, or a day you were made to run.",
+      "has_photo": false
+    },
+    {
+      "key": "w_school_4",
+      "district": "school",
+      "title": "The Bleachers",
+      "object": "a frame below the bleachers",
+      "words": 17,
+      "photo": "",
+      "voice": "",
+      "needs": "The story of who you sat with, and what you were actually watching.",
+      "has_photo": false
+    },
+    {
+      "key": "w_home_1",
+      "district": "residential",
+      "title": "The Porch Light",
+      "object": "a frame on the first porch",
+      "words": 14,
+      "photo": "",
+      "voice": "",
+      "needs": "A photograph of a house, a street, or a window at night.",
+      "has_photo": false
+    },
+    {
+      "key": "w_home_2",
+      "district": "residential",
+      "title": "The Playground",
+      "object": "a frame by the swings",
+      "words": 15,
+      "photo": "",
+      "voice": "",
+      "needs": "A photograph from any playground, at any age.",
+      "has_photo": false
+    },
+    {
+      "key": "w_home_3",
+      "district": "residential",
+      "title": "The Community Garden",
+      "object": "a frame between the beds",
+      "words": 22,
+      "photo": "",
+      "voice": "",
+      "needs": "Something grown, given, or carried home in a pot.",
+      "has_photo": false
+    },
+    {
+      "key": "w_home_4",
+      "district": "residential",
+      "title": "The Street",
+      "object": "a frame on the pavement",
+      "words": 16,
+      "photo": "",
+      "voice": "",
+      "needs": "The route you know by heart, and one photograph taken on it.",
+      "has_photo": false
+    },
+    {
+      "key": "w_city_1",
+      "district": "city",
+      "title": "The Square",
+      "object": "a frame at the fountain",
+      "words": 17,
+      "photo": "",
+      "voice": "",
+      "needs": "A photograph of a city, a trip, a day that ran later than planned.",
+      "has_photo": false
+    },
+    {
+      "key": "w_city_2",
+      "district": "city",
+      "title": "The Corner Table",
+      "object": "a frame outside the cafe",
+      "words": 19,
+      "photo": "",
+      "voice": "",
+      "needs": "A photograph at a table, or the receipt you both remember.",
+      "has_photo": false
+    },
+    {
+      "key": "w_city_3",
+      "district": "city",
+      "title": "The Cinema",
+      "object": "a frame under the marquee",
+      "words": 17,
+      "photo": "",
+      "voice": "",
+      "needs": "The film you saw, or the ticket, or the argument about the ending.",
+      "has_photo": false
+    },
+    {
+      "key": "w_city_4",
+      "district": "city",
+      "title": "The Trams",
+      "object": "a frame by the rails",
+      "words": 16,
+      "photo": "",
+      "voice": "",
+      "needs": "A ride you both remember, and where it was going.",
+      "has_photo": false
+    },
+    {
+      "key": "w_city_5",
+      "district": "city",
+      "title": "The Flowers",
+      "object": "a frame at the stall",
+      "words": 18,
+      "photo": "",
+      "voice": "",
+      "needs": "The photograph of the flowers, or the reason for them.",
+      "has_photo": false
+    },
+    {
+      "key": "w_date_1",
+      "district": "firstdate",
+      "title": "The Table",
+      "object": "a frame in the courtyard",
+      "words": 25,
+      "photo": "",
+      "voice": "",
+      "needs": "Any photograph of that evening, or the shape of the place you actually went.",
+      "has_photo": false
+    },
+    {
+      "key": "w_date_2",
+      "district": "firstdate",
+      "title": "The Bench",
+      "object": "a frame facing the water",
+      "words": 16,
+      "photo": "",
+      "voice": "",
+      "needs": "What you talked about when nobody was performing any more.",
+      "has_photo": false
+    },
+    {
+      "key": "w_date_3",
+      "district": "firstdate",
+      "title": "The End of the Pier",
+      "object": "a frame at the pier's end",
+      "words": 30,
+      "photo": "",
+      "voice": "",
+      "needs": "A photograph of the water, the sky, or the two of you not looking at the camera.",
+      "has_photo": false
+    },
+    {
+      "key": "w_park_1",
+      "district": "rainypark",
+      "title": "The Shelter",
+      "object": "a frame under the shelter",
+      "words": 18,
+      "photo": "",
+      "voice": "",
+      "needs": "A photograph taken during rain, or the story of one you got caught in.",
+      "has_photo": false
+    },
+    {
+      "key": "w_park_2",
+      "district": "rainypark",
+      "title": "The Pond",
+      "object": "a frame at the pond edge",
+      "words": 24,
+      "photo": "",
+      "voice": "",
+      "needs": "A quiet afternoon, and what you did with it.",
+      "has_photo": false
+    },
+    {
+      "key": "w_park_3",
+      "district": "rainypark",
+      "title": "The Gazebo",
+      "object": "a frame inside the gazebo",
+      "words": 8,
+      "photo": "",
+      "voice": "",
+      "needs": "A photograph from under a roof that was not yours.",
+      "has_photo": false
+    },
+    {
+      "key": "w_park_4",
+      "district": "rainypark",
+      "title": "The Swings",
+      "object": "a frame by the playground",
+      "words": 17,
+      "photo": "",
+      "voice": "",
+      "needs": "Who was there, and what was said when one of you went higher than the other.",
+      "has_photo": false
+    },
+    {
+      "key": "w_archive_1",
+      "district": "archive",
+      "title": "The First Year",
+      "object": "a frame in the colonnade",
+      "words": 13,
+      "photo": "",
+      "voice": "",
+      "needs": "The photograph from year one that you would put on a wall.",
+      "has_photo": false
+    },
+    {
+      "key": "w_archive_2",
+      "district": "archive",
+      "title": "The Second Year",
+      "object": "a frame in the colonnade",
+      "words": 19,
+      "photo": "",
+      "voice": "",
+      "needs": "One ordinary-week photograph: a room, a meal, a bad haircut, anything real.",
+      "has_photo": false
+    },
+    {
+      "key": "w_archive_3",
+      "district": "archive",
+      "title": "The Third Year",
+      "object": "a frame in the colonnade",
+      "words": 18,
+      "photo": "",
+      "voice": "",
+      "needs": "The most recent photograph you both like, imperfect included.",
+      "has_photo": false
+    },
+    {
+      "key": "w_archive_4",
+      "district": "archive",
+      "title": "The Months That Waited",
+      "object": "a frame at the far end",
+      "words": 19,
+      "photo": "",
+      "voice": "",
+      "needs": "The thing you are proudest of getting through, said plainly.",
+      "has_photo": false
+    },
+    {
+      "key": "w_fantasy_1",
+      "district": "fantasy",
+      "title": "The Gate of Years",
+      "object": "a frame at the gate",
+      "words": 24,
+      "photo": "",
+      "voice": "",
+      "needs": "The private joke, the nickname, the universe only the two of you built.",
+      "has_photo": false
+    },
+    {
+      "key": "w_fantasy_2",
+      "district": "fantasy",
+      "title": "The Wishing Well",
+      "object": "a frame at the well",
+      "words": 19,
+      "photo": "",
+      "voice": "",
+      "needs": "The wish, or the promise of one.",
+      "has_photo": false
+    },
+    {
+      "key": "w_fantasy_3",
+      "district": "fantasy",
+      "title": "The Crystal Grove",
+      "object": "a frame among the crystals",
+      "words": 19,
+      "photo": "",
+      "voice": "",
+      "needs": "Whatever your version of this place is: a game, a book, a film, a night that felt invented.",
+      "has_photo": false
+    },
+    {
+      "key": "w_fantasy_4",
+      "district": "fantasy",
+      "title": "The Terrace",
+      "object": "a frame on the terrace",
+      "words": 22,
+      "photo": "",
+      "voice": "",
+      "needs": "A view you shared, and who pointed at what first.",
+      "has_photo": false
+    },
+    {
+      "key": "w_fantasy_5",
+      "district": "fantasy",
+      "title": "The Maze",
+      "object": "a frame in the hedge maze",
+      "words": 18,
+      "photo": "",
+      "voice": "",
+      "needs": "A time you were lost together and did not mind.",
+      "has_photo": false
+    },
+    {
+      "key": "w_garden_1",
+      "district": "garden",
+      "title": "The Lanterns",
+      "object": "a frame among the lanterns",
+      "words": 20,
+      "photo": "",
+      "voice": "",
+      "needs": "Nothing. This one is complete when the lanterns are lit.",
+      "has_photo": false
+    },
+    {
+      "key": "w_garden_2",
+      "district": "garden",
+      "title": "The Reflecting Pool",
+      "object": "a frame at the pool",
+      "words": 18,
+      "photo": "",
+      "voice": "",
+      "needs": "The photograph you would want reflected back at you.",
+      "has_photo": false
+    },
+    {
+      "key": "w_garden_3",
+      "district": "garden",
+      "title": "The Letter",
+      "object": "a frame at the lectern",
+      "words": 17,
+      "photo": "",
+      "voice": "",
+      "needs": "Nothing. The letter is in Letter.lua, waiting for your real words.",
+      "has_photo": false
+    },
+    {
+      "key": "w_begin_1",
+      "district": "beginning",
+      "title": "Two Chairs",
+      "object": "a frame between the chairs",
+      "words": 25,
+      "photo": "",
+      "voice": "",
+      "needs": "A photograph from before either of you called it anything.",
+      "has_photo": false
+    },
+    {
+      "key": "w_begin_2",
+      "district": "beginning",
+      "title": "The First Wall",
+      "object": "a frame under the message wall",
+      "words": 32,
+      "photo": "",
+      "voice": "",
+      "needs": "One actual message — the oldest one you still have. Screenshot it and it goes on the wall.",
+      "has_photo": false
+    },
+    {
+      "key": "w_begin_3",
+      "district": "beginning",
+      "title": "The Long Path",
+      "object": "a frame at the last stele",
+      "words": 24,
+      "photo": "",
+      "voice": "",
+      "needs": "The order of the first four things, in your words.",
+      "has_photo": false
+    },
+    {
+      "key": "w_talk_1",
+      "district": "conversations",
+      "title": "The Reading Room",
+      "object": "a frame beside a terminal",
+      "words": 22,
+      "photo": "",
+      "voice": "",
+      "needs": "One conversation you both quote from memory.",
+      "has_photo": false
+    },
+    {
+      "key": "w_talk_2",
+      "district": "conversations",
+      "title": "The Highlights",
+      "object": "a frame under the blank plates",
+      "words": 23,
+      "photo": "",
+      "voice": "",
+      "needs": "Twelve messages that mattered, or two, or one. The wall does not judge the number.",
+      "has_photo": false
+    },
+    {
+      "key": "w_talk_3",
+      "district": "conversations",
+      "title": "The Long One",
+      "object": "a frame by the shelves",
+      "words": 22,
+      "photo": "",
+      "voice": "",
+      "needs": "The message that took the longest to write, or the one that took no time at all.",
+      "has_photo": false
+    },
+    {
+      "key": "w_atelier_1",
+      "district": "atelier",
+      "title": "The Turntable",
+      "object": "a frame at the rig",
+      "words": 26,
+      "photo": "",
+      "voice": "",
+      "needs": "Nothing personal. This one is about the work, and it is honest about it.",
+      "has_photo": false
+    },
+    {
+      "key": "w_atelier_2",
+      "district": "atelier",
+      "title": "The Curve",
+      "object": "a frame beside the ramps",
+      "words": 28,
+      "photo": "",
+      "voice": "",
+      "needs": "A clip that made you rewind it. That is the same idea.",
+      "has_photo": false
+    },
+    {
+      "key": "w_atelier_3",
+      "district": "atelier",
+      "title": "The Stage",
+      "object": "a frame at the stage lip",
+      "words": 16,
+      "photo": "",
+      "voice": "",
+      "needs": "A video of the two of you being bad at something together.",
+      "has_photo": false
+    },
+    {
+      "key": "w_sound_1",
+      "district": "sound",
+      "title": "The Music Box",
+      "object": "a frame on a music box",
+      "words": 20,
+      "photo": "",
+      "voice": "",
+      "needs": "The song that is yours. Upload it, and this box plays it.",
+      "has_photo": false
+    },
+    {
+      "key": "w_sound_2",
+      "district": "sound",
+      "title": "The Shell",
+      "object": "a frame at the acoustic shell",
+      "words": 21,
+      "photo": "",
+      "voice": "",
+      "needs": "A voice note. Yours, or the one you kept.",
+      "has_photo": false
+    },
+    {
+      "key": "w_sound_3",
+      "district": "sound",
+      "title": "The Fountain",
+      "object": "a frame at the water",
+      "words": 12,
+      "photo": "",
+      "voice": "",
+      "needs": "A recording of somewhere you were together, with nothing but background in it.",
+      "has_photo": false
+    },
+    {
+      "key": "w_month_1",
+      "district": "monthsary",
+      "title": "The First Pavilion",
+      "object": "a frame in the first pavilion",
+      "words": 20,
+      "photo": "",
+      "voice": "",
+      "needs": "A photograph from the first month, even a bad one. Especially a bad one.",
+      "has_photo": false
+    },
+    {
+      "key": "w_month_2",
+      "district": "monthsary",
+      "title": "The Middle",
+      "object": "a frame at the fountain",
+      "words": 20,
+      "photo": "",
+      "voice": "",
+      "needs": "One ordinary photograph from an ordinary month.",
+      "has_photo": false
+    },
+    {
+      "key": "w_month_3",
+      "district": "monthsary",
+      "title": "The Last Plate",
+      "object": "a frame at the far pavilion",
+      "words": 20,
+      "photo": "",
+      "voice": "",
+      "needs": "A photograph from the most recent month you would want on a wall.",
+      "has_photo": false
+    },
+    {
+      "key": "w_theater_1",
+      "district": "theater",
+      "title": "The Screen",
+      "object": "a frame under the screen",
+      "words": 26,
+      "photo": "",
+      "voice": "",
+      "needs": "A video of the two of you, any length. It plays here.",
+      "has_photo": false
+    },
+    {
+      "key": "w_theater_2",
+      "district": "theater",
+      "title": "The Back Row",
+      "object": "a frame in the last row",
+      "words": 10,
+      "photo": "",
+      "voice": "",
+      "needs": "The film you saw on the date this district is named after, if there was one.",
+      "has_photo": false
+    },
+    {
+      "key": "w_theater_3",
+      "district": "theater",
+      "title": "The Small Room",
+      "object": "a frame in the private room",
+      "words": 19,
+      "photo": "",
+      "voice": "",
+      "needs": "A clip only the two of you would find funny.",
+      "has_photo": false
+    },
+    {
+      "key": "w_fest_1",
+      "district": "festival",
+      "title": "The Wheel",
+      "object": "a frame at the ferris wheel",
+      "words": 22,
+      "photo": "",
+      "voice": "",
+      "needs": "A fairground photograph, or the story of one you almost went to.",
+      "has_photo": false
+    },
+    {
+      "key": "w_fest_2",
+      "district": "festival",
+      "title": "The Carousel",
+      "object": "a frame by the horses",
+      "words": 12,
+      "photo": "",
+      "voice": "",
+      "needs": "Something from childhood you would show each other.",
+      "has_photo": false
+    },
+    {
+      "key": "w_fest_3",
+      "district": "festival",
+      "title": "The Wishing Fountain",
+      "object": "a frame at the water",
+      "words": 17,
+      "photo": "",
+      "voice": "",
+      "needs": "One wish you are willing to say out loud now.",
+      "has_photo": false
+    },
+    {
+      "key": "w_distance_1",
+      "district": "distance",
+      "title": "The Platform",
+      "object": "a frame on the platform",
+      "words": 22,
+      "photo": "",
+      "voice": "",
+      "needs": "A photograph of a departure you actually had, or a screenshot of the message sent from one.",
+      "has_photo": false
+    },
+    {
+      "key": "w_distance_2",
+      "district": "distance",
+      "title": "The Window",
+      "object": "a frame on the footbridge",
+      "words": 27,
+      "photo": "",
+      "voice": "",
+      "needs": "A photograph of a city at night, taken from far enough away to miss it.",
+      "has_photo": false
+    },
+    {
+      "key": "w_distance_3",
+      "district": "distance",
+      "title": "The Lounge",
+      "object": "a frame in the waiting room",
+      "words": 14,
+      "photo": "",
+      "voice": "",
+      "needs": "The message you sent while waiting for something.",
+      "has_photo": false
+    },
+    {
+      "key": "w_lights_1",
+      "district": "citylights",
+      "title": "The Neon",
+      "object": "a frame under the signs",
+      "words": 15,
+      "photo": "",
+      "voice": "",
+      "needs": "A photograph of a sign, any sign, somewhere you were together.",
+      "has_photo": false
+    },
+    {
+      "key": "w_lights_2",
+      "district": "citylights",
+      "title": "The Roof",
+      "object": "a frame on the rooftop",
+      "words": 14,
+      "photo": "",
+      "voice": "",
+      "needs": "A photograph with a skyline behind you.",
+      "has_photo": false
+    },
+    {
+      "key": "w_lights_3",
+      "district": "citylights",
+      "title": "The Crossing",
+      "object": "a frame at the crossing",
+      "words": 13,
+      "photo": "",
+      "voice": "",
+      "needs": "A photograph taken mid-street, badly lit, moving.",
+      "has_photo": false
+    },
+    {
+      "key": "w_season_1",
+      "district": "seasons",
+      "title": "Spring",
+      "object": "a frame under the blossom",
+      "words": 20,
+      "photo": "",
+      "voice": "",
+      "needs": "A photograph from the beginning of something.",
+      "has_photo": false
+    },
+    {
+      "key": "w_season_2",
+      "district": "seasons",
+      "title": "Summer",
+      "object": "a frame by the lake",
+      "words": 19,
+      "photo": "",
+      "voice": "",
+      "needs": "A photograph that looks warm.",
+      "has_photo": false
+    },
+    {
+      "key": "w_season_3",
+      "district": "seasons",
+      "title": "Autumn",
+      "object": "a frame on the leaf path",
+      "words": 13,
+      "photo": "",
+      "voice": "",
+      "needs": "A photograph where you are wearing a jacket.",
+      "has_photo": false
+    },
+    {
+      "key": "w_season_4",
+      "district": "seasons",
+      "title": "Winter",
+      "object": "a frame in the cabin",
+      "words": 11,
+      "photo": "",
+      "voice": "",
+      "needs": "A photograph from the coldest night you remember together.",
+      "has_photo": false
+    },
+    {
+      "key": "w_star_1",
+      "district": "observatory",
+      "title": "The First Year",
+      "object": "a frame at the first constellation",
+      "words": 22,
+      "photo": "",
+      "voice": "",
+      "needs": "Three things from year one, in order.",
+      "has_photo": false
+    },
+    {
+      "key": "w_star_2",
+      "district": "observatory",
+      "title": "The Second Year",
+      "object": "a frame at the second constellation",
+      "words": 21,
+      "photo": "",
+      "voice": "",
+      "needs": "One ordinary week you would happily live again.",
+      "has_photo": false
+    },
+    {
+      "key": "w_star_3",
+      "district": "observatory",
+      "title": "The Third Year",
+      "object": "a frame at the third constellation",
+      "words": 15,
+      "photo": "",
+      "voice": "",
+      "needs": "A photograph from this year, the one you would put last in an album.",
+      "has_photo": false
+    },
+    {
+      "key": "w_infinite_1",
+      "district": "infinite",
+      "title": "The Shelves",
+      "object": "a frame on the ground floor",
+      "words": 18,
+      "photo": "",
+      "voice": "",
+      "needs": "A ticket, a receipt, a note. Photograph it.",
+      "has_photo": false
+    },
+    {
+      "key": "w_infinite_2",
+      "district": "infinite",
+      "title": "The Second Floor",
+      "object": "a frame upstairs",
+      "words": 20,
+      "photo": "",
+      "voice": "",
+      "needs": "Something you kept for no reason.",
+      "has_photo": false
+    },
+    {
+      "key": "w_infinite_3",
+      "district": "infinite",
+      "title": "Not Yet",
+      "object": "a frame in the dark room",
+      "words": 18,
+      "photo": "",
+      "voice": "",
+      "needs": "Nothing yet. This room is for what has not happened.",
+      "has_photo": false
+    }
+  ],
+  "secrets": [
+    {
+      "id": "secret_bleachers",
+      "district": "school",
+      "title": "Behind the Bleachers",
+      "body": "A gap of about a metre, and a whole other school inside it."
+    },
+    {
+      "id": "secret_pier",
+      "district": "firstdate",
+      "title": "Under the Pier",
+      "body": "The water sounds completely different from underneath."
+    },
+    {
+      "id": "secret_maze",
+      "district": "fantasy",
+      "title": "The End of the Maze",
+      "body": "The hedge opens on nothing at all, which is the reward."
+    },
+    {
+      "id": "secret_archive",
+      "district": "archive",
+      "title": "Behind the Colonnade",
+      "body": "A service gap between the piers. Cool air, and the sound of your own steps."
+    },
+    {
+      "id": "secret_willows",
+      "district": "rainypark",
+      "title": "Under the Willows",
+      "body": "The branches hang low enough to make a room, and the ground is dry underneath."
+    },
+    {
+      "id": "secret_garden",
+      "district": "garden",
+      "title": "Beyond the Arches",
+      "body": "Past the last arch the lanterns stop, and the sky does the lighting."
+    },
+    {
+      "id": "secret_terminals",
+      "district": "conversations",
+      "title": "Behind the Terminals",
+      "body": "A service aisle between the last shelf and the wall, warm from the lamps, and entirely silent."
+    },
+    {
+      "id": "secret_projection",
+      "district": "theater",
+      "title": "The Projection Room",
+      "body": "A hatch above the private room, a stool, and a window the size of a shoebox that shows the whole screen."
+    },
+    {
+      "id": "secret_dome",
+      "district": "observatory",
+      "title": "Inside the Dome",
+      "body": "The floor of the dome, under the slit, where the sky comes in as a stripe of light."
+    },
+    {
+      "id": "secret_carousel",
+      "district": "festival",
+      "title": "Under the Carousel",
+      "body": "The machinery, the smell of grease, and the sound of a horse going round above your head."
+    },
+    {
+      "id": "secret_roof",
+      "district": "citylights",
+      "title": "The Roof Nobody Rents",
+      "body": "Up the service stair, past the café, a flat roof with four bulbs and the whole lit city in front of it."
+    },
+    {
+      "id": "secret_turntable",
+      "district": "atelier",
+      "title": "Behind the Turntable",
+      "body": "A storage nook of spare limbs, a wall of sticky notes in three colours, and a pot of cold tea."
+    }
+  ],
+  "npcs": [
+    {
+      "id": "npc_animator",
+      "title": "The Animator",
+      "where": "the atelier",
+      "lines": 3
+    },
+    {
+      "id": "npc_archivist",
+      "title": "The Archivist",
+      "where": "the long archive",
+      "lines": 3
+    },
+    {
+      "id": "npc_astronomer",
+      "title": "The Astronomer",
+      "where": "the observatory",
+      "lines": 3
+    },
+    {
+      "id": "npc_busker",
+      "title": "The Busker",
+      "where": "the square",
+      "lines": 3
+    },
+    {
+      "id": "npc_caretaker",
+      "title": "The Caretaker",
+      "where": "the school walkway",
+      "lines": 3
+    },
+    {
+      "id": "npc_composer",
+      "title": "The Composer",
+      "where": "the sound garden",
+      "lines": 3
+    },
+    {
+      "id": "npc_conductor",
+      "title": "The Conductor",
+      "where": "the platform",
+      "lines": 3
+    },
+    {
+      "id": "npc_florist",
+      "title": "The Florist",
+      "where": "the flower stall",
+      "lines": 3
+    },
+    {
+      "id": "npc_groundskeeper",
+      "title": "The Groundskeeper",
+      "where": "the park",
+      "lines": 3
+    },
+    {
+      "id": "npc_guide",
+      "title": "The Guide",
+      "where": "the museum door",
+      "lines": 4
+    },
+    {
+      "id": "npc_herbalist",
+      "title": "The Herbalist",
+      "where": "the valley",
+      "lines": 3
+    },
+    {
+      "id": "npc_keeper",
+      "title": "The Keeper",
+      "where": "the other world",
+      "lines": 3
+    },
+    {
+      "id": "npc_librarian",
+      "title": "The Librarian",
+      "where": "the infinite archive",
+      "lines": 3
+    },
+    {
+      "id": "npc_neighbour",
+      "title": "The Neighbour",
+      "where": "the street",
+      "lines": 3
+    },
+    {
+      "id": "npc_neon",
+      "title": "The Busker",
+      "where": "the city of lights",
+      "lines": 3
+    },
+    {
+      "id": "npc_planner",
+      "title": "The Planner",
+      "where": "the boulevard",
+      "lines": 3
+    },
+    {
+      "id": "npc_postman",
+      "title": "The Postman",
+      "where": "the street",
+      "lines": 3
+    },
+    {
+      "id": "npc_reader",
+      "title": "The Reader",
+      "where": "the conversations",
+      "lines": 3
+    },
+    {
+      "id": "npc_student",
+      "title": "A Student",
+      "where": "the yard",
+      "lines": 3
+    },
+    {
+      "id": "npc_usher",
+      "title": "The Usher",
+      "where": "the theater",
+      "lines": 3
+    },
+    {
+      "id": "npc_vendor",
+      "title": "The Vendor",
+      "where": "the festival",
+      "lines": 3
+    },
+    {
+      "id": "npc_waiter",
+      "title": "The Waiter",
+      "where": "the first table",
+      "lines": 3
+    },
+    {
+      "id": "npc_witness",
+      "title": "The Witness",
+      "where": "the beginning",
+      "lines": 3
+    }
+  ],
+  "quests": [
+    {
+      "id": "the_long_way",
+      "title": "The Long Way",
+      "kind": "districts",
+      "desc": "Walk into all twenty-one districts. No teleporting; the roads are the point.",
+      "reward": "The map stops being a list and becomes a place."
+    },
+    {
+      "id": "every_frame",
+      "title": "Every Frame",
+      "kind": "exhibits",
+      "desc": "Read all twenty-eight exhibits in the museum.",
+      "reward": "The lanterns in the garden light, and the case in the rotunda opens."
+    },
+    {
+      "id": "the_stars",
+      "title": "The Twelve",
+      "kind": "stars",
+      "desc": "Find all twelve brass stars hidden in the museum.",
+      "reward": "A line in the letter that only appears if you found them."
+    },
+    {
+      "id": "all_memories",
+      "title": "Every Object",
+      "kind": "memories",
+      "desc": "Find all seventy-two memory objects in the open world.",
+      "reward": "The garden's pool reflects the whole sky."
+    },
+    {
+      "id": "the_hidden",
+      "title": "The Hidden",
+      "kind": "secrets",
+      "desc": "Stand in all twelve places that nothing points at.",
+      "reward": "The hidden places get names, and the journal admits they were always there."
+    }
+  ],
+  "missing": {
+    "photographs": 28,
+    "videos": 28,
+    "audio": 45,
+    "world_photographs": 72
+  },
+  "wings": {
+    "year1": {
+      "label": "YEAR ONE",
+      "years": "2024 — 2025",
+      "exhibits": 8
+    },
+    "year2": {
+      "label": "YEAR TWO",
+      "years": "2025 — 2026",
+      "exhibits": 8
+    },
+    "year3": {
+      "label": "YEAR THREE",
+      "years": "2026 — 2027",
+      "exhibits": 8
+    },
+    "archive": {
+      "label": "THE LOWER ARCHIVE",
+      "years": "the rooms that needed patience",
+      "exhibits": 4
+    }
+  },
+  "exhibits": [
+    {
+      "key": "y1_01",
+      "room": "year1",
+      "index": 1,
+      "title": "The First Twenty-Fifth",
+      "date": "February 25, 2024",
+      "words": 53,
+      "photo": "",
+      "video": "",
+      "needs": "Confirm the date you both count from, and add the earliest photograph of the two of you if one exists.",
+      "has_photo": false
+    },
+    {
+      "key": "y1_02",
+      "room": "year1",
+      "index": 2,
+      "title": "The First Ordinary Day",
+      "date": "2024 · the days right after",
+      "words": 50,
+      "photo": "",
+      "video": "",
+      "needs": "Replace with the actual first ordinary day you remember — a message thread, a photo of nothing in particular.",
+      "has_photo": false
+    },
+    {
+      "key": "y1_03",
+      "room": "year1",
+      "index": 3,
+      "title": "Learning the Sound of You",
+      "date": "2024 · early",
+      "words": 53,
+      "photo": "",
+      "video": "",
+      "needs": "Add the thing you actually learned first about her — the specific tell, not a general one.",
+      "has_photo": false
+    },
+    {
+      "key": "y1_04",
+      "room": "year1",
+      "index": 4,
+      "title": "The Walk Without a Destination",
+      "date": "2024 · some evening",
+      "words": 52,
+      "photo": "",
+      "video": "",
+      "needs": "Name the real place you walked, or replace with the actual no-plan evening you both remember.",
+      "has_photo": false
+    },
+    {
+      "key": "y1_05",
+      "room": "year1",
+      "index": 5,
+      "title": "The Message I Rewrote",
+      "date": "2024",
+      "words": 56,
+      "photo": "",
+      "video": "",
+      "needs": "Paste the real message (screenshot), with the date it was sent.",
+      "has_photo": false
+    },
+    {
+      "key": "y1_06",
+      "room": "year1",
+      "index": 6,
+      "title": "Your Name in My Phone",
+      "date": "2024",
+      "words": 57,
+      "photo": "",
+      "video": "",
+      "needs": "Optional: the contact name, if it is a small joke you do not mind showing.",
+      "has_photo": false
+    },
+    {
+      "key": "y1_07",
+      "room": "year1",
+      "index": 7,
+      "title": "The Wet Season",
+      "date": "2024 · the rainy weeks",
+      "words": 55,
+      "photo": "",
+      "video": "",
+      "needs": "Replace with the real rain memory — including the soaked day if that is this one.",
+      "has_photo": false
+    },
+    {
+      "key": "y1_08",
+      "room": "year1",
+      "index": 8,
+      "title": "One Year, Measured Small",
+      "date": "February 2025",
+      "words": 53,
+      "photo": "",
+      "video": "",
+      "needs": "Add the photo from the first anniversary, if there is one.",
+      "has_photo": false
+    },
+    {
+      "key": "y2_01",
+      "room": "year2",
+      "index": 1,
+      "title": "The Second Twenty-Fifth",
+      "date": "February 25, 2025",
+      "words": 56,
+      "photo": "",
+      "video": "",
+      "needs": "Add the second-anniversary photo and anything you did that day.",
+      "has_photo": false
+    },
+    {
+      "key": "y2_02",
+      "room": "year2",
+      "index": 2,
+      "title": "Learning to Disagree Gently",
+      "date": "2025",
+      "words": 62,
+      "photo": "",
+      "video": "",
+      "needs": "Replace with the real argument and how it actually resolved, in your own words.",
+      "has_photo": false
+    },
+    {
+      "key": "y2_03",
+      "room": "year2",
+      "index": 3,
+      "title": "The Month I Was Too Busy",
+      "date": "2025",
+      "words": 60,
+      "photo": "",
+      "video": "",
+      "needs": "Name the actual month and what was taking the time.",
+      "has_photo": false
+    },
+    {
+      "key": "y2_04",
+      "room": "year2",
+      "index": 4,
+      "title": "When You Were Tired",
+      "date": "2025",
+      "words": 57,
+      "photo": "",
+      "video": "",
+      "needs": "Replace with the real tired season, from her side as well as yours.",
+      "has_photo": false
+    },
+    {
+      "key": "y2_05",
+      "room": "year2",
+      "index": 5,
+      "title": "The Things We Stopped Explaining",
+      "date": "2025",
+      "words": 56,
+      "photo": "",
+      "video": "",
+      "needs": "Replace with the specific unspoken thing you had to say out loud.",
+      "has_photo": false
+    },
+    {
+      "key": "y2_06",
+      "room": "year2",
+      "index": 6,
+      "title": "The Song on Repeat",
+      "date": "2025",
+      "words": 55,
+      "photo": "",
+      "video": "",
+      "needs": "AUDIO: which songs became ours? They must be licensed files you own or Roblox audio ids.",
+      "has_photo": false
+    },
+    {
+      "key": "y2_07",
+      "room": "year2",
+      "index": 7,
+      "title": "Two Versions of One Day",
+      "date": "2025",
+      "words": 56,
+      "photo": "",
+      "video": "",
+      "needs": "Replace with two of your accounts of the same day, side by side, if you are brave.",
+      "has_photo": false
+    },
+    {
+      "key": "y2_08",
+      "room": "year2",
+      "index": 8,
+      "title": "The Second Year, Honestly",
+      "date": "2026 · before the twenty-fifth",
+      "words": 53,
+      "photo": "",
+      "video": "",
+      "needs": "Add the photograph that best represents year two, not the prettiest one.",
+      "has_photo": false
+    },
+    {
+      "key": "y3_01",
+      "room": "year3",
+      "index": 1,
+      "title": "The Third Twenty-Fifth",
+      "date": "February 25, 2026",
+      "words": 63,
+      "photo": "",
+      "video": "",
+      "needs": "Add the third-anniversary photo and where you actually were that day.",
+      "has_photo": false
+    },
+    {
+      "key": "y3_02",
+      "room": "year3",
+      "index": 2,
+      "title": "The Year of Small Repairs",
+      "date": "2026",
+      "words": 49,
+      "photo": "",
+      "video": "",
+      "needs": "Replace with the real repair — the specific thing you fixed between you.",
+      "has_photo": false
+    },
+    {
+      "key": "y3_03",
+      "room": "year3",
+      "index": 3,
+      "title": "The Habit of Checking In",
+      "date": "2026",
+      "words": 55,
+      "photo": "",
+      "video": "",
+      "needs": "Optional: a screenshot of a check-in message that made a bad day survivable.",
+      "has_photo": false
+    },
+    {
+      "key": "y3_04",
+      "room": "year3",
+      "index": 4,
+      "title": "The Future Tense",
+      "date": "2026",
+      "words": 53,
+      "photo": "",
+      "video": "",
+      "needs": "Only fill this in with plans you are both actually making. Leave it vague if they are not.",
+      "has_photo": false
+    },
+    {
+      "key": "y3_05",
+      "room": "year3",
+      "index": 5,
+      "title": "The Photograph I Keep",
+      "date": "2026",
+      "words": 57,
+      "photo": "",
+      "video": "",
+      "needs": "Which photograph is it? This slot should hold that exact one.",
+      "has_photo": false
+    },
+    {
+      "key": "y3_06",
+      "room": "year3",
+      "index": 6,
+      "title": "What Three Years Sounds Like",
+      "date": "2026 · late",
+      "words": 50,
+      "photo": "",
+      "video": "",
+      "needs": "Optional: a voice note or video where your shorthand is audible.",
+      "has_photo": false
+    },
+    {
+      "key": "y3_07",
+      "room": "year3",
+      "index": 7,
+      "title": "An Ordinary Day",
+      "date": "2026 · an ordinary day",
+      "words": 56,
+      "photo": "",
+      "video": "",
+      "needs": "Replace with a genuinely ordinary day. The duller, the better.",
+      "has_photo": false
+    },
+    {
+      "key": "y3_08",
+      "room": "year3",
+      "index": 8,
+      "title": "Still Choosing",
+      "date": "February 2027",
+      "words": 59,
+      "photo": "",
+      "video": "",
+      "needs": "Add the most recent photograph of the two of you.",
+      "has_photo": false
+    },
+    {
+      "key": "ar_01",
+      "room": "archive",
+      "index": 1,
+      "title": "The Week I Answered Late",
+      "date": "2025 · a hard week",
+      "words": 56,
+      "photo": "",
+      "video": "",
+      "needs": "What actually happened that week? If it is on both sides, write both.",
+      "has_photo": false
+    },
+    {
+      "key": "ar_02",
+      "room": "archive",
+      "index": 2,
+      "title": "The Misunderstanding",
+      "date": "2025",
+      "words": 59,
+      "photo": "",
+      "video": "",
+      "needs": "Name the misunderstanding and what unravelled it.",
+      "has_photo": false
+    },
+    {
+      "key": "ar_03",
+      "room": "archive",
+      "index": 3,
+      "title": "Distance That Was Only a Schedule",
+      "date": "2026",
+      "words": 49,
+      "photo": "",
+      "video": "",
+      "needs": "Replace with the real logistics — the months when schedule, not feeling, was the problem.",
+      "has_photo": false
+    },
+    {
+      "key": "ar_04",
+      "room": "archive",
+      "index": 4,
+      "title": "What We Learned to Say Instead",
+      "date": "2027",
+      "words": 55,
+      "photo": "",
+      "video": "",
+      "needs": "Add the real phrase. The one you both actually use.",
+      "has_photo": false
+    }
+  ],
+  "empty_frames": [
+    {
+      "room": "year1",
+      "index": 1,
+      "needs": "One photograph from year one."
+    },
+    {
+      "room": "year2",
+      "index": 1,
+      "needs": "One photograph from year two."
+    },
+    {
+      "room": "year3",
+      "index": 1,
+      "needs": "One photograph from year three."
+    }
+  ],
+  "audio": [
+    {
+      "cue": "amb_archive",
+      "label": "Lower archive room tone",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_atelier",
+      "label": "A workshop, a turntable, a pencil on paper",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_beginning",
+      "label": "A meadow, two chairs, birds at a distance",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_city",
+      "label": "City air, a tram, three conversations",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_date",
+      "label": "Water under a pier, string lights humming",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_distance",
+      "label": "A platform, rails cooling, a board clicking",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_fest",
+      "label": "A fairground at dusk, a generator, laughter",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_fog",
+      "label": "Fog: almost nothing, which is the point",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_garden",
+      "label": "Night air, water, three hundred insects",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_home",
+      "label": "A street with a lawnmower somewhere",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_infinite",
+      "label": "Three floors of paper and careful footsteps",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_lights",
+      "label": "Neon, traffic, a busker two streets over",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_longarchive",
+      "label": "Stone air, one pair of shoes",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_month",
+      "label": "A boulevard of lamps and brass plates",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_obs",
+      "label": "A dome, wind at the slit, forty quiet stars",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_otherworld",
+      "label": "A room tone that has never existed",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_park",
+      "label": "Rain on leaves, a pond",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_plaza",
+      "label": "Grounds air, fountains, footsteps",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_rain",
+      "label": "Rain falling on everything",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_rotunda",
+      "label": "Rotunda room tone",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_school",
+      "label": "Corridor air, a bell far away",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_seasons",
+      "label": "Four winds arguing in four directions",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_sound",
+      "label": "Chimes, water, and a shell holding a note",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_storm",
+      "label": "Heavy rain and a distant rumble",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_talk",
+      "label": "A warm room, terminal fans, one lamp humming",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_theater",
+      "label": "A cinema house before the film, seats folding",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_vestibule",
+      "label": "Entrance hall air",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_year1",
+      "label": "Year One room tone",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_year2",
+      "label": "Year Two room tone",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_year3",
+      "label": "Year Three room tone",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "music_festival",
+      "label": "The festival theme",
+      "id": "",
+      "looped": false
+    },
+    {
+      "cue": "music_finale",
+      "label": "Finale theme",
+      "id": "",
+      "looped": false
+    },
+    {
+      "cue": "music_garden",
+      "label": "The garden theme",
+      "id": "",
+      "looped": false
+    },
+    {
+      "cue": "music_intro",
+      "label": "Opening theme",
+      "id": "",
+      "looped": false
+    },
+    {
+      "cue": "music_theater",
+      "label": "The projection room theme",
+      "id": "",
+      "looped": false
+    },
+    {
+      "cue": "music_wing",
+      "label": "Wing arrival theme",
+      "id": "",
+      "looped": false
+    },
+    {
+      "cue": "sfx_chime",
+      "label": "A chime answering a hand",
+      "id": "",
+      "looped": false
+    },
+    {
+      "cue": "sfx_discover",
+      "label": "A memory object answering",
+      "id": "",
+      "looped": false
+    },
+    {
+      "cue": "sfx_frame",
+      "label": "Frame opening",
+      "id": "",
+      "looped": false
+    },
+    {
+      "cue": "sfx_letter",
+      "label": "Letter unfolding",
+      "id": "",
+      "looped": false
+    },
+    {
+      "cue": "sfx_lid",
+      "label": "Stone lid",
+      "id": "",
+      "looped": false
+    },
+    {
+      "cue": "sfx_secret",
+      "label": "A hidden place noticing you",
+      "id": "",
+      "looped": false
+    },
+    {
+      "cue": "sfx_star",
+      "label": "Brass star collected",
+      "id": "",
+      "looped": false
+    },
+    {
+      "cue": "sfx_tram",
+      "label": "A tram pulling away",
+      "id": "",
+      "looped": false
+    },
+    {
+      "cue": "sfx_weather",
+      "label": "Weather turning over",
+      "id": "",
+      "looped": false
+    }
+  ],
+  "keepsakes": [
+    {
+      "index": 1,
+      "name": "Star I — Near the sculpture",
+      "hint": "Where the bronze almost touches."
+    },
+    {
+      "index": 2,
+      "name": "Star II — Behind the directory",
+      "hint": "Look at the floor by the board nobody reads."
+    },
+    {
+      "index": 3,
+      "name": "Star III — Year One, first wall",
+      "hint": "Down low, close to the skirting."
+    },
+    {
+      "index": 4,
+      "name": "Star IV — Under the far bench",
+      "hint": "Year One ends in a corner that is easy to skip."
+    },
+    {
+      "index": 5,
+      "name": "Star V — Year Two, north end",
+      "hint": "By the wall the paintings do not reach."
+    },
+    {
+      "index": 6,
+      "name": "Star VI — Year Two, far end",
+      "hint": "Before the stairs, look down."
+    },
+    {
+      "index": 7,
+      "name": "Star VII — Across the corridor",
+      "hint": "Opposite the last frame of the second year."
+    },
+    {
+      "index": 8,
+      "name": "Star VIII — Year Three, first wall",
+      "hint": "Just inside, if you are already looking."
+    },
+    {
+      "index": 9,
+      "name": "Star IX — Year Three, far end",
+      "hint": "Past the last exhibit, on the floor."
+    },
+    {
+      "index": 10,
+      "name": "Star X — Bottom of the stairs",
+      "hint": "The archive is dark. It is still there."
+    },
+    {
+      "index": 11,
+      "name": "Star XI — Archive corner",
+      "hint": "The corner with no light on it."
+    },
+    {
+      "index": 12,
+      "name": "Star XII — Behind the archive bench",
+      "hint": "Look where you would sit."
+    }
+  ],
+  "gaps": [
+    "no photograph is supplied for any of the 28 exhibits",
+    "three frames are intentionally empty and say so in the building",
+    "no audio id is supplied for any cue, so the museum is silent",
+    "the place has not been opened in Roblox Studio, so nothing here is playtested",
+    "the personalised letter is a template and must be replaced with your own words",
+    "none of the 35 open-world memory objects has a photograph or a voice note yet",
+    "the open world has never been walked: roads, bridges and districts are unplayed",
+    "the companion is client-side only and is not visible to other players",
+    "weather, wind, rain and wildlife are cosmetic client systems, not simulated physics"
+  ]
+}
