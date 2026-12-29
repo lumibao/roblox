@@ -161,27 +161,77 @@ local function build()
 	end)
 	videoButton.Visible = false
 
-	-- photo plate: an ImageLabel plus an honest "pending" state
+	-- Photo plate: the same engraving that hangs in the world behind the glass.
+	-- The reader and the frame must never disagree about what is missing.
 	local pendingPlate = UI.New("Frame", {
-		Name = "PendingPlate",
+		Name = "PlateArt",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.new(0.8, 0, 0.8, 0),
-		BackgroundColor3 = Config.Colors.Panel,
+		BackgroundColor3 = Color3.fromRGB(17, 17, 19),
 		BorderSizePixel = 0,
 		Parent = photoArea,
 	})
-	UI.Corner(pendingPlate, 2)
-	UI.Stroke(pendingPlate, Config.Colors.BrassDim, 1, 0.35)
-	UI.Label({
-		Name = "PendingText",
-		Text = "PHOTOGRAPH\nPENDING",
+	UI.Corner(pendingPlate, 3)
+	for _, band in ipairs({
+		{ "BandTop", 0, 0.30, Color3.fromRGB(30, 27, 24) },
+		{ "BandMid", 0.30, 0.40, Color3.fromRGB(44, 37, 29) },
+		{ "BandLow", 0.70, 0.30, Color3.fromRGB(18, 17, 19) },
+	}) do
+		UI.New("Frame", {
+			Name = band[1],
+			Position = UDim2.fromScale(0, band[2]),
+			Size = UDim2.fromScale(1, band[3]),
+			BackgroundColor3 = band[4],
+			BorderSizePixel = 0,
+			Parent = pendingPlate,
+		})
+	end
+	local medallion = UI.New("Frame", {
+		Name = "Medallion",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 0.5, -34),
+		Size = UDim2.new(0, 128, 0, 128),
+		BackgroundColor3 = Color3.fromRGB(20, 19, 18),
+		BorderSizePixel = 0,
+		Parent = pendingPlate,
+	})
+	UI.Corner(medallion, 64)
+	UI.Stroke(medallion, Config.Colors.Brass, 2, 0.35)
+	local photoNumber = UI.Label({
+		Name = "PlateNumber",
+		Text = "",
 		Font = UI.Font(Config.Fonts.Display),
-		TextSize = 18,
-		TextColor3 = Config.Colors.Muted,
+		TextSize = 44,
+		TextColor3 = Config.Colors.Brass,
 		TextXAlignment = Enum.TextXAlignment.Center,
 		TextYAlignment = Enum.TextYAlignment.Center,
 		Size = UDim2.fromScale(1, 1),
+		Parent = medallion,
+	})
+	local photoIndex = UI.Label({
+		Name = "PendingIndex",
+		Text = "",
+		TextSize = 13,
+		TextColor3 = Color3.fromRGB(120, 108, 92),
+		TextXAlignment = Enum.TextXAlignment.Center,
+		TextYAlignment = Enum.TextYAlignment.Center,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 1, -62),
+		Size = UDim2.new(0.9, 0, 0, 18),
+		Parent = pendingPlate,
+	})
+	local pendingCaption = UI.Label({
+		Name = "PendingText",
+		Text = "AWAITING PHOTOGRAPH",
+		Font = UI.Font(Config.Fonts.Display),
+		TextSize = 15,
+		TextColor3 = Config.Colors.Amber,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		TextYAlignment = Enum.TextYAlignment.Center,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 1, -34),
+		Size = UDim2.new(0.9, 0, 0, 20),
 		Parent = pendingPlate,
 	})
 	photoArea:SetAttribute("Pending", true)
@@ -190,8 +240,11 @@ local function build()
 	return screen
 end
 
+local WING_NUMERAL = { year1 = "I", year2 = "II", year3 = "III", archive = "IV" }
+local ROMAN = { "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII" }
+
 local function setPhoto(photoId)
-	local pendingPlate = photoArea:FindFirstChild("PendingPlate")
+	local pendingPlate = photoArea:FindFirstChild("PlateArt")
 	local image = photoArea:FindFirstChild("PhotoImage")
 	if photoId ~= "" then
 		if not image then
@@ -215,9 +268,17 @@ local function setPhoto(photoId)
 		end
 		if pendingPlate then
 			pendingPlate.Visible = true
-			local caption = pendingPlate:FindFirstChild("PendingText")
-			if caption then
-				caption.Text = "PHOTOGRAPH\nPENDING"
+			local memory = current
+			local roomId = memory and memory.room or currentRoom or ""
+			local index = (memory and memory.index) or 1
+			local label = string.format("%s·%d", WING_NUMERAL[roomId] or "?", index)
+			local numeral = pendingPlate:FindFirstChild("PlateNumber", true)
+			if numeral then
+				numeral.Text = ROMAN[index] or tostring(index)
+			end
+			local catalogue = pendingPlate:FindFirstChild("PendingIndex")
+			if catalogue then
+				catalogue.Text = "CAT. " .. label .. "   ·   NO PHOTOGRAPH"
 			end
 		end
 	end

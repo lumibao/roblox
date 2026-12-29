@@ -9,7 +9,7 @@ perform in Studio.
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Place builds | `python3 tools/build_place.py` | 701 instances, 27 scripts, 0.55 MB |
+| Place builds | `python3 tools/build_place.py` | 1,450 instances, 27 scripts, 0.99 MB |
 | Place parses, 10 services present | `python3 tools/verify_place.py` | pass |
 | Every `src/` script embedded, right class, non-empty | same | pass |
 | All 28 exhibits exist with photo slot, plaque, spotlight, prompt, replay marker | same | pass |
@@ -59,9 +59,11 @@ that is wrong; every item here maps to a tuning value, not to missing code.
 9. On entry: a short film, then free movement.
 10. Frames are dim at a distance, brighter within ~30 studs, and their spotlights
     follow you along the wall.
-11. `E` on a frame opens the reader: plaque title matches, `PHOTOGRAPH PENDING`
-    shows, text fits without clipping, `→`/`←` move through the wing, `ESC`
-    closes.
+11. `E` on a frame opens the reader: plaque title matches, the plate shows the
+    exhibit numeral and `AWAITING PHOTOGRAPH`, text fits without clipping,
+    `→`/`←` move through the wing, `ESC` closes.
+11a. The frame in the world and the reader show the *same* numeral, and the brass
+    tag beside the frame carries the same catalogue number (`I·3`).
 12. Read all eight. The HUD counter rises and the frame keeps a warmer light.
 13. The empty frame at the end of the wing says what it is missing.
 

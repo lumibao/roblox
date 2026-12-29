@@ -20,7 +20,7 @@ src/**/*.lua       ─┘                              │
 
 | Tool | What it proves | Needs |
 | --- | --- | --- |
-| `build_place.py` | writes the place: 701 instances, 27 scripts | python3 |
+| `build_place.py` | writes the place: 1,450 instances, 27 scripts | python3 |
 | `verify_place.py` | every exhibit/marker/prompt/require matches the text | python3 |
 | `test_logic.py` | 819 checks on data, chronology, gaps and state rules | lupa |
 | `generate_manifest.py` | the inventory of what exists and what is missing | lupa |
@@ -44,8 +44,12 @@ change them in the other; `verify_place.py` fails loudly if you forget.
 | --- | --- | --- |
 | Exhibit frame | `Frame_<room>_<index>` | `Frame_year2_5` |
 | Photograph slot | `<frame>_Photo` with `PhotoGui/Photo` | `Frame_year2_5_Photo` |
+| Plate behind the glass | `PhotoGui/PlateArt` with `Medallion/PlateNumber`, `PlateIndex`, `PlateCaption` | |
 | Plaque | `<frame>_Plaque` with `PlaqueGui/TitleText` | `Frame_year2_5_Plaque` |
 | Spotlight | `<frame>_Spot` with `FrameSpot` light | `Frame_year2_5_Spot` |
+| Glazing / wire | `<frame>_Glass`, `<frame>_Wire` | `Frame_year2_5_Glass` |
+| Accession tag | `<frame>_Num` with `NumGui/NumText` | `Frame_year2_5_Num` |
+| Wing panel | `Panel_<room>` and `Panel_<room>_Body` with `PanelBodyGui/PanelText` | `Panel_year2_Body` |
 | Prompt | child `Prompt` of the frame, attributes `MoKind`/`MoRoom`/`MoIndex` | |
 | Replay marker | `View_<room>_<index>` | `View_year2_5` |
 | Empty frame | `Empty_<room>_1` | `Empty_year1_1` |
@@ -55,6 +59,29 @@ change them in the other; `verify_place.py` fails loudly if you forget.
 | Rooms | `year1`, `year2`, `year3`, `archive`, `rotunda`, `vestibule` | |
 
 Prompt kinds: `Memory`, `Empty`, `Keepsake`, `Guestbook`, `Catalogue`, `Finale`.
+
+## The detail pass
+
+`build_details()` runs at the end of `build_all()` and dresses the six rooms so the
+building reads as a museum rather than a set of boxes. Everything it makes is
+decorative and **non-collidable** except the stanchions, kerb and desk counter, so
+it can never trap a visitor or block a walk path.
+
+| Room | What the pass adds |
+| --- | --- |
+| Corridors | skirting, dado, picture rail, cornice, four wall washers per wall (each with a real `PointLight`), door architraves, one wing introduction panel |
+| Rotunda | `Rot_Skirt/Dado/Cornice 01..16`, ceiling coffers, floor inlay, title cartouche (`THE MUSEUM OF US / EST. 25 · 02 · 2024`), four velvet-rope stanchions round the central case, marble kerb |
+| Vestibule | checkerboard floor, visitor-services desk with sign and lamp, floor-plan board, doormat |
+| Archive | door architrave, handrail with balusters, two sconces with lights |
+
+Helpers live in the same file: `trim()`, `wall_panel()`, `architrave()`,
+`stanchion()`, `rope()`, `df_folder()`. Colours come from the existing palette plus
+`SOFT_WHITE`, `VELVET` and `DARK_BRASS`.
+
+`verify_place.py` checks a sample of each family — the wing panels, the cartouche
+text, the plan board, the desk sign, the handrails, a stanchion, a coffer and the
+archive's own panel — so a rename in `building.py` fails the build instead of
+quietly producing a blank wall.
 
 ## Adding an exhibit
 

@@ -285,10 +285,33 @@ def check_exhibits(top, story, empty_frames):
                 gui = photo.child("PhotoGui")
                 if gui is None:
                     fail("{} has no PhotoGui".format(name))
-                elif gui.child("Photo") is None or gui.child("Pending") is None:
-                    fail("{} PhotoGui is missing Photo or Pending".format(name))
-                if gui is not None and gui.token("Face") != "2":
-                    fail("{} photograph is not on the inward face (Face={})".format(name, gui.token("Face")))
+                else:
+                    if gui.child("Photo") is None:
+                        fail("{} PhotoGui has no Photo image".format(name))
+                    art = gui.child("PlateArt")
+                    if art is None:
+                        fail("{} has no plate art for the empty state".format(name))
+                    else:
+                        medallion = art.child("Medallion")
+                        if medallion is None or medallion.child("PlateNumber") is None:
+                            fail("{} plate art has no engraved number".format(name))
+                        for label in ("PlateIndex", "PlateCaption"):
+                            if art.child(label) is None:
+                                fail("{} plate art is missing {}".format(name, label))
+                    if gui.child("Mat") is None:
+                        fail("{} has no mat keyline".format(name))
+                    if gui.token("Face") != "2":
+                        fail("{} photograph is not on the inward face (Face={})".format(name, gui.token("Face")))
+            for extra in ("_Glass", "_Wire"):
+                if not any(i.name == name + extra for svc in top for i in svc.walk()):
+                    fail("{} is missing {}{}".format(name, name, extra))
+            tag = next((i for i in (frame.parent.children if frame.parent else []) if i.name == name + "_Num"), None)
+            if tag is None:
+                fail("{} has no accession tag".format(name))
+            else:
+                gui = tag.child("NumGui")
+                if gui is None or gui.child("NumText") is None:
+                    fail("{} accession tag has no label".format(name))
             if plaque:
                 gui = plaque.child("PlaqueGui")
                 if gui is None or gui.child("TitleText") is None:
@@ -390,6 +413,39 @@ def check_markers_and_props(top, cinematics):
 
     if "Spawn_Museum" not in names:
         fail("no Spawn_Museum: the player would fall into the void")
+
+    # --- museum detail pass: the things that make it read as a real building
+    for room_id, wing in (("year1", "YEAR ONE"), ("year2", "YEAR TWO"),
+                          ("year3", "YEAR THREE"), ("archive", "THE LOWER ARCHIVE")):
+        body = next((i for svc in top for i in svc.walk() if i.name == "Panel_{}_Body".format(room_id)), None)
+        if body is None:
+            fail("wing {} has no introduction panel".format(room_id))
+        else:
+            gui = body.child("PanelBodyGui")
+            if gui is None or gui.child("PanelText") is None:
+                fail("panel for {} has no text label".format(room_id))
+
+    for required in ("Rot_TitleCartouche", "Rot_Stanchion1_Stem", "Rot_Stanchion4_Base",
+                     "Rot_RopeN", "Rot_RopeE", "Rot_CofferX1", "Rot_CofferZ4",
+                     "Rot_Skirt01", "Rot_Dado16", "Rot_Cornice08", "Rot_Inlay03",
+                     "Vest_PlanBoard", "Vest_DeskSign", "Vest_Tile1_1", "Vest_Doormat",
+                     "Arch_HandrailW", "Arch_HandrailE", "Arch_Sconce1", "Arch_BalusterW1",
+                     "Trim_year1_Door_Head", "Trim_year2_Door_Head", "Trim_year3_Door_Head"):
+        if required not in names:
+            fail("detail part missing: {}".format(required))
+
+    cartouche = next((i for svc in top for i in svc.walk() if i.name == "Rot_TitleCartouche"), None)
+    if cartouche is not None:
+        gui = cartouche.child("CartoucheGui")
+        if gui is None or gui.child("CartoucheText") is None:
+            fail("title cartouche has no text")
+    for board, gui_name, label_name in (("Vest_PlanBoard", "PlanGui", "PlanText"),
+                                        ("Vest_DeskSign", "DeskGui", "DeskText")):
+        part = next((i for svc in top for i in svc.walk() if i.name == board), None)
+        if part is not None:
+            gui = part.child(gui_name)
+            if gui is None or gui.child(label_name) is None:
+                fail("{} has no readable text".format(board))
     labels = [i for svc in top for i in svc.walk() if i.class_name == "SurfaceGui"]
     if len(labels) < 20:
         fail("expected at least 20 surface panels, found {}".format(len(labels)))

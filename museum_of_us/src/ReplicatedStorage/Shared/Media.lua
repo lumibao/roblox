@@ -11,7 +11,8 @@
 	     edit the module directly in Studio.
 
 	An empty string means "no photograph yet": the frame keeps showing the honest
-	PHOTOGRAPH PENDING plate rather than a fake image.
+	engraved plate (numeral, catalogue number, AWAITING PHOTOGRAPH) rather
+	than a fake image.
 
 	Video: only Roblox-hosted video ids work in-game. Put one in `video` when you
 	have an approved clip; otherwise leave it empty and the memory reader shows

@@ -36,7 +36,7 @@ y1_01 = { photo = "rbxassetid://1234567890", video = "", caption = "the first on
 
 - `caption` is optional; it is stored in the manifest and shown in the catalogue.
 - Leave `photo` empty if you do not have the picture yet. The frame keeps its
-  `PHOTOGRAPH PENDING` plate, which is the honest state.
+  engraved plate, which is the honest state.
 
 Then rebuild and reopen:
 
@@ -47,6 +47,35 @@ python3 tools/build_place.py
 Or edit the module directly in Studio's Explorer (`ReplicatedStorage.Shared.Media`)
 for a quick look, and copy the change back into the file so the next rebuild keeps
 it. The file is the source of truth.
+
+### What the frame shows until you upload
+
+No frame is ever an empty hole. Behind the glass there is a **plate**, drawn from
+parts (not an image), so it costs nothing and looks deliberate:
+
+```
++--------------------------------------+
+|  ====== deep green band ============ |   BandTop
+|          ( o )  VIII                 |   Medallion -> PlateNumber (engraved numeral)
+|  ====== ochre band ================= |   BandMid
+|          CAT. I·8   ·   NO PHOTOGRAPH|   PlateIndex
+|  ====== cream band ================= |   BandLow
+|          AWAITING PHOTOGRAPH         |   PlateCaption
++--------------------------------------+
+```
+
+- The medallion carries the exhibit's numeral inside its wing (`I`–`VIII` for the
+  annual rooms, `I`–`IV` for the archive).
+- `PlateIndex` repeats the catalogue number, the same one burned into the little
+  brass tag beside each frame (`Frame_year1_1_Num`).
+- Every frame is glazed (`_Glass`) and hangs from a picture wire (`_Wire`), so the
+  wall reads the same whether or not there is a photograph behind the glass.
+
+The moment a real `photo` id exists, `SpotlightController` sets
+`Photo.Image` and hides `PlateArt` — the frame fills with the picture and nothing
+else has to be rebuilt. Take the id out again and the plate comes back. Nothing is
+ever faked: the museum shows a designed stand-in, never a borrowed photograph, and
+it says `AWAITING PHOTOGRAPH` in words.
 
 ### The three empty frames
 
