@@ -29,6 +29,10 @@ designed plate — engraved numeral, catalogue number, `AWAITING PHOTOGRAPH` —
 there are no empty holes anywhere in it.
 
 - **Place file:** [`MuseumOfUs.rbxlx`](MuseumOfUs.rbxlx) — open in Roblox Studio, press Play.
+- **The source library:** [`assets/library/`](assets/library/README.md) and
+  [`docs/ASSET_LIBRARY.md`](docs/ASSET_LIBRARY.md) — where real photographs, video,
+  audio and 3D sources go, and why the place file is 12 MB while the library target
+  is 1 GB.
 - **The map:** [`docs/WORLD.md`](docs/WORLD.md) and [`docs/world_map.png`](docs/world_map.png).
 - **Source package:** [`MuseumOfUs_Source_Package.zip`](MuseumOfUs_Source_Package.zip) — place + source + tools + docs.
 - **What is still missing:** [`docs/ASSET_CHECKLIST.md`](docs/ASSET_CHECKLIST.md) (28 photographs, 13 sounds, 3 empty frames, your letter).
@@ -142,6 +146,7 @@ python3 tools/build_place.py        # rebuild the place
 python3 tools/verify_place.py       # static QA
 python3 tools/generate_manifest.py  # refresh the inventory
 python3 tools/generate_checklist.py # refresh the checklist
+python3 tools/asset_library.py --check     # validate the source library
 .venv/bin/python tools/make_source_zip.py  # repack MuseumOfUs_Source_Package.zip
 ```
 
