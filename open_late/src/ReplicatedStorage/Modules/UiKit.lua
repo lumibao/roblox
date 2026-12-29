@@ -35,6 +35,7 @@ UiKit.Theme = {
 	Amber = rgb("#FFC46B"),
 	Purple = rgb("#A66BDD"),
 	Silver = rgb("#AAB4C3"),
+	Fog = rgb("#AAB4C3"),   -- the palette's Fog Silver, used for quiet captions
 	White = Color3.fromRGB(245, 248, 252),
 	Danger = Color3.fromRGB(255, 107, 107),
 	Good = Color3.fromRGB(122, 229, 160),
@@ -44,6 +45,9 @@ UiKit.Theme = {
 	FontMedium = Enum.Font.GothamMedium,
 	FontBold = Enum.Font.GothamBold,
 	FontMono = Enum.Font.Code,
+	-- Named roles from the type scale: display (heavy), numbers (monospaced).
+	FontBlack = Enum.Font.GothamBlack,
+	FontCode = Enum.Font.Code,
 
 	Small = 12,
 	Body = 14,

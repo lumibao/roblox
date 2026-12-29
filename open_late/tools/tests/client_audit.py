@@ -28,7 +28,7 @@ ALLOWED_CLASSES = {
     "UIListLayout", "UIGridLayout", "UIScale", "UISizeConstraint",
     "UITextSizeConstraint", "UIAspectRatioConstraint", "BillboardGui", "SurfaceGui",
     "TextLabel", "RemoteEvent", "ProximityPrompt", "PointLight", "ParticleEmitter", "Sound", "SoundGroup",
-    "Animation", "Animator",
+    "Animation", "Animator", "TextChatCommand", "TextChatService",
     "ColorCorrectionEffect", "BlurEffect", "SpecialMesh", "Attachment",
     "UIShadow", "CanvasGroup",
 }

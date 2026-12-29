@@ -146,7 +146,6 @@ local function titleView()
 		name = "ClockIn",
 		text = "CLOCK IN",
 		size = m.compact and UDim2.new(1, 0, 0, m.targetSize) or UDim2.new(0, 170, 0, m.targetSize),
-		height = m.targetSize,
 		colour = UiKit.Theme.Cyan,
 		textColour = UiKit.Theme.Navy,
 		font = UiKit.Theme.FontBold,

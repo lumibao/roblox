@@ -16,8 +16,11 @@ open_late/
   tools/verify_place.py    checks the built place against what the code expects
   tools/tests/             syntax check, client audit, server rule tests + mock
   tools/check.sh           runs every check that can run outside Studio
-  docs/                    architecture, cross-platform, admin guide, passes,
-                           testing, publishing, expansion
+  docs/                    PROJECT_PLAN · GAME_DESIGN · ART_DIRECTION ·
+                           ARCHITECTURE · CROSS_PLATFORM · ANIMATION_MANIFEST ·
+                           AUDIO_MANIFEST · ASSET_MANIFEST ·
+                           OWNER/STAFF/GAMEPASS configuration · ADMIN_GUIDE ·
+                           TESTING · BUILD_STATUS · REVIEW · PUBLISHING · EXPANSION
   OpenLate.rbxlx           the build artefact (open this in Roblox Studio)
 ```
 
@@ -36,11 +39,11 @@ Then open `OpenLate.rbxlx` in Roblox Studio and press Play. See
 
 Verified here, and reproducible with `tools/check.sh`:
 
-* every Luau file parses (34 files);
+* every Luau file parses (41 files);
 * the place builds and passes its structural checks (13 areas, 20 station parts,
   8 waypoints, the NPC template in `ServerStorage/NPCTemplates`, the client
   bootstrap in a real `StarterPlayerScripts`);
-* 60 server rule tests run against the real service files in a mock Roblox
+* 63 server rule tests run against the real service files in a mock Roblox
   environment: owner recognition, permission sets, staff restrictions, kick
   ordering, pass verification, rate limits, persistence, command parsing,
   audit logging, station reach and cooldowns, story pickups, missions,

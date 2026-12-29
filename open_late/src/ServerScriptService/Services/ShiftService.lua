@@ -15,6 +15,7 @@ local Net = require(game:GetService("ReplicatedStorage").Shared.Net)
 local Security = require(script.Parent.SecurityService)
 
 local PlayerDataService = require(script.Parent.PlayerDataService)
+local AchievementService = require(script.Parent.AchievementService)
 
 local ShiftService = {}
 
@@ -133,6 +134,7 @@ function ShiftService.End(actor, reason)
 			profile.shifts = (profile.shifts or 0) + 1
 			PlayerDataService.AddProgress(player, "shifts", 1)
 			PlayerDataService.Award(player, 0, Config.Economy.XpPerShiftComplete, 0)
+			AchievementService.Check(player)
 			Net.FireClient(player, "HudUpdate", { profile = PlayerDataService.Snapshot(player) })
 		end
 	end

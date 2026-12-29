@@ -17,7 +17,8 @@ import xml.etree.ElementTree as ET
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PLACE = ROOT / "OpenLate.rbxlx"
 SRC = ROOT / "src"
-STATION_TYPES = {"register", "shelf", "fridge", "mop", "cook", "trash", "cctv", "door", "phone", "story"}
+STATION_TYPES = {"register", "shelf", "fridge", "mop", "cook", "trash", "cctv", "door",
+                 "phone", "story", "crate", "repair"}
 REQUIRED_WAYPOINTS = ["WP_Spawn", "WP_Aisle", "WP_Queue", "WP_Exit",
                       "WP_Shelf1", "WP_Shelf2", "WP_Shelf3", "WP_Shelf4"]
 AREAS_EXPECTED = 13
@@ -157,7 +158,8 @@ def main():
             if target:
                 prompt_targets.add(target)
 
-    for kind in ("register", "shelf", "fridge", "mop", "cook", "trash", "cctv", "door", "phone"):
+    for kind in ("register", "shelf", "fridge", "mop", "cook", "trash", "cctv", "door", "phone",
+                 "crate", "repair"):
         checker.check(kind in station_kinds, "no station of kind {}".format(kind))
     for name in station_kinds.get("register", []) + station_kinds.get("shelf", []):
         checker.check(name in prompt_targets, "{} has no prompt pointing at it".format(name))

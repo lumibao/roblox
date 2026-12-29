@@ -11,6 +11,7 @@
 local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 local Net = require(game:GetService("ReplicatedStorage").Shared.Net)
 local Security = require(script.Parent.SecurityService)
+local AchievementService = require(script.Parent.AchievementService)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 
 local MissionService = {}
@@ -34,6 +35,12 @@ function MissionService.Init()
 		end
 		if kind == "state" then
 			sendState(player)
+			return
+		end
+		-- The profile panel asks for its milestones through the same channel; the
+		-- rows are still built and owned by AchievementService.
+		if kind == "achievements" then
+			Net.FireClient(player, "AchievementState", AchievementService.State(player))
 			return
 		end
 		if kind ~= "claim" then

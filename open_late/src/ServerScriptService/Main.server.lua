@@ -52,9 +52,11 @@ local order = {
 	{ "Shift", Services.ShiftService },
 	{ "Economy", Services.EconomyService },
 	{ "Missions", Services.MissionService },
+	{ "Achievements", Services.AchievementService },
 	{ "Events", Services.EventService },
 	{ "Customers", Services.CustomerService },
 	{ "Admin", Services.AdminService },
+	{ "Commands", Services.ChatCommands },
 	{ "Requests", Services.RequestService },
 }
 

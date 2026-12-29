@@ -9,10 +9,10 @@ cd open_late
 
 | step | tool | current result |
 | --- | --- | --- |
-| Luau syntax | `tools/tests/lua_syntax.py` (real Lua 5.4 parser) | 34/34 files parse |
-| Client audit | `tools/tests/client_audit.py` | 34 files, 0 problems |
-| Server rules | `tools/tests/server_tests.py` + `roblox_mock.lua` | **60 passed, 0 failed** |
-| Build | `tools/build_place.py` | 448 instances, 0.53 MB, 34 scripts |
+| Luau syntax | `tools/tests/lua_syntax.py` (real Lua 5.4 parser) | 41/41 files parse |
+| Client audit | `tools/tests/client_audit.py` | 37 files, 0 problems |
+| Server rules | `tools/tests/server_tests.py` + `roblox_mock.lua` | **63 passed, 0 failed** |
+| Build | `tools/build_place.py` | 459 instances, 0.59 MB, 41 scripts |
 | Place verification | `tools/verify_place.py` | all checks passed |
 
 The syntax check uses a real Lua parser rather than a linter, and the source
@@ -97,7 +97,7 @@ Nothing below has been run. Treat each line as a task, not a claim.
 
 Playtest checklist
 1. **Join and spawn** — you appear in the entrance, HUD draws, no output errors.
-2. **Job select** — pick each of the five jobs; the chip updates.
+2. **Job select** — pick each of the seven jobs; the chip updates.
 3. **Shift** — start a shift; watch all five stages with the clock moving 22:00 →
    06:00; pause/resume; end; results.
 4. **Stations** — walk to each of the 15 station parts and press E: register (with
@@ -118,12 +118,12 @@ Playtest checklist
 11. **Persistence** — earn, leave, rejoin; cash and upgrades survive.
 12. **Performance** — 6 players, all stations busy, 10 customers, an event
     running: check the server's frame time and the client's (F9 → Performance).
-13. **Mobile** — thumb reach, prompt sizing, no text smaller than readable, no
+13. **Title card, bag and haunting beats** — the title card's CLOCK IN actually starts a shift; the bag lists the real upgrades and shows passes as NOT PUBLISHED; trigger `phone_call` and `cctv_anomaly` from the Control Center and confirm each beat appears once and leaves.\n14. **Mobile** — thumb reach, prompt sizing, no text smaller than readable, no
     panel off-screen at 3:2 and 16:9. Use the device matrix in
     `docs/CROSS_PLATFORM.md`.
-14. **Console** — D-pad reaches every button in every panel, the selection ring is
+15. **Console** — D-pad reaches every button in every panel, the selection ring is
     visible, B backs out of a modal, no action needs a cursor.
-15. **Input switching** — start on keyboard, pick up a controller: every label,
+16. **Input switching** — start on keyboard, pick up a controller: every label,
     the hint bar and the layout must change without a rejoin.
 
 Known risks to look at first

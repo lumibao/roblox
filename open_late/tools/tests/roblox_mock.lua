@@ -542,7 +542,8 @@ Mock.nodes.ServerConfig = moduleAt(ServerScriptService, "ServerConfig", "ServerS
 local ServicesFolder = folder(ServerScriptService, "Services")
 for _, name in ipairs({ "Roles", "SecurityService", "StaffService", "PlayerDataService",
 	"GamePassService", "ShiftService", "CustomerService", "EconomyService", "EventService",
-	"AdminService", "RequestService", "MissionService" }) do
+	"AdminService", "RequestService", "MissionService", "AchievementService",
+	"ChatCommands" }) do
 	local key = "ServerScriptService/Services/" .. name .. ".lua"
 	Mock.nodes[name] = moduleAt(ServicesFolder, name, key)
 end

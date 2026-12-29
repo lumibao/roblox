@@ -46,6 +46,7 @@ local function blankProfile()
 		passes = {},          -- [passId] = true, only ever from verified ownership
 		cosmetics = { tag = "", frame = "", title = "", uniform = "" },
 		upgrades = {},        -- [upgradeId] = true
+		achievements = {},    -- [achievementId] = true, awarded by the server only
 		settings = {
 			music = Config.Settings.DefaultMusicVolume,
 			sfx = Config.Settings.DefaultSfxVolume,
@@ -80,6 +81,9 @@ local function migrate(profile)
 	else
 		profile.missions.progress = type(profile.missions.progress) == "table" and profile.missions.progress or {}
 		profile.missions.claimed = type(profile.missions.claimed) == "table" and profile.missions.claimed or {}
+	end
+	if type(profile.achievements) ~= "table" then
+		profile.achievements = {}
 	end
 	if type(profile.settings) == "table" then
 		for key, value in pairs(base.settings) do
@@ -298,6 +302,7 @@ function PlayerDataService.Snapshot(player)
 		passes = passes,
 		cosmetics = profile.cosmetics,
 		upgrades = profile.upgrades,
+		achievements = profile.achievements,
 		settings = profile.settings,
 		missions = profile.missions,
 	}
