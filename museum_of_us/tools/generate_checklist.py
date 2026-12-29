@@ -11,6 +11,10 @@ import json
 import pathlib
 import sys
 
+SHARED_TOOLS = pathlib.Path(__file__).resolve().parents[2] / "shared"
+if str(SHARED_TOOLS) not in sys.path:
+    sys.path.insert(0, str(SHARED_TOOLS))
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "assets" / "ASSET_MANIFEST.json"
 OUT = ROOT / "docs" / "ASSET_CHECKLIST.md"

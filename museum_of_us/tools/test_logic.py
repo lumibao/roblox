@@ -12,6 +12,10 @@ plain Lua does not).
 import pathlib
 import sys
 
+SHARED_TOOLS = pathlib.Path(__file__).resolve().parents[2] / "shared"
+if str(SHARED_TOOLS) not in sys.path:
+    sys.path.insert(0, str(SHARED_TOOLS))
+
 try:
     import lupa
 except ImportError:

@@ -18,6 +18,14 @@ Soft checks print warnings: unfilled media/audio slots (expected until you add
 your own), and anything the verifier could not resolve statically.
 """
 
+import pathlib
+import sys
+
+SHARED_TOOLS = pathlib.Path(__file__).resolve().parents[2] / "shared"
+if str(SHARED_TOOLS) not in sys.path:
+    sys.path.insert(0, str(SHARED_TOOLS))
+
+
 import base64
 import json
 import pathlib
