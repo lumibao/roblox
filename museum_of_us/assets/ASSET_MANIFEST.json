@@ -1,0 +1,550 @@
+{
+  "generated_by": "tools/generate_manifest.py",
+  "title": "THE MUSEUM OF US",
+  "subtitle": "In Every Lifetime, I Would Still Find You.",
+  "anniversary": "February 25, 2027",
+  "counts": {
+    "exhibits": 28,
+    "empty_frames": 3,
+    "wings": 6,
+    "keepsakes": 12,
+    "films": 6,
+    "camera_shots": 12,
+    "media_slots": 28,
+    "audio_cues": 13,
+    "exhibit_words": 1545,
+    "letter_paragraphs": 14,
+    "letter_words": 517
+  },
+  "missing": {
+    "photographs": 28,
+    "videos": 28,
+    "audio": 13
+  },
+  "wings": {
+    "year1": {
+      "label": "YEAR ONE",
+      "years": "2024 — 2025",
+      "exhibits": 8
+    },
+    "year2": {
+      "label": "YEAR TWO",
+      "years": "2025 — 2026",
+      "exhibits": 8
+    },
+    "year3": {
+      "label": "YEAR THREE",
+      "years": "2026 — 2027",
+      "exhibits": 8
+    },
+    "archive": {
+      "label": "THE LOWER ARCHIVE",
+      "years": "the rooms that needed patience",
+      "exhibits": 4
+    }
+  },
+  "exhibits": [
+    {
+      "key": "y1_01",
+      "room": "year1",
+      "index": 1,
+      "title": "The First Twenty-Fifth",
+      "date": "February 25, 2024",
+      "words": 53,
+      "photo": "",
+      "video": "",
+      "needs": "Confirm the date you both count from, and add the earliest photograph of the two of you if one exists.",
+      "has_photo": false
+    },
+    {
+      "key": "y1_02",
+      "room": "year1",
+      "index": 2,
+      "title": "The First Ordinary Day",
+      "date": "2024 · the days right after",
+      "words": 50,
+      "photo": "",
+      "video": "",
+      "needs": "Replace with the actual first ordinary day you remember — a message thread, a photo of nothing in particular.",
+      "has_photo": false
+    },
+    {
+      "key": "y1_03",
+      "room": "year1",
+      "index": 3,
+      "title": "Learning the Sound of You",
+      "date": "2024 · early",
+      "words": 53,
+      "photo": "",
+      "video": "",
+      "needs": "Add the thing you actually learned first about her — the specific tell, not a general one.",
+      "has_photo": false
+    },
+    {
+      "key": "y1_04",
+      "room": "year1",
+      "index": 4,
+      "title": "The Walk Without a Destination",
+      "date": "2024 · some evening",
+      "words": 52,
+      "photo": "",
+      "video": "",
+      "needs": "Name the real place you walked, or replace with the actual no-plan evening you both remember.",
+      "has_photo": false
+    },
+    {
+      "key": "y1_05",
+      "room": "year1",
+      "index": 5,
+      "title": "The Message I Rewrote",
+      "date": "2024",
+      "words": 56,
+      "photo": "",
+      "video": "",
+      "needs": "Paste the real message (screenshot), with the date it was sent.",
+      "has_photo": false
+    },
+    {
+      "key": "y1_06",
+      "room": "year1",
+      "index": 6,
+      "title": "Your Name in My Phone",
+      "date": "2024",
+      "words": 57,
+      "photo": "",
+      "video": "",
+      "needs": "Optional: the contact name, if it is a small joke you do not mind showing.",
+      "has_photo": false
+    },
+    {
+      "key": "y1_07",
+      "room": "year1",
+      "index": 7,
+      "title": "The Wet Season",
+      "date": "2024 · the rainy weeks",
+      "words": 55,
+      "photo": "",
+      "video": "",
+      "needs": "Replace with the real rain memory — including the soaked day if that is this one.",
+      "has_photo": false
+    },
+    {
+      "key": "y1_08",
+      "room": "year1",
+      "index": 8,
+      "title": "One Year, Measured Small",
+      "date": "February 2025",
+      "words": 53,
+      "photo": "",
+      "video": "",
+      "needs": "Add the photo from the first anniversary, if there is one.",
+      "has_photo": false
+    },
+    {
+      "key": "y2_01",
+      "room": "year2",
+      "index": 1,
+      "title": "The Second Twenty-Fifth",
+      "date": "February 25, 2025",
+      "words": 56,
+      "photo": "",
+      "video": "",
+      "needs": "Add the second-anniversary photo and anything you did that day.",
+      "has_photo": false
+    },
+    {
+      "key": "y2_02",
+      "room": "year2",
+      "index": 2,
+      "title": "Learning to Disagree Gently",
+      "date": "2025",
+      "words": 62,
+      "photo": "",
+      "video": "",
+      "needs": "Replace with the real argument and how it actually resolved, in your own words.",
+      "has_photo": false
+    },
+    {
+      "key": "y2_03",
+      "room": "year2",
+      "index": 3,
+      "title": "The Month I Was Too Busy",
+      "date": "2025",
+      "words": 60,
+      "photo": "",
+      "video": "",
+      "needs": "Name the actual month and what was taking the time.",
+      "has_photo": false
+    },
+    {
+      "key": "y2_04",
+      "room": "year2",
+      "index": 4,
+      "title": "When You Were Tired",
+      "date": "2025",
+      "words": 57,
+      "photo": "",
+      "video": "",
+      "needs": "Replace with the real tired season, from her side as well as yours.",
+      "has_photo": false
+    },
+    {
+      "key": "y2_05",
+      "room": "year2",
+      "index": 5,
+      "title": "The Things We Stopped Explaining",
+      "date": "2025",
+      "words": 56,
+      "photo": "",
+      "video": "",
+      "needs": "Replace with the specific unspoken thing you had to say out loud.",
+      "has_photo": false
+    },
+    {
+      "key": "y2_06",
+      "room": "year2",
+      "index": 6,
+      "title": "The Song on Repeat",
+      "date": "2025",
+      "words": 55,
+      "photo": "",
+      "video": "",
+      "needs": "AUDIO: which songs became ours? They must be licensed files you own or Roblox audio ids.",
+      "has_photo": false
+    },
+    {
+      "key": "y2_07",
+      "room": "year2",
+      "index": 7,
+      "title": "Two Versions of One Day",
+      "date": "2025",
+      "words": 56,
+      "photo": "",
+      "video": "",
+      "needs": "Replace with two of your accounts of the same day, side by side, if you are brave.",
+      "has_photo": false
+    },
+    {
+      "key": "y2_08",
+      "room": "year2",
+      "index": 8,
+      "title": "The Second Year, Honestly",
+      "date": "2026 · before the twenty-fifth",
+      "words": 53,
+      "photo": "",
+      "video": "",
+      "needs": "Add the photograph that best represents year two, not the prettiest one.",
+      "has_photo": false
+    },
+    {
+      "key": "y3_01",
+      "room": "year3",
+      "index": 1,
+      "title": "The Third Twenty-Fifth",
+      "date": "February 25, 2026",
+      "words": 63,
+      "photo": "",
+      "video": "",
+      "needs": "Add the third-anniversary photo and where you actually were that day.",
+      "has_photo": false
+    },
+    {
+      "key": "y3_02",
+      "room": "year3",
+      "index": 2,
+      "title": "The Year of Small Repairs",
+      "date": "2026",
+      "words": 49,
+      "photo": "",
+      "video": "",
+      "needs": "Replace with the real repair — the specific thing you fixed between you.",
+      "has_photo": false
+    },
+    {
+      "key": "y3_03",
+      "room": "year3",
+      "index": 3,
+      "title": "The Habit of Checking In",
+      "date": "2026",
+      "words": 55,
+      "photo": "",
+      "video": "",
+      "needs": "Optional: a screenshot of a check-in message that made a bad day survivable.",
+      "has_photo": false
+    },
+    {
+      "key": "y3_04",
+      "room": "year3",
+      "index": 4,
+      "title": "The Future Tense",
+      "date": "2026",
+      "words": 53,
+      "photo": "",
+      "video": "",
+      "needs": "Only fill this in with plans you are both actually making. Leave it vague if they are not.",
+      "has_photo": false
+    },
+    {
+      "key": "y3_05",
+      "room": "year3",
+      "index": 5,
+      "title": "The Photograph I Keep",
+      "date": "2026",
+      "words": 57,
+      "photo": "",
+      "video": "",
+      "needs": "Which photograph is it? This slot should hold that exact one.",
+      "has_photo": false
+    },
+    {
+      "key": "y3_06",
+      "room": "year3",
+      "index": 6,
+      "title": "What Three Years Sounds Like",
+      "date": "2026 · late",
+      "words": 50,
+      "photo": "",
+      "video": "",
+      "needs": "Optional: a voice note or video where your shorthand is audible.",
+      "has_photo": false
+    },
+    {
+      "key": "y3_07",
+      "room": "year3",
+      "index": 7,
+      "title": "An Ordinary Day",
+      "date": "2026 · an ordinary day",
+      "words": 56,
+      "photo": "",
+      "video": "",
+      "needs": "Replace with a genuinely ordinary day. The duller, the better.",
+      "has_photo": false
+    },
+    {
+      "key": "y3_08",
+      "room": "year3",
+      "index": 8,
+      "title": "Still Choosing",
+      "date": "February 2027",
+      "words": 59,
+      "photo": "",
+      "video": "",
+      "needs": "Add the most recent photograph of the two of you.",
+      "has_photo": false
+    },
+    {
+      "key": "ar_01",
+      "room": "archive",
+      "index": 1,
+      "title": "The Week I Answered Late",
+      "date": "2025 · a hard week",
+      "words": 56,
+      "photo": "",
+      "video": "",
+      "needs": "What actually happened that week? If it is on both sides, write both.",
+      "has_photo": false
+    },
+    {
+      "key": "ar_02",
+      "room": "archive",
+      "index": 2,
+      "title": "The Misunderstanding",
+      "date": "2025",
+      "words": 59,
+      "photo": "",
+      "video": "",
+      "needs": "Name the misunderstanding and what unravelled it.",
+      "has_photo": false
+    },
+    {
+      "key": "ar_03",
+      "room": "archive",
+      "index": 3,
+      "title": "Distance That Was Only a Schedule",
+      "date": "2026",
+      "words": 49,
+      "photo": "",
+      "video": "",
+      "needs": "Replace with the real logistics — the months when schedule, not feeling, was the problem.",
+      "has_photo": false
+    },
+    {
+      "key": "ar_04",
+      "room": "archive",
+      "index": 4,
+      "title": "What We Learned to Say Instead",
+      "date": "2027",
+      "words": 55,
+      "photo": "",
+      "video": "",
+      "needs": "Add the real phrase. The one you both actually use.",
+      "has_photo": false
+    }
+  ],
+  "empty_frames": [
+    {
+      "room": "year1",
+      "index": 1,
+      "needs": "One photograph from year one."
+    },
+    {
+      "room": "year2",
+      "index": 1,
+      "needs": "One photograph from year two."
+    },
+    {
+      "room": "year3",
+      "index": 1,
+      "needs": "One photograph from year three."
+    }
+  ],
+  "audio": [
+    {
+      "cue": "amb_archive",
+      "label": "Lower archive room tone",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_rotunda",
+      "label": "Rotunda room tone",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_vestibule",
+      "label": "Entrance hall air",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_year1",
+      "label": "Year One room tone",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_year2",
+      "label": "Year Two room tone",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "amb_year3",
+      "label": "Year Three room tone",
+      "id": "",
+      "looped": true
+    },
+    {
+      "cue": "music_finale",
+      "label": "Finale theme",
+      "id": "",
+      "looped": false
+    },
+    {
+      "cue": "music_intro",
+      "label": "Opening theme",
+      "id": "",
+      "looped": false
+    },
+    {
+      "cue": "music_wing",
+      "label": "Wing arrival theme",
+      "id": "",
+      "looped": false
+    },
+    {
+      "cue": "sfx_frame",
+      "label": "Frame opening",
+      "id": "",
+      "looped": false
+    },
+    {
+      "cue": "sfx_letter",
+      "label": "Letter unfolding",
+      "id": "",
+      "looped": false
+    },
+    {
+      "cue": "sfx_lid",
+      "label": "Stone lid",
+      "id": "",
+      "looped": false
+    },
+    {
+      "cue": "sfx_star",
+      "label": "Brass star collected",
+      "id": "",
+      "looped": false
+    }
+  ],
+  "keepsakes": [
+    {
+      "index": 1,
+      "name": "Star I — Near the sculpture",
+      "hint": "Where the bronze almost touches."
+    },
+    {
+      "index": 2,
+      "name": "Star II — Behind the directory",
+      "hint": "Look at the floor by the board nobody reads."
+    },
+    {
+      "index": 3,
+      "name": "Star III — Year One, first wall",
+      "hint": "Down low, close to the skirting."
+    },
+    {
+      "index": 4,
+      "name": "Star IV — Under the far bench",
+      "hint": "Year One ends in a corner that is easy to skip."
+    },
+    {
+      "index": 5,
+      "name": "Star V — Year Two, north end",
+      "hint": "By the wall the paintings do not reach."
+    },
+    {
+      "index": 6,
+      "name": "Star VI — Year Two, far end",
+      "hint": "Before the stairs, look down."
+    },
+    {
+      "index": 7,
+      "name": "Star VII — Across the corridor",
+      "hint": "Opposite the last frame of the second year."
+    },
+    {
+      "index": 8,
+      "name": "Star VIII — Year Three, first wall",
+      "hint": "Just inside, if you are already looking."
+    },
+    {
+      "index": 9,
+      "name": "Star IX — Year Three, far end",
+      "hint": "Past the last exhibit, on the floor."
+    },
+    {
+      "index": 10,
+      "name": "Star X — Bottom of the stairs",
+      "hint": "The archive is dark. It is still there."
+    },
+    {
+      "index": 11,
+      "name": "Star XI — Archive corner",
+      "hint": "The corner with no light on it."
+    },
+    {
+      "index": 12,
+      "name": "Star XII — Behind the archive bench",
+      "hint": "Look where you would sit."
+    }
+  ],
+  "gaps": [
+    "no photograph is supplied for any of the 28 exhibits",
+    "three frames are intentionally empty and say so in the building",
+    "no audio id is supplied for any cue, so the museum is silent",
+    "the place has not been opened in Roblox Studio, so nothing here is playtested",
+    "the personalised letter is a template and must be replaced with your own words"
+  ]
+}
