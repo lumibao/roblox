@@ -33,6 +33,30 @@ Audio.Cues = {
 	sfx_letter = { id = "", volume = 0.45, looped = false, label = "Letter unfolding" },
 }
 
+-- The open world's ambience: one bed per district, plus weather and the garden.
+Audio.Cues.amb_plaza = { id = "", volume = 0.26, looped = true, label = "Grounds air, fountains, footsteps" }
+Audio.Cues.amb_school = { id = "", volume = 0.26, looped = true, label = "Corridor air, a bell far away" }
+Audio.Cues.amb_home = { id = "", volume = 0.24, looped = true, label = "A street with a lawnmower somewhere" }
+Audio.Cues.amb_city = { id = "", volume = 0.30, looped = true, label = "City air, a tram, three conversations" }
+Audio.Cues.amb_date = { id = "", volume = 0.28, looped = true, label = "Water under a pier, string lights humming" }
+Audio.Cues.amb_park = { id = "", volume = 0.30, looped = true, label = "Rain on leaves, a pond" }
+Audio.Cues.amb_longarchive = { id = "", volume = 0.30, looped = true, label = "Stone air, one pair of shoes" }
+Audio.Cues.amb_otherworld = { id = "", volume = 0.28, looped = true, label = "A room tone that has never existed" }
+Audio.Cues.amb_garden = { id = "", volume = 0.30, looped = true, label = "Night air, water, three hundred insects" }
+Audio.Cues.amb_rain = { id = "", volume = 0.24, looped = true, label = "Rain falling on everything" }
+Audio.Cues.amb_storm = { id = "", volume = 0.34, looped = true, label = "Heavy rain and a distant rumble" }
+Audio.Cues.amb_fog = { id = "", volume = 0.18, looped = true, label = "Fog: almost nothing, which is the point" }
+Audio.Cues.music_garden = { id = "", volume = 0.45, looped = false, label = "The garden theme" }
+Audio.Cues.sfx_discover = { id = "", volume = 0.50, looped = false, label = "A memory object answering" }
+Audio.Cues.sfx_secret = { id = "", volume = 0.45, looped = false, label = "A hidden place noticing you" }
+Audio.Cues.sfx_weather = { id = "", volume = 0.35, looped = false, label = "Weather turning over" }
+
+Audio.WeatherCues = {
+	rain = "amb_rain",
+	storm = "amb_storm",
+	fog = "amb_fog",
+}
+
 Audio.RoomAmbience = {
 	vestibule = "amb_vestibule",
 	rotunda = "amb_rotunda",
@@ -40,6 +64,15 @@ Audio.RoomAmbience = {
 	year2 = "amb_year2",
 	year3 = "amb_year3",
 	archive = "amb_archive",
+	plaza = "amb_plaza",
+	school = "amb_school",
+	residential = "amb_home",
+	city = "amb_city",
+	firstdate = "amb_date",
+	rainypark = "amb_park",
+	garden = "amb_garden",
+	longarchive = "amb_longarchive",
+	fantasy = "amb_otherworld",
 }
 
 function Audio.Get(key)

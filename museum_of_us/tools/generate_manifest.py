@@ -49,6 +49,8 @@ local Keepsakes = load("Keepsakes")
 local Media = load("Media")
 local Audio = load("Audio")
 local Rooms = load("Rooms")
+local World = load("World")
+local DayNight = load("DayNight")
 
 local function words(text)
 	local count = 0
@@ -88,13 +90,102 @@ key("media_slots") raw(tostring(Media.Summary().total)) raw(",")
 key("audio_cues") raw(tostring(Audio.Summary().total)) raw(",")
 key("exhibit_words") raw(tostring((function() local n = 0 for _, m in ipairs(Story.Memories) do n = n + words(m.body) end return n end)())) raw(",")
 key("letter_paragraphs") raw(tostring(#Letter.Paragraphs)) raw(",")
-key("letter_words") raw(tostring(Letter.WordCount()))
+key("letter_words") raw(tostring(Letter.WordCount())) raw(",")
+key("districts") raw(tostring(World.TotalDistricts)) raw(",")
+key("world_memories") raw(tostring(World.TotalMemories)) raw(",")
+key("world_media_slots") raw(tostring((function() local n = 0 for _ in pairs(Media.World) do n = n + 1 end return n end)())) raw(",")
+key("secrets") raw(tostring(#World.Secrets)) raw(",")
+key("npcs") raw(tostring((function() local n = 0 for _ in pairs(World.Npcs) do n = n + 1 end return n end)())) raw(",")
+key("quests") raw(tostring(#World.Quests)) raw(",")
+key("district_shots") raw(tostring((function() local n = 0 for _, f in pairs(World.Cinematics) do n = n + #f.shots end return n end)()))
 raw("},")
+
+key("districts") raw("[")
+for index, id in ipairs(World.DistrictOrder) do
+	if index > 1 then raw(",") end
+	local district = World.Districts[id]
+	raw("{")
+	key("id") str(id) raw(",")
+	key("label") str(district.Label) raw(",")
+	key("subtitle") str(district.Subtitle) raw(",")
+	key("arrival") str(district.Arrival) raw(",")
+	key("memories") raw(tostring(#World.MemoriesIn(id))) raw(",")
+	key("bounds") raw("[" .. tostring(district.Bounds.MinX) .. "," .. tostring(district.Bounds.MaxX)
+		.. "," .. tostring(district.Bounds.MinZ) .. "," .. tostring(district.Bounds.MaxZ) .. "]")
+	raw("}")
+end
+raw("],")
+
+key("world_memories") raw("[")
+for index, memory in ipairs(World.Memories) do
+	if index > 1 then raw(",") end
+	local slot = Media.World[memory.key] or {}
+	raw("{")
+	key("key") str(memory.key) raw(",")
+	key("district") str(memory.district) raw(",")
+	key("title") str(memory.title) raw(",")
+	key("object") str(memory.object) raw(",")
+	key("words") raw(tostring(words(memory.body))) raw(",")
+	key("photo") str(slot.photo or "") raw(",")
+	key("voice") str(slot.voice or "") raw(",")
+	key("needs") str(memory.needs) raw(",")
+	key("has_photo") raw((slot.photo or "") ~= "" and "true" or "false")
+	raw("}")
+end
+raw("],")
+
+key("secrets") raw("[")
+for index, secret in ipairs(World.Secrets) do
+	if index > 1 then raw(",") end
+	raw("{")
+	key("id") str(secret.id) raw(",")
+	key("district") str(secret.district) raw(",")
+	key("title") str(secret.title) raw(",")
+	key("body") str(secret.body)
+	raw("}")
+end
+raw("],")
+
+key("npcs") raw("[")
+local npcIds = {}
+for id in pairs(World.Npcs) do table.insert(npcIds, id) end
+table.sort(npcIds)
+for index, id in ipairs(npcIds) do
+	if index > 1 then raw(",") end
+	local npc = World.Npcs[id]
+	raw("{")
+	key("id") str(id) raw(",")
+	key("title") str(npc.Title) raw(",")
+	key("where") str(npc.Where) raw(",")
+	key("lines") raw(tostring(#npc.Lines))
+	raw("}")
+end
+raw("],")
+
+key("quests") raw("[")
+for index, quest in ipairs(World.Quests) do
+	if index > 1 then raw(",") end
+	raw("{")
+	key("id") str(quest.id) raw(",")
+	key("title") str(quest.title) raw(",")
+	key("kind") str(quest.kind) raw(",")
+	key("desc") str(quest.desc) raw(",")
+	key("reward") str(quest.reward)
+	raw("}")
+end
+raw("],")
 
 key("missing") raw("{")
 key("photographs") raw(tostring(Media.Summary().total - Media.Summary().photos)) raw(",")
 key("videos") raw(tostring(Media.Summary().total - Media.Summary().videos)) raw(",")
-key("audio") raw(tostring(Audio.Summary().total - Audio.Summary().filled))
+key("audio") raw(tostring(Audio.Summary().total - Audio.Summary().filled)) raw(",")
+key("world_photographs") raw(tostring((function()
+	local n = 0
+	for _, slot in pairs(Media.World) do
+		if slot.photo == "" then n = n + 1 end
+	end
+	return n
+end)()))
 raw("},")
 
 key("wings") raw("{")
@@ -172,6 +263,10 @@ local explained = {
 	"no audio id is supplied for any cue, so the museum is silent",
 	"the place has not been opened in Roblox Studio, so nothing here is playtested",
 	"the personalised letter is a template and must be replaced with your own words",
+	"none of the 35 open-world memory objects has a photograph or a voice note yet",
+	"the open world has never been walked: roads, bridges and districts are unplayed",
+	"the companion is client-side only and is not visible to other players",
+	"weather, wind, rain and wildlife are cosmetic client systems, not simulated physics",
 }
 for index, text in ipairs(explained) do
 	if index > 1 then raw(",") end

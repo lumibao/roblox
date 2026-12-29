@@ -67,6 +67,37 @@ function LightingController.SetRoom(roomId, duration)
 	tween(depth, { FocusDistance = mood.FocusDistance }, duration)
 end
 
+--[[
+	SetWorld(props, duration)
+	The outdoor sky, handed in by SkyController: hour-derived ambient, brightness,
+	exposure and tint, plus fog. It is deliberately the same writer as SetRoom so
+	the two can never fight over Lighting.
+]]
+function LightingController.SetWorld(props, duration)
+	if not props or finaleMode then
+		return
+	end
+	duration = duration or 1.6
+	currentRoom = nil
+	tween(Lighting, {
+		Ambient = props.Ambient,
+		OutdoorAmbient = props.OutdoorAmbient,
+		ClockTime = props.ClockTime,
+		Brightness = props.Brightness,
+		ExposureCompensation = props.ExposureCompensation,
+		FogStart = props.FogStart,
+		FogEnd = props.FogEnd,
+		FogColor = props.FogColour,
+	}, duration)
+	tween(colour, {
+		TintColor = props.TintColor,
+		Saturation = 0.02,
+		Contrast = 0.08,
+	}, duration)
+	tween(bloom, { Intensity = 0.45 }, duration)
+	tween(depth, { FocusDistance = 60 }, duration)
+end
+
 function LightingController.Finale(on)
 	finaleMode = on
 	if on then

@@ -82,6 +82,44 @@ def main():
                      "filled" if cue["id"] else "**missing**"])
     add(table(rows, ["Cue", "What it is", "Mode", "Status"]))
     add("")
+    add("## 3b. The open world — {} districts, {} memory objects".format(
+        counts.get("districts", 0), counts.get("world_memories", 0)))
+    add("")
+    add("Each of these is an object standing in the world. Fill `photo` or `voice` for")
+    add("its key in `Media.World` (same file as the photographs above) and it stops")
+    add("saying AWAITING PHOTOGRAPH the next time you build.")
+    add("")
+    rows = []
+    for memory in data.get("world_memories", []):
+        rows.append([
+            memory["key"],
+            memory["district"],
+            memory["title"],
+            memory["object"],
+            "yes" if memory["has_photo"] else "**missing**",
+        ])
+    add(table(rows, ["Key", "District", "Memory", "The object", "Photo"]))
+    add("")
+    add("### Districts")
+    add("")
+    rows = []
+    for district in data.get("districts", []):
+        rows.append([district["id"], district["label"], district["subtitle"],
+                     district["memories"]])
+    add(table(rows, ["Id", "Name", "What it is", "Objects"]))
+    add("")
+    add("### Hidden places")
+    add("")
+    for secret in data.get("secrets", []):
+        add("- **{}** in `{}` — {}".format(secret["title"], secret["district"], secret["body"]))
+    add("")
+    add("### People")
+    add("")
+    rows = []
+    for npc in data.get("npcs", []):
+        rows.append([npc["title"], npc["where"], npc["lines"]])
+    add(table(rows, ["Who", "Where", "Lines"]))
+    add("")
     add("## 4. Text that is still a template")
     add("")
     add("Every exhibit carries a note about what should replace it. The bodies avoid")
@@ -90,6 +128,11 @@ def main():
     add("")
     for exhibit in data["exhibits"]:
         add("- **{}** (`{}`) — {}".format(exhibit["title"], exhibit["key"], exhibit["needs"]))
+    add("")
+    add("### Open-world text")
+    add("")
+    for memory in data.get("world_memories", []):
+        add("- **{}** (`{}`) — {}".format(memory["title"], memory["key"], memory["needs"]))
     add("")
     add("## 5. Before you give it to her")
     add("")
@@ -103,7 +146,13 @@ def main():
         ["Collect all twelve stars", "they hide in obvious-but-untouched places", "not done yet"],
         ["Finish all 28 exhibits", "lid lifts, film plays, line appears, letter opens", "not done yet"],
         ["Read the letter", "paragraph by paragraph, close only at the end", "not done yet"],
-        ["Mobile test", "Studio → Test → Device, thumb reach on prompts", "not done yet"],
+        ["Walk all nine districts", "roads, trails, the river bridge, both museum flanks", "not done yet"],
+        ["Cross the garden bridge", "the only way over the river; check the railings", "not done yet"],
+        ["Read the garden letter", "finale film, letter panel, lanterns lit behind you", "not done yet"],
+        ["Test the sky", "wait for a rain preset; check the night lights come on", "not done yet"],
+        ["Call the companion", "H, then G to hold hands, Y to hug, K to sit", "not done yet"],
+        ["Check streaming", "fly from the plaza to the garden and watch nothing pop in late", "not done yet"],
+        ["Mobile test", "Studio → Test → Device, thumb reach on prompts, journal layout", "not done yet"],
         ["Replace the letter", "`src/ReplicatedStorage/Shared/Letter.lua`", "**not done**"],
         ["Publish", "Game Settings → Permissions: private, or Friends only", "not done yet"],
     ], ["Check", "How", "Status"]))

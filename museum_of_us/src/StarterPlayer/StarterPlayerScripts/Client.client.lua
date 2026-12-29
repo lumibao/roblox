@@ -5,6 +5,11 @@
 
 	Every controller is independent; this file is the only place that knows they
 	exist at the same time.
+
+	Two worlds live here now. Inside, the museum owns the light, the sound and the
+	prompts. Outside, the open world owns them: SkyController writes Lighting when
+	you are outdoors, ZoneController decides which district you are standing in,
+	and the district films play once each, the first time you walk in.
 ]]
 
 local Players = game:GetService("Players")
@@ -25,6 +30,7 @@ local Config = require(Shared.Config)
 local Net = require(Shared.Net)
 local Rooms = require(Shared.Rooms)
 local Story = require(Shared.Story)
+local World = require(Shared.World)
 local Keepsakes = require(Shared.Keepsakes)
 
 local ClientState = require(Controllers.ClientState)
@@ -41,11 +47,22 @@ local GuestbookUI = require(Controllers.GuestbookUI)
 local PromptRouter = require(Controllers.PromptRouter)
 local FinaleController = require(Controllers.FinaleController)
 
+local WorldStateController = require(Controllers.WorldStateController)
+local SkyController = require(Controllers.SkyController)
+local ZoneController = require(Controllers.ZoneController)
+local DiscoveryController = require(Controllers.DiscoveryController)
+local DialogueUI = require(Controllers.DialogueUI)
+local JournalUI = require(Controllers.JournalUI)
+local PoseController = require(Controllers.PoseController)
+local CompanionController = require(Controllers.CompanionController)
+local GardenController = require(Controllers.GardenController)
+
 local introPlayed = false
 local hintShown = false
 
 local function anyOverlayOpen()
-	return FrameUI.IsOpen() or CatalogueUI.IsOpen() or LetterUI.IsOpen() or GuestbookUI.IsOpen()
+	return FrameUI.IsOpen() or CatalogueUI.IsOpen() or LetterUI.IsOpen()
+		or GuestbookUI.IsOpen() or DiscoveryController.IsOpen() or JournalUI.IsOpen()
 end
 
 local function hideCollectedStars()
@@ -59,6 +76,21 @@ local function hideCollectedStars()
 			PromptRouter.HideStar(folder:FindFirstChild(string.format("Keepsake_%d", index)))
 		end
 	end
+end
+
+local function playFilm(key, shots, hint)
+	if not shots or #shots == 0 then
+		return
+	end
+	if CameraRig.IsPlaying() or anyOverlayOpen() then
+		return
+	end
+	HUD.SetCinematic(true)
+	AudioController.Play(key == "garden" and "music_garden" or "music_wing")
+	CameraRig.Play(shots, { onLine = HUD.Subtitle })
+	HUD.ClearSubtitle()
+	HUD.SetCinematic(false)
+	HUD.SetHint(hint)
 end
 
 local function playWingFilm(roomId)
@@ -76,15 +108,22 @@ local function playWingFilm(roomId)
 	end
 	task.spawn(function()
 		task.wait(0.8)
-		if CameraRig.IsPlaying() or anyOverlayOpen() then
-			return
-		end
-		AudioController.Play("music_wing")
-		HUD.SetCinematic(true)
-		CameraRig.Play(film.shots, { onLine = HUD.Subtitle })
-		HUD.ClearSubtitle()
-		HUD.SetCinematic(false)
-		HUD.SetHint("E or tap a lit frame to read it   ·   TAB for the catalogue")
+		playFilm(roomId, film.shots, "E or tap a lit frame to read it   ·   TAB for the catalogue")
+	end)
+end
+
+local function playDistrictFilm(districtId)
+	if ClientState.SessionSeen("film_" .. districtId) then
+		return
+	end
+	local film = World.Cinematics[districtId]
+	if not film then
+		return
+	end
+	ClientState.MarkSessionSeen("film_" .. districtId)
+	task.spawn(function()
+		task.wait(0.6)
+		playFilm(districtId, film.shots, "E reads whatever is in front of you   ·   J for the journal")
 	end)
 end
 
@@ -94,6 +133,7 @@ local function wireState()
 		HUD.SetStats(ClientState.Snapshot())
 		SpotlightController.RefreshRead()
 		hideCollectedStars()
+		GardenController.RefreshLanterns()
 		if ClientState.Snapshot().sessionOnly and not hintShown then
 			hintShown = true
 			HUD.Toast(Config.Saving.StudioWarning, 6)
@@ -101,6 +141,23 @@ local function wireState()
 	end)
 	Net.On("Toast", function(text)
 		HUD.Toast(text)
+	end)
+	Net.On("WorldState", function(payload)
+		WorldStateController.Apply(payload)
+	end)
+	Net.On("WorldClock", function(hour, weather)
+		SkyController.SetHour(hour)
+		SkyController.SetWeather(weather)
+	end)
+	Net.On("NpcLine", function(npcId, line, index, total)
+		DialogueUI.Open(npcId, line, index, total)
+	end)
+	Net.On("QuestDone", function(questId)
+		local quest = World.Quest(questId)
+		if quest then
+			HUD.Toast("DONE  ·  " .. quest.title .. "  ·  " .. quest.reward, 7)
+			AudioController.Play("sfx_star")
+		end
 	end)
 end
 
@@ -126,23 +183,69 @@ local function wirePrompts()
 		onStar = function(index, promptPart)
 			PromptRouter.HideStar(promptPart)
 			AudioController.Play("sfx_star")
-			HUD.Toast("Brass star found. " .. tostring(ClientState.StarCount() + 1) .. " of " .. tostring(Keepsakes.Count) .. ".")
+			HUD.Toast("Brass star found. " .. tostring(ClientState.StarCount() + 1)
+				.. " of " .. tostring(Keepsakes.Count) .. ".")
+		end,
+		onNpc = function(npcId)
+			AudioController.Play("sfx_frame")
+		end,
+		onDiscovery = function(key)
+			AudioController.Play("sfx_discover")
+			DiscoveryController.Open(key)
+			HUD.SetHint("E or ESC closes the memory   ·   J opens the journal")
+		end,
+		onGardenLetter = function()
+			GardenController.ReadLetter(LetterUI, CameraRig, HUD, AudioController)
 		end,
 	})
 end
 
+local function applyDistrict(districtId)
+	local district = World.Districts[districtId]
+	if not district then
+		return
+	end
+	HUD.SetRoom(district.Label, district.Subtitle)
+	AudioController.SetRoom(districtId)
+	SkyController.SetIndoor(false)
+	if introPlayed then
+		playDistrictFilm(districtId)
+	end
+end
+
 local function wireRooms()
 	RoomTracker.OnChanged(function(roomId)
-		local definition = Rooms.Get(roomId)
-		LightingController.SetRoom(roomId)
-		AudioController.SetRoom(roomId)
-		HUD.SetRoom(definition.Display, definition.Subtitle)
-		if not introPlayed then
-			return
+		if roomId then
+			local definition = Rooms.Get(roomId)
+			LightingController.SetRoom(roomId)
+			AudioController.SetRoom(roomId)
+			SkyController.SetIndoor(true)
+			if definition then
+				HUD.SetRoom(definition.Display, definition.Subtitle)
+			end
+			if not introPlayed then
+				return
+			end
+			playWingFilm(roomId)
+		else
+			SkyController.SetIndoor(false)
 		end
-		playWingFilm(roomId)
 	end)
 	RoomTracker.Start()
+
+	ZoneController.OnEnter(function(districtId, previous, secret)
+		if secret then
+			AudioController.Play("sfx_secret")
+			HUD.Toast("A hidden place: " .. secret.title, 6)
+			return
+		end
+		if districtId then
+			applyDistrict(districtId)
+		elseif previous then
+			HUD.SetRoom(Rooms.Outdoor.Display, Rooms.Outdoor.Subtitle)
+		end
+	end)
+	ZoneController.Start()
 end
 
 local function playIntro()
@@ -152,10 +255,15 @@ local function playIntro()
 	CameraRig.Play(Story.Cinematics.intro.shots, { onLine = HUD.Subtitle })
 	HUD.ClearSubtitle()
 	HUD.SetCinematic(false)
-	HUD.SetHint("Walk. Nothing here is locked   ·   TAB for the catalogue")
+	HUD.SetHint("Walk. Nothing here is locked   ·   TAB for the catalogue   ·   J for the journal")
 	task.delay(6, function()
 		if not anyOverlayOpen() then
-			HUD.Toast("The catalogue keeps your place. The stars are optional.", 5)
+			HUD.Toast("Walk out the front doors and the map keeps going: nine districts, one garden.", 6)
+		end
+	end)
+	task.delay(16, function()
+		if not anyOverlayOpen() then
+			HUD.Toast("H calls someone to walk with you. G holds hands. J remembers everything.", 6)
 		end
 	end)
 end
@@ -188,26 +296,38 @@ local function boot()
 	GuestbookUI.Init()
 	FinaleController.Init()
 
+	SkyController.Init()
+	SkyController.SetHour(World.Clock.StartHour)
+	SkyController.SetWeather("clear")
+	DiscoveryController.Init()
+	DialogueUI.Init()
+	JournalUI.Init()
+	PoseController.Init()
+	CompanionController.Init()
+	GardenController.Init()
+
 	wireState()
 	wirePrompts()
 	wireRooms()
 
 	local startRoom = RoomTracker.Current() or "vestibule"
-	local definition = Rooms.Get(startRoom)
+	local definition = Rooms.Get(startRoom) or Rooms.Get("vestibule")
 	HUD.SetRoom(definition.Display, definition.Subtitle)
 	HUD.SetStats({ visitedCount = 0, total = Story.TotalExhibits, starCount = 0 })
 
 	announceReady()
-	Net.Fire("RequestState")
-
-	task.wait(1.2)
-	playIntro()
 end
 
+boot()
+
 task.spawn(function()
-	local ok, err = pcall(boot)
-	if not ok then
-		warn("[Museum] client failed to start: " .. tostring(err))
-		announceReady()
+	local state = ClientState.Snapshot()
+	if state.visitedCount == 0 and not ClientState.SessionSeen("intro") then
+		ClientState.MarkSessionSeen("intro")
+		playIntro()
+	else
+		introPlayed = true
 	end
 end)
+
+Net.Fire("RequestState")

@@ -56,6 +56,73 @@ Media.Slots = {
 	ar_04 = { photo = "", video = "", caption = "" },
 }
 
+--[[
+	The open world's thirty-five object slots. Same rules: empty means empty, and
+	the object in the world keeps its engraved plate until you fill it. `voice` is
+	an optional voice-recording id played by the memory card; the interior
+	screens never had a use for one.
+]]
+Media.World = {
+	-- plaza
+	w_plaza_1 = { photo = "", video = "", voice = "", caption = "" },
+	w_plaza_2 = { photo = "", video = "", voice = "", caption = "" },
+	w_plaza_3 = { photo = "", video = "", voice = "", caption = "" },
+	-- school
+	w_school_1 = { photo = "", video = "", voice = "", caption = "" },
+	w_school_2 = { photo = "", video = "", voice = "", caption = "" },
+	w_school_3 = { photo = "", video = "", voice = "", caption = "" },
+	w_school_4 = { photo = "", video = "", voice = "", caption = "" },
+	-- residential
+	w_home_1 = { photo = "", video = "", voice = "", caption = "" },
+	w_home_2 = { photo = "", video = "", voice = "", caption = "" },
+	w_home_3 = { photo = "", video = "", voice = "", caption = "" },
+	w_home_4 = { photo = "", video = "", voice = "", caption = "" },
+	-- city
+	w_city_1 = { photo = "", video = "", voice = "", caption = "" },
+	w_city_2 = { photo = "", video = "", voice = "", caption = "" },
+	w_city_3 = { photo = "", video = "", voice = "", caption = "" },
+	w_city_4 = { photo = "", video = "", voice = "", caption = "" },
+	w_city_5 = { photo = "", video = "", voice = "", caption = "" },
+	-- firstdate
+	w_date_1 = { photo = "", video = "", voice = "", caption = "" },
+	w_date_2 = { photo = "", video = "", voice = "", caption = "" },
+	w_date_3 = { photo = "", video = "", voice = "", caption = "" },
+	-- rainypark
+	w_park_1 = { photo = "", video = "", voice = "", caption = "" },
+	w_park_2 = { photo = "", video = "", voice = "", caption = "" },
+	w_park_3 = { photo = "", video = "", voice = "", caption = "" },
+	w_park_4 = { photo = "", video = "", voice = "", caption = "" },
+	-- archive
+	w_archive_1 = { photo = "", video = "", voice = "", caption = "" },
+	w_archive_2 = { photo = "", video = "", voice = "", caption = "" },
+	w_archive_3 = { photo = "", video = "", voice = "", caption = "" },
+	w_archive_4 = { photo = "", video = "", voice = "", caption = "" },
+	-- fantasy
+	w_fantasy_1 = { photo = "", video = "", voice = "", caption = "" },
+	w_fantasy_2 = { photo = "", video = "", voice = "", caption = "" },
+	w_fantasy_3 = { photo = "", video = "", voice = "", caption = "" },
+	w_fantasy_4 = { photo = "", video = "", voice = "", caption = "" },
+	w_fantasy_5 = { photo = "", video = "", voice = "", caption = "" },
+	-- garden
+	w_garden_1 = { photo = "", video = "", voice = "", caption = "" },
+	w_garden_2 = { photo = "", video = "", voice = "", caption = "" },
+	w_garden_3 = { photo = "", video = "", voice = "", caption = "" },
+}
+
+function Media.WorldFor(key)
+	return Media.World[key]
+end
+
+function Media.WorldPhoto(key)
+	local slot = Media.World[key]
+	return slot and slot.photo or ""
+end
+
+function Media.WorldVoice(key)
+	local slot = Media.World[key]
+	return slot and slot.voice or ""
+end
+
 function Media.For(key)
 	return Media.Slots[key]
 end

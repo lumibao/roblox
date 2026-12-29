@@ -115,8 +115,18 @@ function Rooms.WhichAt(position)
 			return id
 		end
 	end
-	return "rotunda"
+	-- outside the building: the open world owns the answer, not this module
+	return nil
 end
+
+function Rooms.IsInside(roomId)
+	return roomId ~= nil
+end
+
+Rooms.Outdoor = {
+	Display = "The Grounds",
+	Subtitle = "The map is bigger than the museum.",
+}
 
 function Rooms.Get(id)
 	return Rooms.Definitions[id]

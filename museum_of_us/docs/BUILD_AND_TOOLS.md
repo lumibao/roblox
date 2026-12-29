@@ -20,12 +20,15 @@ src/**/*.lua       ─┘                              │
 
 | Tool | What it proves | Needs |
 | --- | --- | --- |
-| `build_place.py` | writes the place: 1,450 instances, 27 scripts | python3 |
+| `build_place.py` | writes the place: 8,100 instances, 39 scripts | python3 |
+| `world.py` | terrain, roads, trails, bridges, gates, cameras, story props | python3 |
+| `world_core.py` | the open-world vocabulary: trees, roads, buildings, props, NPCs | python3 |
+| `districts.py` | the nine districts and what stands in each | python3 |
 | `verify_place.py` | every exhibit/marker/prompt/require matches the text | python3 |
-| `test_logic.py` | 819 checks on data, chronology, gaps and state rules | lupa |
+| `test_logic.py` | 1,910 checks on data, chronology, gaps, state rules, the map and the sky | lupa |
 | `generate_manifest.py` | the inventory of what exists and what is missing | lupa |
 | `generate_checklist.py` | the human to-do list, rendered from the manifest | python3 |
-| `render_floorplan.py` | a top-down plan with each frame's reading direction | matplotlib |
+| `render_floorplan.py` | the floor plans and `world_map.png`, with each frame's reading direction | matplotlib |
 
 Run them from this folder:
 
@@ -82,6 +85,29 @@ Helpers live in the same file: `trim()`, `wall_panel()`, `architrave()`,
 text, the plan board, the desk sign, the handrails, a stanchion, a coffer and the
 archive's own panel — so a rename in `building.py` fails the build instead of
 quietly producing a blank wall.
+
+## The world naming contract
+
+The open world adds one layer of names. The verifier checks a sample of each family.
+
+| Thing | Pattern | Example |
+| --- | --- | --- |
+| District | `District_<id>` folder with attribute `MoDistrict` | `District_city` |
+| Ground / landmark | `<Prefix>_<Name>` inside its district | `City_Fountain`, `Fan_Terrace` |
+| Memory object | `Memory_<key>` + `Plinth_<key>`, attributes `MoDiscovery`/`MoKey` | `Memory_w_city_3` |
+| Person | `Npc_<Name>` with attribute `MoNpcId` | `Npc_Florist` |
+| Gate | `Gate_<id>_Lintel`, `_Sign`, `_Zone` | `Gate_garden_Lintel` |
+| Connector | `Link_<id>_Asphalt` / `_Bed` / `_Deck`, `Link_<id>_Zone` | `Link_plaza_city` |
+| District film | `CAM_<district>_A/B`, `LOOK_<district>_A/B` | `CAM_garden_B` |
+| Garden lantern | `Garden_Lantern01..28`, attribute `MoLanternIndex` | `Garden_Lantern14` |
+| Behaviour tags | `MoWind`, `MoNightLight`, `MoBob`, `MoNpc`, `MoKey`, `MoGate` | |
+
+Contour rules the geometry keeps, all checked in `verify_place.py`:
+
+* no district may overlap the museum box (x −152…152, z −205…66);
+* every district sits inside the country ground;
+* every connector segment is built and has a zone;
+* the nine districts form one connected component that includes the museum.
 
 ## Adding an exhibit
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw a top-down floor plan of the built museum.
+"""Draw the built world from above: the museum, and the map around it.
 
 Not a renderer: it reads CFrame/size straight out of MuseumOfUs.rbxlx and draws
 each part to scale, then marks exhibits with an arrow along the face the
@@ -26,6 +26,7 @@ from matplotlib.patches import Rectangle  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PLACE = ROOT / "MuseumOfUs.rbxlx"
+WORLD_MAP = ROOT / "assets" / "world_map.json"
 DEFAULT_OUT = ROOT / "docs" / "floorplan.png"
 
 FRAME_PREFIXES = ("Frame_", "Empty_")
@@ -118,6 +119,42 @@ def draw(ax, parts, xlim, zlim, title, annotate=True):
     ax.set_ylabel("Z")
 
 
+def draw_world(ax, parts, manifest):
+    """The whole map: district rectangles, their names, gates and objects."""
+    for district in manifest["districts"]:
+        min_x, max_x, min_z, max_z = district["bounds"]
+        ax.add_patch(Rectangle((min_x, min_z), max_x - min_x, max_z - min_z,
+                               facecolor="#f2efe6", edgecolor="#b9b3a4",
+                               linewidth=0.8, zorder=0))
+        ax.annotate(district["label"], ((min_x + max_x) / 2.0, (min_z + max_z) / 2.0),
+                    ha="center", va="center", fontsize=7, color="#6b6455", zorder=6)
+    for part in sorted(parts, key=lambda p: p["y"]):
+        if part["transparency"] > 0.9 or part["sy"] > 260:
+            continue
+        if not (-1200 <= part["x"] <= 1200 and -1500 <= part["z"] <= 1320):
+            continue
+        width = part["sx"] if abs(math.cos(part["yaw"])) > 0.5 else part["sz"]
+        depth = part["sz"] if abs(math.cos(part["yaw"])) > 0.5 else part["sx"]
+        if width < 2 and depth < 2:
+            continue
+        ax.add_patch(Rectangle((part["x"] - width / 2.0, part["z"] - depth / 2.0),
+                               width, depth, facecolor=part["colour"],
+                               edgecolor="none", zorder=1))
+    for part in parts:
+        if part["name"].startswith("Memory_w_"):
+            ax.plot(part["x"], part["z"], marker="o", color="#c9a227",
+                    markersize=2.6, zorder=7)
+        elif part["name"].startswith("Gate_") and part["name"].endswith("_Lintel"):
+            ax.plot(part["x"], part["z"], marker="s", color="#7a5", markersize=4, zorder=7)
+    ax.set_xlim(-1200, 1200)
+    ax.set_ylim(-1500, 1320)
+    ax.set_aspect("equal")
+    ax.set_title("THE MUSEUM OF US - the world (squares = gates, dots = memory objects)")
+    ax.set_xlabel("X")
+    ax.set_ylabel("Z")
+    ax.grid(alpha=0.08)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", default=str(DEFAULT_OUT))
@@ -133,13 +170,27 @@ def main():
     out = pathlib.Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
 
+    manifest = {}
     if args.zoom:
         figure, axis = plt.subplots(figsize=(13, 13))
         draw(axis, parts, (-50, 50), (-50, 70), "Entrance hall and rotunda")
     else:
+        manifest = {}
+        if WORLD_MAP.exists():
+            import json
+            manifest = json.loads(WORLD_MAP.read_text(encoding="utf-8"))
         figure, (axis, zoom) = plt.subplots(1, 2, figsize=(22, 12))
         draw(axis, parts, (-155, 155), (-200, 75), "THE MUSEUM OF US - plan (arrows = reading face)")
         draw(zoom, parts, (-50, 50), (-50, 70), "Rotunda detail")
+
+    if manifest:
+        figure.savefig(str(out), dpi=90)
+        world_figure, world_axis = plt.subplots(figsize=(16, 16))
+        draw_world(world_axis, parts, manifest)
+        world_figure.tight_layout()
+        world_out = out.with_name("world_map.png")
+        world_figure.savefig(str(world_out), dpi=80)
+        print("wrote {}".format(world_out))
 
     figure.tight_layout()
     figure.savefig(str(out), dpi=90)
