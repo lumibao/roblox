@@ -315,6 +315,17 @@ function Hud.SetShift(shift)
 	shiftRemaining.TextColor3 = (shift.paused) and UiKit.Theme.Amber or UiKit.Theme.Silver
 end
 
+local profileListeners = {}
+
+-- Panels that need the profile (journal, settings) subscribe here instead of
+-- each adding its own HudUpdate listener.
+function Hud.OnProfile(fn)
+	table.insert(profileListeners, fn)
+	if state.profile then
+		pcall(fn, state.profile)
+	end
+end
+
 function Hud.SetProfile(profile)
 	if not profile or not cashLabel then
 		return
@@ -337,6 +348,9 @@ function Hud.SetProfile(profile)
 		passLabel.Text = "★ " .. table.concat(owned, " · ")
 	else
 		passLabel.Text = ""
+	end
+	for _, fn in ipairs(profileListeners) do
+		pcall(fn, profile)
 	end
 end
 

@@ -184,6 +184,31 @@ for _, cue in ipairs(Config.Audio) do
 	Config.AudioById[cue.id] = cue
 end
 
+--[[
+	THE LAST EMPLOYEE — the five things the store left behind.
+
+	The text lives here so the journal can show what you have found without
+	reading the map, and so the story is one file to edit. `id` matches the
+	`MoStoryId` attribute on the collectible part built by tools/map_core.py.
+]]
+Config.Story = {
+	{ id = "receipt", order = 1, title = "A Receipt From 1998",
+		area = "Sales Floor", line = "A receipt dated 1998. The cashier's name is yours." },
+	{ id = "note", order = 2, title = "The Stockroom Note",
+		area = "Stockroom", line = "\"Do not count the aisles after 03:00.\"" },
+	{ id = "delivery", order = 3, title = "The Delivery Log",
+		area = "Office", line = "One signature, repeated down the page, for years." },
+	{ id = "photo", order = 4, title = "The Break Room Photo",
+		area = "Break Room", line = "Everyone is smiling. Someone is standing in the corner." },
+	{ id = "key", order = 5, title = "The Unlisted Key",
+		area = "Secret Room", line = "It fits a door that is not on any plan." },
+}
+
+Config.StoryById = {}
+for _, entry in ipairs(Config.Story) do
+	Config.StoryById[entry.id] = entry
+end
+
 Config.RoleLabels = {
 	OWNER = "Owner",
 	HEAD_ADMIN = "Head Admin",

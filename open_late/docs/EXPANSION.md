@@ -10,7 +10,7 @@ The eight stages of the brief, honestly scored:
 | 4. Economy and saving | stations, rewards, upgrades, XP/levels, reputation, DataStore + autosave + BindToClose. Tested. |
 | 5. Admin and staff | full dispatch table, four roles, audit log, Control Center with nine modules. Heavily tested server-side. |
 | 6. Game Passes | server-verified ownership, live prices, zero-id safety. Tested with a mock MarketplaceService. |
-| 7. Storyline | five collectible story items with text, mysterious customers, phone, secret room, events. |
+| 7. Storyline | five story items with text, a journal (`N`) that shows what you have found, mysterious customers, the phone, the secret room, events. |
 | 8. Testing and publishing | `./tools/check.sh` + `docs/TESTING.md` + `docs/PUBLISHING.md`. Studio playtest still outstanding. |
 
 ## Next, in order

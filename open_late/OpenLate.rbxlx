@@ -2027,6 +2027,31 @@ for _, cue in ipairs(Config.Audio) do
 	Config.AudioById[cue.id] = cue
 end
 
+--[[
+	THE LAST EMPLOYEE — the five things the store left behind.
+
+	The text lives here so the journal can show what you have found without
+	reading the map, and so the story is one file to edit. `id` matches the
+	`MoStoryId` attribute on the collectible part built by tools/map_core.py.
+]]
+Config.Story = {
+	{ id = "receipt", order = 1, title = "A Receipt From 1998",
+		area = "Sales Floor", line = "A receipt dated 1998. The cashier's name is yours." },
+	{ id = "note", order = 2, title = "The Stockroom Note",
+		area = "Stockroom", line = "\"Do not count the aisles after 03:00.\"" },
+	{ id = "delivery", order = 3, title = "The Delivery Log",
+		area = "Office", line = "One signature, repeated down the page, for years." },
+	{ id = "photo", order = 4, title = "The Break Room Photo",
+		area = "Break Room", line = "Everyone is smiling. Someone is standing in the corner." },
+	{ id = "key", order = 5, title = "The Unlisted Key",
+		area = "Secret Room", line = "It fits a door that is not on any plan." },
+}
+
+Config.StoryById = {}
+for _, entry in ipairs(Config.Story) do
+	Config.StoryById[entry.id] = entry
+end
+
 Config.RoleLabels = {
 	OWNER = "Owner",
 	HEAD_ADMIN = "Head Admin",
@@ -3226,15 +3251,21 @@ local function inReach(player, part)
 	return (root.Position - part.Position).Magnitude <= REACH
 end
 
+-- A station is checked and then, only if the work actually happened, marked.
+-- Recording the timestamp before the work would let a failed attempt ("nobody
+-- is waiting") put a working till on cooldown, which is not what the player did.
 local function onCooldown(player, station, seconds)
 	cooldowns[player.UserId] = cooldowns[player.UserId] or {}
 	local last = cooldowns[player.UserId][station]
-	local clock = os.clock()
-	if last and clock - last < seconds then
+	if last and os.clock() - last < seconds then
 		return true
 	end
-	cooldowns[player.UserId][station] = clock
 	return false
+end
+
+local function markWorked(player, station)
+	cooldowns[player.UserId] = cooldowns[player.UserId] or {}
+	cooldowns[player.UserId][station] = os.clock()
 end
 
 local function pushProfile(player)
@@ -3312,13 +3343,18 @@ function EconomyService.Interact(player, stationId)
 	end
 
 	if kind == "register" then
-		return serve(player)
+		local served, message = serve(player)
+		if served then
+			markWorked(player, stationId)
+		end
+		return served, message
 	end
 
 	if kind == "cctv" then
 		-- Looking at the cameras is a real action: it can reveal an anomaly.
 		local anomaly = part:GetAttribute("MoAnomaly")
 		part:SetAttribute("MoAnomaly", false)
+		markWorked(player, stationId)
 		award(player, spec.cash, spec.xp, 0, anomaly and "There was someone in aisle four." or spec.label)
 		return true, "checked"
 	end
@@ -3331,15 +3367,18 @@ function EconomyService.Interact(player, stationId)
 			Net.FireClient(player, "Toast", part:GetAttribute("MoStoryText") or "You found something.", "mystery")
 			Security.Audit(player, "story.found", nil, "ok", tostring(storyId))
 		end
+		markWorked(player, stationId)
 		part.Parent = nil
 		return true, "found"
 	end
 
 	if kind == "phone" then
+		markWorked(player, stationId)
 		Net.FireClient(player, "Toast", "The line is open. Nobody is breathing.", "mystery")
 		return true, "answered"
 	end
 
+	markWorked(player, stationId)
 	award(player, spec.cash or 0, spec.xp or 0, 0, spec.label)
 	return true, "done"
 end
@@ -5084,6 +5123,7 @@ local order = {
 	"Jobs",
 	"ShopPanel",
 	"Emotes",
+	"Journal",
 	"Settings",
 	"AdminClient",
 }
@@ -5915,6 +5955,17 @@ function Hud.SetShift(shift)
 	shiftRemaining.TextColor3 = (shift.paused) and UiKit.Theme.Amber or UiKit.Theme.Silver
 end
 
+local profileListeners = {}
+
+-- Panels that need the profile (journal, settings) subscribe here instead of
+-- each adding its own HudUpdate listener.
+function Hud.OnProfile(fn)
+	table.insert(profileListeners, fn)
+	if state.profile then
+		pcall(fn, state.profile)
+	end
+end
+
 function Hud.SetProfile(profile)
 	if not profile or not cashLabel then
 		return
@@ -5937,6 +5988,9 @@ function Hud.SetProfile(profile)
 		passLabel.Text = "★ " .. table.concat(owned, " · ")
 	else
 		passLabel.Text = ""
+	end
+	for _, fn in ipairs(profileListeners) do
+		pcall(fn, profile)
 	end
 end
 
@@ -6248,7 +6302,116 @@ end
 
 return Jobs
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBXAST0000276"><Properties><string name="Name">Settings</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="ModuleScript" referent="RBXAST0000276"><Properties><string name="Name">Journal</string><ProtectedString name="Source"><![CDATA[--[[
+	Journal.lua
+	THE LAST EMPLOYEE, as the player has seen it so far.
+
+	The server records what has been found (`profile.missions["story_<id>"]`),
+	and the journal renders only those entries with their text. Entries that have
+	not been found show the area as a hint and nothing else — no spoilers, and no
+	pretending a story beat happened that did not.
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local UiKit = require(ReplicatedStorage.Modules.UiKit)
+local Config = require(ReplicatedStorage.Shared.Config)
+local Hud = require(script.Parent.Hud)
+
+local Journal = {}
+
+local missions = {}
+
+local function found(id)
+	return missions["story_" .. id] ~= nil
+end
+
+local function countFound()
+	local count = 0
+	for _, entry in ipairs(Config.Story) do
+		if found(entry.id) then
+			count = count + 1
+		end
+	end
+	return count
+end
+
+function Journal.Open()
+	local body, close = Hud.Modal("THE LAST EMPLOYEE", 560, 480)
+	if not body then
+		return
+	end
+	local total = #Config.Story
+	local foundCount = countFound()
+	local header = UiKit.card(body, {
+		size = UDim2.new(1, 0, 0, 64),
+		stroke = UiKit.Theme.Purple,
+	})
+	UiKit.label(header, {
+		text = ("%d of %d found"):format(foundCount, total),
+		size = UDim2.new(1, 0, 0, 22),
+		font = UiKit.Theme.FontBold,
+		textSize = UiKit.Theme.Body,
+		colour = UiKit.Theme.Purple,
+	})
+	UiKit.label(header, {
+		text = foundCount == total
+			and "You have everything the store kept. Someone has to be the last employee."
+			or "Receipts, notes, a photo, a key. The store keeps them where it thinks you will look.",
+		position = UDim2.new(0, 0, 0, 22),
+		size = UDim2.new(1, 0, 0, 32),
+		textSize = UiKit.Theme.Small,
+		colour = UiKit.Theme.Silver,
+		valign = Enum.TextYAlignment.Top,
+	})
+	for index, entry in ipairs(Config.Story) do
+		local isFound = found(entry.id)
+		local card = UiKit.card(body, {
+			name = "Story_" .. entry.id,
+			size = UDim2.new(1, 0, 0, isFound and 86 or 62),
+			stroke = isFound and UiKit.Theme.Purple or UiKit.Theme.Rain,
+			strokeTransparency = isFound and 0.5 or 0.75,
+		})
+		card.LayoutOrder = index
+		UiKit.label(card, {
+			text = isFound and entry.title or ("%d · NOT FOUND"):format(index),
+			size = UDim2.new(1, 0, 0, 20),
+			font = UiKit.Theme.FontBold,
+			textSize = UiKit.Theme.Body,
+			colour = isFound and UiKit.Theme.White or UiKit.Theme.Silver,
+		})
+		UiKit.label(card, {
+			text = isFound and entry.line or ("Somewhere in the " .. entry.area .. ".")
+				.. " Look for something that does not belong.",
+			position = UDim2.new(0, 0, 0, 20),
+			size = UDim2.new(1, 0, 0, isFound and 48 or 32),
+			textSize = UiKit.Theme.Small,
+			colour = isFound and UiKit.Theme.Purple or UiKit.Theme.Silver,
+			valign = Enum.TextYAlignment.Top,
+		})
+	end
+	local done = UiKit.button(body, {
+		text = "Close",
+		size = UDim2.new(1, 0, 0, 40),
+		colour = UiKit.Theme.Rain,
+		onClick = close,
+	})
+	done.LayoutOrder = 99
+end
+
+function Journal.Init()
+	Hud.AddAction({ id = "Journal", text = "Journal (N)", order = 40, onClick = Journal.Open })
+	Hud.OnProfile(function(profile)
+		if type(profile) == "table" and type(profile.missions) == "table" then
+			missions = profile.missions
+		end
+	end)
+	return Journal
+end
+
+return Journal
+]]></ProtectedString></Properties></Item>
+<Item class="ModuleScript" referent="RBXAST0000277"><Properties><string name="Name">Settings</string><ProtectedString name="Source"><![CDATA[--[[
 	Settings.lua
 	Music, sound effects and ambience, each with its own volume, saved on the
 	player's server profile.
@@ -6376,7 +6539,7 @@ end
 
 return Settings
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBXAST0000277"><Properties><string name="Name">ShopPanel</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="ModuleScript" referent="RBXAST0000278"><Properties><string name="Name">ShopPanel</string><ProtectedString name="Source"><![CDATA[--[[
 	ShopPanel.lua
 	Game Passes and store upgrades.
 

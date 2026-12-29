@@ -9,10 +9,10 @@ cd open_late
 
 | step | tool | current result |
 | --- | --- | --- |
-| Luau syntax | `tools/tests/lua_syntax.py` (real Lua 5.4 parser) | 28/28 files parse |
-| Client audit | `tools/tests/client_audit.py` | 28 files, 0 problems |
-| Server rules | `tools/tests/server_tests.py` + `roblox_mock.lua` | **50 passed, 0 failed** |
-| Build | `tools/build_place.py` | 277 instances, 0.35 MB, 28 scripts |
+| Luau syntax | `tools/tests/lua_syntax.py` (real Lua 5.4 parser) | 29/29 files parse |
+| Client audit | `tools/tests/client_audit.py` | 29 files, 0 problems |
+| Server rules | `tools/tests/server_tests.py` + `roblox_mock.lua` | **54 passed, 0 failed** |
+| Build | `tools/build_place.py` | 278 instances, 0.35 MB, 29 scripts |
 | Place verification | `tools/verify_place.py` | all checks passed |
 
 The syntax check uses a real Lua parser rather than a linter, and the source
@@ -24,7 +24,7 @@ and attributes, Signals, Players, DataStore, MarketplaceService, Lighting,
 Vector3/CFrame/Color3/Random, `task`, `math.clamp` — and the tests `require` the
 **real files from `src/`**, not copies.
 
-## What the 50 tests prove
+## What the 54 tests prove
 
 Identity and ownership
 * the owner id is the documented number and the mode is `PERSONAL` /
@@ -70,8 +70,12 @@ Passes
 
 Gameplay and data
 * jobs come from a fixed list, invalid jobs are ignored;
-* stations cannot be worked while the store is closed, and unknown stations are
-  refused;
+* stations cannot be worked while the store is closed, cannot be worked from
+  across the store, pay the configured reward when worked in reach, and then sit
+  on their cooldown;
+* the register refuses to serve an empty queue and pays for a real one;
+* picking up a story item records it on the profile and removes it from the
+  world, and `Config.Story` has all five entries;
 * upgrades cost money, cannot be double-bought, and cannot be afforded with
   insufficient cash;
 * emotes are limited to the configured list;

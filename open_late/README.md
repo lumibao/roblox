@@ -35,14 +35,14 @@ Then open `OpenLate.rbxlx` in Roblox Studio and press Play. See
 
 Verified here, and reproducible with `tools/check.sh`:
 
-* every Luau file parses (28 files);
+* every Luau file parses (29 files);
 * the place builds and passes its structural checks (13 areas, 20 station parts,
   8 waypoints, the NPC template in `ServerStorage/NPCTemplates`, the client
   bootstrap in a real `StarterPlayerScripts`);
-* 50 server rule tests run against the real service files in a mock Roblox
+* 54 server rule tests run against the real service files in a mock Roblox
   environment: owner recognition, permission sets, staff restrictions, kick
   ordering, pass verification, rate limits, persistence, command parsing,
-  audit logging.
+  audit logging, station reach and cooldowns, story pickups.
 
 **Not yet verified, because there is no Roblox Studio in this environment:**
 how the game feels, how the interface looks on a real phone, whether customers

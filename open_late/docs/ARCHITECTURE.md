@@ -42,7 +42,8 @@ StarterPlayer
   StarterPlayerScripts            real class (not a Folder)
     Client.client.lua             boot
     Controllers/                  Atmosphere, Hud, Interact, Customers, Jobs,
-                                  ShopPanel, Emotes, Settings, Audio, AdminClient
+                                  ShopPanel, Emotes, Journal, Settings, Audio,
+                                  AdminClient
 StarterGui                        (empty: every screen is built from code)
 Lighting                          night palette, Atmosphere, Bloom, ColorCorrection
 ```
@@ -135,3 +136,5 @@ to it.
 * Emotes are procedural (floating label + hop), not uploaded animations.
 * Sounds are silent until ids are pasted into `Config.Audio`.
 * The store is one floor; the "Upgrades" system changes rewards, not geometry.
+* The journal (`THE LAST EMPLOYEE`) reads the five story entries from
+  `Config.Story`; entries not yet found show only their area.

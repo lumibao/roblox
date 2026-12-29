@@ -49,15 +49,21 @@ local function inReach(player, part)
 	return (root.Position - part.Position).Magnitude <= REACH
 end
 
+-- A station is checked and then, only if the work actually happened, marked.
+-- Recording the timestamp before the work would let a failed attempt ("nobody
+-- is waiting") put a working till on cooldown, which is not what the player did.
 local function onCooldown(player, station, seconds)
 	cooldowns[player.UserId] = cooldowns[player.UserId] or {}
 	local last = cooldowns[player.UserId][station]
-	local clock = os.clock()
-	if last and clock - last < seconds then
+	if last and os.clock() - last < seconds then
 		return true
 	end
-	cooldowns[player.UserId][station] = clock
 	return false
+end
+
+local function markWorked(player, station)
+	cooldowns[player.UserId] = cooldowns[player.UserId] or {}
+	cooldowns[player.UserId][station] = os.clock()
 end
 
 local function pushProfile(player)
@@ -135,13 +141,18 @@ function EconomyService.Interact(player, stationId)
 	end
 
 	if kind == "register" then
-		return serve(player)
+		local served, message = serve(player)
+		if served then
+			markWorked(player, stationId)
+		end
+		return served, message
 	end
 
 	if kind == "cctv" then
 		-- Looking at the cameras is a real action: it can reveal an anomaly.
 		local anomaly = part:GetAttribute("MoAnomaly")
 		part:SetAttribute("MoAnomaly", false)
+		markWorked(player, stationId)
 		award(player, spec.cash, spec.xp, 0, anomaly and "There was someone in aisle four." or spec.label)
 		return true, "checked"
 	end
@@ -154,15 +165,18 @@ function EconomyService.Interact(player, stationId)
 			Net.FireClient(player, "Toast", part:GetAttribute("MoStoryText") or "You found something.", "mystery")
 			Security.Audit(player, "story.found", nil, "ok", tostring(storyId))
 		end
+		markWorked(player, stationId)
 		part.Parent = nil
 		return true, "found"
 	end
 
 	if kind == "phone" then
+		markWorked(player, stationId)
 		Net.FireClient(player, "Toast", "The line is open. Nobody is breathing.", "mystery")
 		return true, "answered"
 	end
 
+	markWorked(player, stationId)
 	award(player, spec.cash or 0, spec.xp or 0, 0, spec.label)
 	return true, "done"
 end

@@ -97,10 +97,25 @@ local function world()
 	return folder
 end
 
+-- One stations folder for the whole suite. EventService already created
+-- Workspace.OpenLate at boot; adding a second folder with the same name would
+-- make FindFirstChild ambiguous, which is exactly the bug this helper avoids.
+local function stationsFolder()
+	local root = world()
+	local stations = root:FindFirstChild("Stations")
+	if not stations then
+		stations = Instance.new("Folder", "Stations")
+		stations.Parent = root
+	end
+	return stations
+end
+
 local function giveCharacter(player, position)
 	local character = Instance.new("Model", player.Name .. "_Character")
 	local root = Instance.new("Part", "HumanoidRootPart")
-	root.CFrame = CFrame.new(position or Vector3.new(0, 3, 0))
+	local spot = position or Vector3.new(0, 3, 0)
+	root.CFrame = CFrame.new(spot)
+	root.Position = spot
 	root.Parent = character
 	rawset(player, "Character", character)
 	return character
@@ -648,6 +663,94 @@ check("station interaction is refused while the store is closed", function()
 	local toast = lastSent("Toast", 303)
 	truthy(toast, "toast sent")
 	truthy(tostring(toast.args[1]):find("closed"), "closed-store message: " .. tostring(toast.args[1]))
+end)
+
+check("a station out of reach cannot be worked", function()
+	ShiftService.Reset(owner)
+	ShiftService.Start(owner)
+	local stations = stationsFolder()
+	local far = Instance.new("Part", "FarShelf")
+	far:SetAttribute("MoStation", "shelf")
+	far.Position = Vector3.new(500, 3, 500)
+	far.Parent = stations
+	giveCharacter(adminPlayer, Vector3.new(0, 3, 0))
+	local ok, message = EconomyService.Interact(adminPlayer, "FarShelf")
+	falsy(ok, "far station")
+	eq(message, "too far away", "distance refusal")
+	ShiftService.End(owner, "test")
+end)
+
+check("working a station in reach pays the config reward, once per cooldown", function()
+	ShiftService.Reset(owner)
+	ShiftService.Start(owner)
+	local stations = stationsFolder()
+	local shelf = Instance.new("Part", "TestShelf")
+	shelf:SetAttribute("MoStation", "shelf")
+	shelf.Position = Vector3.new(0, 3, 4)
+	shelf.Parent = stations
+	giveCharacter(adminPlayer, Vector3.new(0, 3, 0))
+	local profile = PlayerDataService.Get(adminPlayer)
+	profile.cash = 0
+	local ok, message = EconomyService.Interact(adminPlayer, "TestShelf")
+	truthy(ok, "work the shelf: " .. tostring(message))
+	eq(profile.cash, Config.Economy.StockReward, "shelf reward")
+
+	local again, cooldown = EconomyService.Interact(adminPlayer, "TestShelf")
+	falsy(again, "immediate second work")
+	eq(cooldown, "not yet", "cooldown message")
+	ShiftService.End(owner, "test")
+end)
+
+check("the register needs a customer in the queue", function()
+	ShiftService.Reset(owner)
+	ShiftService.Start(owner)
+	local stations = stationsFolder()
+	local till = Instance.new("Part", "TestTill")
+	till:SetAttribute("MoStation", "register")
+	till.Position = Vector3.new(0, 3, 4)
+	till.Parent = stations
+	giveCharacter(adminPlayer, Vector3.new(0, 3, 0))
+	CustomerService.ClearAll()
+
+	local ok, message = EconomyService.Interact(adminPlayer, "TestTill")
+	falsy(ok, "serve nobody")
+	eq(message, "nobody is waiting", "empty queue message")
+
+	local entry = CustomerService.Spawn("student", false)
+	truthy(entry, "customer spawned")
+	entry.state = "queue"
+	entry.queueIndex = 1
+	local profile = PlayerDataService.Get(adminPlayer)
+	profile.cash = 0
+	profile.sales = 0
+	ok, message = EconomyService.Interact(adminPlayer, "TestTill")
+	truthy(ok, "serve the customer: " .. tostring(message))
+	eq(profile.sales, 1, "sales counter")
+	truthy(profile.cash >= Config.Economy.SaleBase, "sale paid")
+	CustomerService.ClearAll()
+	ShiftService.End(owner, "test")
+end)
+
+check("picking up a story item records it and removes it from the world", function()
+	local stations = stationsFolder()
+	local item = Instance.new("Part", "TestStory")
+	item:SetAttribute("MoStation", "story")
+	item:SetAttribute("MoStoryId", "note")
+	item:SetAttribute("MoStoryText", "Do not count the aisles after 03:00.")
+	item.Position = Vector3.new(0, 3, 4)
+	item.Parent = stations
+	giveCharacter(adminPlayer, Vector3.new(0, 3, 0))
+	local profile = PlayerDataService.Get(adminPlayer)
+	profile.missions = {}
+
+	local ok, message = EconomyService.Interact(adminPlayer, "TestStory")
+	truthy(ok, "pick up: " .. tostring(message))
+	eq(profile.missions.story_note, 1, "story recorded")
+	falsy(item.Parent, "item removed from the world")
+	for _, entry in ipairs(Config.Story) do
+		eq(Config.StoryById[entry.id].id, entry.id, "story config lookups")
+	end
+	eq(#Config.Story, 5, "five story entries")
 end)
 
 check("an unknown station id cannot be worked", function()

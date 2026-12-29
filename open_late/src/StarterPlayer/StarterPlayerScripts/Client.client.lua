@@ -17,6 +17,7 @@ local order = {
 	"Jobs",
 	"ShopPanel",
 	"Emotes",
+	"Journal",
 	"Settings",
 	"AdminClient",
 }
