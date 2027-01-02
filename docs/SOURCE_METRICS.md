@@ -5,12 +5,12 @@ Run `python3 tools/source_metrics.py` from the repository root; add `--write-rep
 | Metric | Result |
 |---|---:|
 | Luau source files | 50 |
-| Raw lines | 12,763 |
-| Nonblank lines | 11,734 |
-| Code or mixed code/comment lines (lexical, not executable statements) | 11,199 |
-| Comment-only lines | 535 |
-| Blank lines | 1,029 |
-| Source bytes | 604,321 |
+| Raw lines | 12,868 |
+| Nonblank lines | 11,836 |
+| Code or mixed code/comment lines (lexical, not executable statements) | 11,298 |
+| Comment-only lines | 538 |
+| Blank lines | 1,032 |
+| Source bytes | 610,168 |
 | Reliably measured executable lines | Not measured |
 | Embedded ModuleScripts | 46 |
 | All embedded scripts | 50 |

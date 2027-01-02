@@ -137,10 +137,8 @@ local function createWindowFrame(titleText: string, w: number, h: number): Frame
         fit.Scale = math.min(1, (Workspace.CurrentCamera and Workspace.CurrentCamera.ViewportSize.X or w) * .92 / w, (Workspace.CurrentCamera and Workspace.CurrentCamera.ViewportSize.Y or h) * .84 / h)
     end
     if Workspace.CurrentCamera then
-        local connection: RBXScriptConnection? = nil
-        connection = Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
-            if win.Parent then fitWindow() elseif connection then connection:Disconnect() end
-        end)
+        local connection = Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitWindow)
+        win.Destroying:Connect(function() connection:Disconnect() end)
     end
     fitWindow()
     Instance.new("UICorner", win).CornerRadius = ThemeConfig.Dimensions.CornerRadiusLarge
@@ -1381,13 +1379,14 @@ function MasterUIController.OpenDialogue(npcId: string)
     cl.Parent = choiceRow
 
     local lineIdx = 1
+    local replyText: string? = nil
     local function renderLine()
         for _, ch in ipairs(choiceRow:GetChildren()) do
             if ch:IsA("GuiObject") then ch:Destroy() end
         end
 
-        bodyTxt.Text = lines[lineIdx] or ""
-        if lineIdx < #lines then
+        bodyTxt.Text = replyText or lines[lineIdx] or ""
+        if not replyText and lineIdx < #lines then
             local nextBtn = Instance.new("TextButton")
             nextBtn.Size = UDim2.fromOffset(145, 36)
             nextBtn.BackgroundColor3 = ThemeConfig.Colors.NebulaViolet
@@ -1424,7 +1423,7 @@ function MasterUIController.OpenDialogue(npcId: string)
                         rfInteract:InvokeServer("TalkNPC", "Hatsuki", "TriggerFinale")
                     end
                     if choice.Reply then
-                        bodyTxt.Text = choice.Reply
+                        replyText = choice.Reply
                         choices = {}
                         renderLine()
                     else
@@ -1580,7 +1579,25 @@ function MasterUIController.ShowAnimatedMainMenu()
         end)
     end
 
+    local startingJourney = false
     local function enterWorld(mode: string)
+        if startingJourney then return end
+        startingJourney = true
+        local rfStart = MasterUIController._remotes and MasterUIController._remotes:FindFirstChild("StartOrContinueGame") :: RemoteFunction?
+        if not rfStart then
+            startingJourney = false
+            MasterUIController.ShowToast("Unable to start the journey. Please try again.")
+            return
+        end
+        local called, ok, updatedProfile = pcall(function()
+            return rfStart:InvokeServer(mode, MasterUIController.Profile and MasterUIController.Profile.Customization or nil)
+        end)
+        if not called or not ok or type(updatedProfile) ~= "table" then
+            startingJourney = false
+            MasterUIController.ShowToast(if called and type(updatedProfile) == "string" then updatedProfile else "Unable to start the journey. Please try again.")
+            return
+        end
+        MasterUIController.Profile = updatedProfile
         AudioController.PlayChimeChord({ 0, 4, 7, 12, 16 })
         MasterUIController._inTitleMenu = false
         if orbitConn then orbitConn:Disconnect() end
@@ -1589,20 +1606,9 @@ function MasterUIController.ShowAnimatedMainMenu()
             local hum = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
             if hum then cam.CameraSubject = hum end
         end
-
-        local rfStart = MasterUIController._remotes and MasterUIController._remotes:FindFirstChild("StartOrContinueGame") :: RemoteFunction?
-        if rfStart then
-            local ok, updatedProfile = rfStart:InvokeServer(mode, MasterUIController.Profile and MasterUIController.Profile.Customization or nil)
-            if ok and type(updatedProfile) == "table" then
-                MasterUIController.Profile = updatedProfile
-            end
-        end
-
         menu:Destroy()
         PlayerMovementController.SetControlsEnabled(true)
-        if MasterUIController._hudRoot then
-            MasterUIController._hudRoot.Visible = true
-        end
+        if MasterUIController._hudRoot then MasterUIController._hudRoot.Visible = true end
     end
 
     continueBtn.Activated:Connect(function()

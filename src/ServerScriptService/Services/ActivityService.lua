@@ -37,6 +37,48 @@ local function getBuffMultiplier(profile: { [string]: any }, buffType: string): 
     return mult
 end
 
+-- Validate interaction locations on the server rather than trusting prompts or UI.
+local function nearAnchoredPart(player: Player, part: Instance?, maxDistance: number): boolean
+    local character = player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    return root ~= nil and root:IsA("BasePart") and humanoid ~= nil and humanoid.Health > 0
+        and part ~= nil and part:IsA("BasePart") and part.Anchored
+        and (root.Position - part.Position).Magnitude <= maxDistance
+end
+
+local function nearGardenPlot(player: Player, index: number): boolean
+    local world = Workspace:FindFirstChild("AsteriaWorld")
+    local cottage = world and world:FindFirstChild("StarlightCottage")
+    local garden = cottage and cottage:FindFirstChild("CottageGardenPlots")
+    local plot = garden and garden:FindFirstChild("GardenPlot_" .. tostring(index))
+    return nearAnchoredPart(player, plot and plot:FindFirstChild("SoilBed"), 36)
+end
+
+local function nearCookingHearth(player: Player, profile: { [string]: any }): boolean
+    local world = Workspace:FindFirstChild("AsteriaWorld")
+    if not world then return false end
+    local cottage = world:FindFirstChild("StarlightCottage")
+    local props = world:FindFirstChild("InteractiveProps")
+    local stations = {
+        { Region = "ForgottenGarden", Part = cottage and cottage:FindFirstChild("CottageHearth") },
+        { Region = "Lunaria", Part = props and props:FindFirstChild("LunariaBakeryOven") },
+        { Region = "StarfallCoast", Part = props and props:FindFirstChild("CoastalTavernHearth") },
+    }
+    for _, station in ipairs(stations) do
+        if profile.UnlockedRegions[station.Region] and nearAnchoredPart(player, station.Part, 22) then return true end
+    end
+    return false
+end
+
+function ActivityService.RefreshPlayerBuffAttributes(player: Player)
+    local profile = DataService.GetProfile(player)
+    local character = player.Character
+    if not profile or not character then return end
+    character:SetAttribute("SpeedBuffMultiplier", getBuffMultiplier(profile, "SpeedBoost"))
+    character:SetAttribute("StaminaBuffMultiplier", getBuffMultiplier(profile, "StaminaRegen"))
+end
+
 -- Update physical 3D garden plot flower models in Workspace outside Starlight Cottage
 function ActivityService.RefreshWorldGardenPlots(profile: { [string]: any })
     local world = Workspace:FindFirstChild("AsteriaWorld")
@@ -109,7 +151,10 @@ function ActivityService.HandleGardenAction(player: Player, action: string, plot
     if not profile then
         return false, "Profile unavailable."
     end
-    local idx = math.clamp(math.floor(tonumber(plotIndex) or 1), 1, 8)
+    if not profile.HasStartedJourney or not profile.UnlockedRegions.ForgottenGarden or not nearGardenPlot(player, plotIndex) then
+        return false, "Move closer to the garden plot."
+    end
+    local idx = plotIndex
     local current = profile.GardenPlots[idx] or profile.GardenPlots[tostring(idx)]
 
     if action == "Plant" then
@@ -248,6 +293,9 @@ function ActivityService.HandleCookingAction(player: Player, recipeId: string): 
     if not profile then
         return false, "Profile unavailable."
     end
+    if not profile.HasStartedJourney or not nearCookingHearth(player, profile) then
+        return false, "Move closer to an unlocked cooking hearth."
+    end
 
     local foundRecipe = nil
     for _, rec in ipairs(CraftingAndActivitiesData.Recipes) do
@@ -302,14 +350,15 @@ function ActivityService.UseInventoryItem(player: Player, itemId: string): (bool
         Label = def.Name,
     }
 
-    if player.Character then
-        if def.BuffType == "SpeedBoost" or def.BuffType == "AllBlessing" then
-            player.Character:SetAttribute("SpeedBuffMultiplier", def.BuffValue or 1.2)
+    ActivityService.RefreshPlayerBuffAttributes(player)
+    -- Recompute rather than blindly clearing: a newer or overlapping buff may
+    -- still be active when this delayed callback fires.
+    local expectedProfile = profile
+    task.delay(dur + 0.1, function()
+        if player.Parent and DataService.GetProfile(player) == expectedProfile then
+            ActivityService.RefreshPlayerBuffAttributes(player)
         end
-        if def.BuffType == "StaminaRegen" or def.BuffType == "AllBlessing" then
-            player.Character:SetAttribute("StaminaBuffMultiplier", def.BuffValue or 1.25)
-        end
-    end
+    end)
 
     QuestAndStoryService.PushState(player)
     return true, "Enjoyed " .. def.Name .. "! Blessing active for " .. tostring(math.floor(dur / 60)) .. " minutes."

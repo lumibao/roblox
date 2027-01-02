@@ -18,6 +18,7 @@ local ThemeConfig = require(Shared:WaitForChild("ThemeConfig"))
 local WorldData = require(Shared:WaitForChild("WorldData"))
 
 local AudioController = require(script.Parent:WaitForChild("AudioController"))
+local PlayerMovementController = require(script.Parent:WaitForChild("PlayerMovementController"))
 
 local FILTERS = {
     { Id = "TwilightBloom", Label = "Twilight Bloom", Tint = Color3.fromRGB(245, 232, 255), Sat = 0.22, Contrast = 0.12 },
@@ -31,6 +32,8 @@ PhotographyController.IsActive = false
 PhotographyController._gui = nil :: ScreenGui?
 PhotographyController._filterIndex = 1
 PhotographyController._fov = 55
+PhotographyController._previousFov = nil :: number?
+PhotographyController._photoCamera = nil :: Camera?
 PhotographyController._remotes = nil :: Folder?
 PhotographyController._onStatusToast = nil :: ((string) -> ())?
 
@@ -97,10 +100,13 @@ function PhotographyController.Close()
     end
     PhotographyController.IsActive = false
     applyFilterPreview(nil)
-    local cam = Workspace.CurrentCamera
-    if cam then
-        cam.FieldOfView = 70
+    local cam = PhotographyController._photoCamera
+    if cam and cam == Workspace.CurrentCamera and PhotographyController._previousFov then
+        cam.FieldOfView = PhotographyController._previousFov
     end
+    PhotographyController._photoCamera = nil
+    PhotographyController._previousFov = nil
+    PlayerMovementController.SetPhotoCameraActive(false)
     if PhotographyController._gui then
         PhotographyController._gui:Destroy()
         PhotographyController._gui = nil
@@ -119,8 +125,15 @@ function PhotographyController.Toggle()
     if not playerGui or not cam then
         return
     end
+    if cam.CameraType ~= Enum.CameraType.Custom then
+        if PhotographyController._onStatusToast then PhotographyController._onStatusToast("Photo mode is unavailable during this scene.") end
+        return
+    end
 
     PhotographyController.IsActive = true
+    PhotographyController._photoCamera = cam
+    PhotographyController._previousFov = cam.FieldOfView
+    PlayerMovementController.SetPhotoCameraActive(true)
     PhotographyController._fov = 55
     cam.FieldOfView = PhotographyController._fov
     applyFilterPreview(PhotographyController._filterIndex)
@@ -168,6 +181,13 @@ function PhotographyController.Toggle()
     bar.BackgroundColor3 = ThemeConfig.Colors.DeepSpaceNavy
     bar.BackgroundTransparency = 0.14
     bar.Parent = gui
+    local barScale = Instance.new("UIScale")
+    barScale.Parent = bar
+    local function fitBar()
+        barScale.Scale = math.min(1, math.max(0.1, gui.AbsoluteSize.X * 0.94 / 760), math.max(0.1, gui.AbsoluteSize.Y * 0.35 / 84))
+    end
+    gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitBar)
+    fitBar()
     local bc = Instance.new("UICorner")
     bc.CornerRadius = ThemeConfig.Dimensions.CornerRadiusMedium
     bc.Parent = bar
@@ -239,28 +259,39 @@ function PhotographyController.Toggle()
         cam.FieldOfView = PhotographyController._fov
     end)
 
+    local capturePending = false
     snapBtn.Activated:Connect(function()
+        if capturePending then return end
+        capturePending = true
         AudioController.PlayChimeChord({ 0, 7, 12 })
         flashFrame.BackgroundTransparency = 0.15
         TweenService:Create(flashFrame, TweenInfo.new(0.45), { BackgroundTransparency = 1 }):Play()
 
         local regId, regName, subject, withHatsuki = detectFramedSubject()
+        local caption = captionBox.Text
+        local filterLabel = FILTERS[PhotographyController._filterIndex].Label
+        local fov = PhotographyController._fov
         local rf = PhotographyController._remotes and PhotographyController._remotes:FindFirstChild("PhotoCapture") :: RemoteFunction?
         if rf then
             task.spawn(function()
-                local _ok, msg = rf:InvokeServer({
+                local called, _ok, msg = pcall(function() return rf:InvokeServer({
                     RegionId = regId,
                     RegionName = regName,
                     Subject = subject,
-                    Filter = FILTERS[PhotographyController._filterIndex].Label,
-                    Caption = captionBox.Text,
-                    FOV = PhotographyController._fov,
+                    Filter = filterLabel,
+                    Caption = caption,
+                    FOV = fov,
                     WithHatsuki = withHatsuki,
-                })
-                if PhotographyController._onStatusToast and type(msg) == "string" then
-                    PhotographyController._onStatusToast(msg)
+                }) end)
+                capturePending = false
+                if PhotographyController._onStatusToast then
+                    if called and type(msg) == "string" then PhotographyController._onStatusToast(msg)
+                    elseif not called then PhotographyController._onStatusToast("Could not save this composition. Please try again.") end
                 end
             end)
+        else
+            capturePending = false
+            if PhotographyController._onStatusToast then PhotographyController._onStatusToast("Photo saving is unavailable.") end
         end
     end)
 
@@ -282,6 +313,9 @@ function PhotographyController.Init(remotesFolder: Folder, toastCallback: (strin
     PhotographyController._remotes = remotesFolder
     PhotographyController._onStatusToast = toastCallback
 
+    Players.LocalPlayer.CharacterRemoving:Connect(function()
+        PhotographyController.Close()
+    end)
     UserInputService.InputBegan:Connect(function(input, gameProcessed)
         if gameProcessed then
             return

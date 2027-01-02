@@ -22,9 +22,14 @@ PlayerMovementController.MaxStamina = MAX_STAMINA
 PlayerMovementController.IsSprinting = false
 PlayerMovementController.ControlsEnabled = true
 PlayerMovementController._doubleJumped = false
+PlayerMovementController._cameraFovOwnedByPhoto = false
 
 function PlayerMovementController.SetControlsEnabled(enabled: boolean)
     PlayerMovementController.ControlsEnabled = enabled
+    if not enabled then
+        PlayerMovementController.IsSprinting = false
+        AnimationController.SetSprinting(false)
+    end
     local player = Players.LocalPlayer
     local hum = player and player.Character and player.Character:FindFirstChildOfClass("Humanoid")
     if hum then
@@ -36,6 +41,10 @@ function PlayerMovementController.SetControlsEnabled(enabled: boolean)
             hum.JumpPower = 54
         end
     end
+end
+
+function PlayerMovementController.SetPhotoCameraActive(active: boolean)
+    PlayerMovementController._cameraFovOwnedByPhoto = active
 end
 
 function PlayerMovementController.SetSprintInput(active: boolean)
@@ -59,7 +68,7 @@ function PlayerMovementController.Init()
     ContextActionService:BindAction("AsteriaSprint", function(_actionName, inputState)
         if inputState == Enum.UserInputState.Begin then
             PlayerMovementController.SetSprintInput(true)
-        elseif inputState == Enum.UserInputState.End then
+        elseif inputState == Enum.UserInputState.End or inputState == Enum.UserInputState.Cancel then
             PlayerMovementController.SetSprintInput(false)
         end
         return Enum.ContextActionResult.Pass
@@ -127,7 +136,7 @@ function PlayerMovementController.Init()
 
         -- Subtle sprint FOV feel (only when camera is in standard Custom gameplay mode)
         local cam = Workspace.CurrentCamera
-        if cam and cam.CameraType == Enum.CameraType.Custom then
+        if cam and cam.CameraType == Enum.CameraType.Custom and not PlayerMovementController._cameraFovOwnedByPhoto then
             local targetFov = if PlayerMovementController.IsSprinting and moveMag > 0.1 then 76 else 70
             cam.FieldOfView = cam.FieldOfView + (targetFov - cam.FieldOfView) * math.clamp(dt * 8, 0, 1)
         end
