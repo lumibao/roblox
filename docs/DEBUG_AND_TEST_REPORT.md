@@ -1,6 +1,18 @@
 # Expansion, debugging and test report
 
-## Latest update: animation studies
+## Latest update: research-informed activity reliability
+
+Roblox's [client-server boundary guidance](https://create.roblox.com/docs/scripting/security/client-server-boundary) recommends server-side type, value, context, proximity and rate-limit validation; ProximityPrompt settings alone are not authorization. Applied this to garden/cooking: explicit finite integer plot checks and bounded strings; server checks living characters, unlocked region and proximity to anchored garden beds or cooking stations. Existing rate limits are retained. This is a narrow improvement, not an anti-cheat guarantee; client-influenced character positions and other endpoints still need review.
+
+Fixed a separate consumable issue: speed/stamina character attributes now recalculate on expiry and respawn, including overlapping blessings, rather than remaining boosted indefinitely. `node tools/test_activity_polish.mjs` executes the helper functions in a mocked Luau fixture covering distance, locks, life, anchored parts and overlapping expiry. This is not Roblox networking, real timer scheduling or playtesting. Garden access within the configured 36-stud radius and the three hearth placements must be evaluated in Studio.
+
+## Interaction and camera polish
+
+- Photo mode now takes temporary ownership of camera zoom, preserves the prior field of view, releases it on close or character removal, and avoids opening during scriptable scenes. The control bar scales to fit smaller screens. Capture requests are single-flight, snapshot their metadata and report network errors.
+- Dialogue choice replies remain visible instead of being overwritten by the original dialogue line. The title menu stays open if the start request fails, and suppresses duplicate starts. Sprint is cleared when controls are disabled or input is cancelled. Window resize connections are disconnected on destruction.
+- `python3 tools/test_polish.py` runs four static regression checks on these integration paths. These checks are not a device, networking, gameplay or camera test. Mobile scaling, overlapping camera controllers, dialogue layout, capture and start failure behavior still require Roblox Studio/device playtesting.
+
+## Animation studies
 
 - Replaced the player and Hatsuki walk/run cycles with four nine-keyframe, multi-joint R15 studies, including knees, ankles, torso and arm counter-swing. These are procedural/stylized authored poses, not motion capture; realistic appearance, foot contact and suitability require Studio review.
 - Fixed legacy knee pose names so jump and flower-pick knee motions are exported, ended previous locomotion tracks on state changes across animation priorities, restored idle after a one-shot look-around, cached sampled pose timelines and used authored keyframe durations. The cache fixture checks interpolation and reuse without the Roblox engine.

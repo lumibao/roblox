@@ -2,6 +2,9 @@
 
 ## Implemented in this development build
 
+- Garden and cooking actions check server-side proximity to unlocked, anchored stations; movement and stamina buff attributes are refreshed after expiry and respawn. These changes need Studio validation.
+- Focused polish for photo-mode zoom ownership and restoration, capture failure feedback, dialogue replies, menu startup failures, sprint cancellation and UI resize cleanup. Mobile layout and camera interactions remain unverified in Studio.
+
 - A generated XML place containing eight world-region folders, a cottage, the Room of Us and a Promise Garden. Existing world geometry includes paths, buildings, environmental props, puzzles, NPC rigs and interactable prompts. The generator is in `tools/build_asteria_rbxlx.py` and its prefab/world-expansion helpers.
 - Eight distinct inspectable regional discovery sites. Each has geometry and a narrative entry in `tools/regional_discoveries.json`; the server checks position and region unlock, awards Stardust once per player, and records discovery progress for a side quest and achievement. Entries can be revisited in the collection journal.
 - Eight three-stop regional walking expeditions, with named world markers and narrative text. The server checks proximity, unlocks and step order, stores progress and grants a one-time completion reward. The quest journal has a Regional Trails tab showing progress, the next stop and previously visited text; reopening the tab reads the latest server state. Marker placement, journal layout and gameplay have not been tested in Studio.

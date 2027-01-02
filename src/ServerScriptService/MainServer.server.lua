@@ -291,7 +291,11 @@ RF.GardenAction.OnServerInvoke = function(player: Player, action: any, plotIndex
     if not DataService.CheckRateLimit(player, "GardenAction") then
         return false, "Please wait a moment."
     end
-    return ActivityService.HandleGardenAction(player, tostring(action or ""), tonumber(plotIndex) or 1, if seedId then tostring(seedId) else nil)
+    if type(action) ~= "string" or not RemoteProtocol.IsFiniteNumber(plotIndex) or plotIndex % 1 ~= 0 or plotIndex < 1 or plotIndex > 8 then
+        return false, "Invalid garden request."
+    end
+    if seedId ~= nil and (type(seedId) ~= "string" or #seedId > 64) then return false, "Invalid seed." end
+    return ActivityService.HandleGardenAction(player, action, plotIndex, seedId)
 end
 
 RF.FishingAction.OnServerInvoke = function(player: Player, action: any, argument: any)
@@ -305,7 +309,8 @@ RF.CookingAction.OnServerInvoke = function(player: Player, recipeId: any)
     if not DataService.CheckRateLimit(player, "CookingAction") then
         return false, "Kitchen hearth is busy!"
     end
-    return ActivityService.HandleCookingAction(player, tostring(recipeId or ""))
+    if type(recipeId) ~= "string" or #recipeId > 64 then return false, "Invalid recipe." end
+    return ActivityService.HandleCookingAction(player, recipeId)
 end
 
 RF.UseInventoryItem.OnServerInvoke = function(player: Player, itemId: any)
@@ -437,6 +442,7 @@ local function onPlayerAdded(player: Player)
         task.defer(function()
             local latestProfile = DataService.GetProfile(player) or profile
             PlayerCharacterService.ApplyToCharacter(player, character, latestProfile)
+            ActivityService.RefreshPlayerBuffAttributes(player)
             if latestProfile.HasStartedJourney then
                 PlayerCharacterService.TeleportToRegion(character, latestProfile.LastRegion or "ForgottenGarden", false)
             else
@@ -447,6 +453,7 @@ local function onPlayerAdded(player: Player)
 
     if player.Character then
         PlayerCharacterService.ApplyToCharacter(player, player.Character, profile)
+        ActivityService.RefreshPlayerBuffAttributes(player)
     end
 
     ActivityService.RefreshWorldGardenPlots(profile)
